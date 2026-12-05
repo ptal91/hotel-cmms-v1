@@ -56,20 +56,47 @@
         <div>
           <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:outline-none">
         </div>
+        <p id="loginStatus" class="hidden text-xs font-medium"></p>
+        <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-blue-600/20">
+          Sign In
+        </button>
+        <button type="button" id="addProfileBtn" onclick="openCreateProfilePage()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-xs transition-all shadow-md shadow-emerald-600/20">
+          Add Profile
+        </button>
+      </form>
+    </section>
+
+    <!-- 1B. CREATE PROFILE PAGE -->
+    <section id="createProfileScreen" class="hidden max-w-md mx-auto my-8 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h2 class="text-xl font-extrabold text-white">Create Profile</h2>
+        <button type="button" onclick="backToLogin()" class="text-xs font-semibold text-slate-400 hover:text-white flex items-center space-x-1">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Back to Login</span>
+        </button>
+      </div>
+
+      <form onsubmit="handleCreateProfileSubmit(event)" class="space-y-3.5">
         <div>
-          <select id="profilePosition" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Username</label>
+          <input type="text" id="newProfileUsername" required autocomplete="off" placeholder="Username" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Password</label>
+          <input type="password" id="newProfilePassword" required autocomplete="new-password" placeholder="Password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Position</label>
+          <select id="profilePosition" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
             <option value="Maintenance Technician">Maintenance Technician</option>
             <option value="Chief Engineer">Chief Engineer</option>
             <option value="Front Desk">Front Desk</option>
             <option value="Housekeeping">Housekeeping</option>
           </select>
         </div>
-        <p id="loginStatus" class="hidden text-xs font-medium"></p>
-        <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-blue-600/20">
-          Sign In
-        </button>
-        <button type="button" id="addProfileBtn" onclick="handleAddProfileFromLogin()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-xs transition-all shadow-md shadow-emerald-600/20">
-          Add Profile
+        <p id="createProfileStatus" class="hidden text-xs font-medium"></p>
+        <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-emerald-600/20">
+          Save Profile
         </button>
       </form>
     </section>
@@ -511,6 +538,33 @@
       }
     }
 
+    function setCreateProfileStatus(msg, isError = true) {
+      const el = document.getElementById("createProfileStatus");
+      if (!msg) {
+        el.textContent = "";
+        el.classList.add("hidden");
+      } else {
+        el.textContent = msg;
+        el.className = `text-xs font-medium ${isError ? "text-rose-400" : "text-emerald-400"}`;
+        el.classList.remove("hidden");
+      }
+    }
+
+    function openCreateProfilePage() {
+      setLoginStatus("", false);
+      setCreateProfileStatus("", false);
+      document.getElementById("newProfileUsername").value = "";
+      document.getElementById("newProfilePassword").value = "";
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("createProfileScreen").classList.remove("hidden");
+    }
+
+    function backToLogin(statusMsg = "", isError = false) {
+      document.getElementById("createProfileScreen").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      setLoginStatus(statusMsg, isError);
+    }
+
     function handleLogin(e) {
       e.preventDefault();
       const username = document.getElementById("loginUsername").value.trim();
@@ -530,16 +584,18 @@
       selectProfile(match.id);
     }
 
-    function handleAddProfileFromLogin() {
-      const userInput = document.getElementById("loginUsername");
-      const passInput = document.getElementById("loginPassword");
+    function handleCreateProfileSubmit(e) {
+      e.preventDefault();
+      const userInput = document.getElementById("newProfileUsername");
+      const passInput = document.getElementById("newProfilePassword");
       const posSelect = document.getElementById("profilePosition");
+
       const username = userInput.value.trim();
       const password = passInput.value.trim();
       const position = posSelect ? posSelect.value : "Maintenance Technician";
 
       if (!username || !password) {
-        setLoginStatus("Enter a username and password, choose a position, then tap Add Profile.", true);
+        setCreateProfileStatus("Enter both a username and a password.", true);
         return;
       }
 
@@ -548,7 +604,7 @@
       );
 
       if (duplicate) {
-        setLoginStatus("That username is already in use.", true);
+        setCreateProfileStatus("That username is already in use.", true);
         return;
       }
 
@@ -571,10 +627,11 @@
       }
 
       saveData();
-      userInput.value = "";
-      passInput.value = "";
-      setLoginStatus(`Profile "${newProfile.name}" (${position}) added. You can now Sign In.`, false);
       renderManagerStats();
+
+      document.getElementById("loginUsername").value = username;
+      document.getElementById("loginPassword").value = "";
+      backToLogin(`Profile "${newProfile.name}" (${position}) created. Enter password to sign in.`, false);
     }
 
     function selectProfile(id) {
@@ -583,6 +640,7 @@
       currentProfileId = profile.id;
 
       document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("createProfileScreen").classList.add("hidden");
       document.getElementById("dashboardContainer").classList.remove("hidden");
       document.getElementById("headerActions").classList.remove("hidden");
 
@@ -667,6 +725,7 @@
       currentProfileId = null;
       document.getElementById("loginPassword").value = "";
       setLoginStatus("", false);
+      document.getElementById("createProfileScreen").classList.add("hidden");
       document.getElementById("loginScreen").classList.remove("hidden");
       document.getElementById("dashboardContainer").classList.add("hidden");
       document.getElementById("headerActions").classList.add("hidden");
