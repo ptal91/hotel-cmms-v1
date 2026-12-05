@@ -90,8 +90,7 @@
           <select id="profilePosition" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
             <option value="Maintenance Technician">Maintenance Technician</option>
             <option value="Chief Engineer">Chief Engineer</option>
-            <option value="Front Desk">Front Desk</option>
-            <option value="Housekeeping">Housekeeping</option>
+            <option value="Intake">Intake (Front Desk / Housekeeping / Staff)</option>
           </select>
         </div>
         <p id="createProfileStatus" class="hidden text-xs font-medium"></p>
@@ -240,31 +239,48 @@
         </div>
       </section>
 
-      <!-- TAB C: FRONT DESK / HOUSEKEEPING INTAKE PORTAL -->
+      <!-- TAB C: INTAKE PORTAL (ENTRY & ACTIVE STATUS TRACKING) -->
       <section id="viewIntake" class="hidden space-y-6">
-        <div class="max-w-lg mx-auto bg-slate-800/80 border border-slate-700/70 rounded-2xl p-6 space-y-4 shadow-xl">
-          <div>
-            <h3 class="text-base font-bold text-white">Submit Work Order</h3>
-            <p class="text-xs text-slate-400">Enter the room number or location and the issue.</p>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Left Column: Simple Ticket Submission Form -->
+          <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-6 space-y-4 shadow-xl">
+            <div>
+              <h3 class="text-base font-bold text-white">Submit Work Order</h3>
+              <p class="text-xs text-slate-400">Enter room number or area and issue summary</p>
+            </div>
+
+            <form onsubmit="handleIntakeCreateWorkOrder(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Room Number / Location *</label>
+                <input type="text" id="intakeLocation" required placeholder="e.g. Room 302, Lobby, 2nd Floor Hall" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none text-white">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Issue *</label>
+                <textarea id="intakeTitle" rows="3" required placeholder="Describe the issue..." class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none text-white"></textarea>
+              </div>
+
+              <p id="intakeStatus" class="hidden text-xs font-medium text-emerald-400"></p>
+
+              <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-xs transition-all shadow-md shadow-blue-600/20">
+                Submit Work Order
+              </button>
+            </form>
           </div>
 
-          <form onsubmit="handleIntakeCreateWorkOrder(event)" class="space-y-3.5">
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Room Number / Location *</label>
-              <input type="text" id="intakeLocation" required placeholder="e.g. Room 302, Lobby, 2nd Floor Hall" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none text-white">
+          <!-- Right Column: Live Work Order Status Tracking -->
+          <div class="lg:col-span-2 bg-slate-800/80 border border-slate-700/70 rounded-2xl p-6 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+              <div>
+                <h3 class="text-base font-bold text-white">Active Work Order Status Tracker</h3>
+                <p class="text-xs text-slate-400">Real-time status updates on submitted tickets</p>
+              </div>
             </div>
 
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Issue *</label>
-              <textarea id="intakeTitle" rows="3" required placeholder="Describe the issue..." class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none text-white"></textarea>
+            <div id="intakeStatusTrackerFeed" class="space-y-3">
+              <!-- Dynamic Active Work Orders for Intake -->
             </div>
-
-            <p id="intakeStatus" class="hidden text-xs font-medium text-emerald-400"></p>
-
-            <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-xs transition-all shadow-md shadow-blue-600/20">
-              Submit Work Order
-            </button>
-          </form>
+          </div>
         </div>
       </section>
 
@@ -580,6 +596,7 @@
       renderChiefOpenOrdersPage();
       renderTechsPage();
       renderChiefPMPage();
+      renderIntakeStatusTracker();
     });
 
     function setLoginStatus(msg, isError = true) {
@@ -664,7 +681,7 @@
         return;
       }
 
-      const isIntake = position === "Front Desk" || position === "Housekeeping";
+      const isIntake = position === "Intake" || position === "Front Desk" || position === "Housekeeping";
       const isChief = position === "Chief Engineer";
 
       const newProfile = {
@@ -708,7 +725,7 @@
 
       updateHeaderBadge();
 
-      const isIntake = pos === "Front Desk" || pos === "Housekeeping" || profile.isIntakeProfile;
+      const isIntake = pos === "Intake" || pos === "Front Desk" || pos === "Housekeeping" || profile.isIntakeProfile;
       const isChief = pos === "Chief Engineer" || profile.isChiefProfile;
 
       if (isIntake) {
@@ -726,6 +743,7 @@
       renderChiefOpenOrdersPage();
       renderTechsPage();
       renderChiefPMPage();
+      renderIntakeStatusTracker();
     }
 
     function deleteActiveProfile() {
@@ -785,6 +803,7 @@
         renderPMs();
       } else if (tabName === 'intake') {
         document.getElementById("viewIntake").classList.remove("hidden");
+        renderIntakeStatusTracker();
       } else if (tabName === 'manager') {
         document.getElementById("viewManager").classList.remove("hidden");
         renderChiefDashboard();
@@ -875,7 +894,7 @@
               <h4 class="text-sm font-bold text-white">${wo.title}</h4>
             </div>
             <div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
-            <div class="text-[11px] text-slate-500 mt-1">Submitted by: ${wo.requestedBy || 'Staff'} • Status: ${wo.status}</div>
+            <div class="text-[11px] text-slate-500 mt-1">Submitted by: ${wo.requestedBy || 'Intake'} • Status: ${wo.status}</div>
           </div>
           <span class="px-2.5 py-1 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0">NOT STARTED</span>
         </div>
@@ -922,6 +941,42 @@
                 <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Completed</div>
                 <div class="text-lg font-black text-white mt-0.5">${completedCount}</div>
               </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderIntakeStatusTracker() {
+      const feedEl = document.getElementById("intakeStatusTrackerFeed");
+      if (!feedEl) return;
+
+      if (!appData.workOrders.length) {
+        feedEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No active work orders currently logged.</div>`;
+        return;
+      }
+
+      feedEl.innerHTML = appData.workOrders.map(wo => {
+        let statusBadge = "";
+        if (wo.status === 'Open') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">OPEN</span>`;
+        else if (wo.status === 'In Progress') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">IN PROGRESS</span>`;
+        else if (wo.status === 'On Hold') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">ON HOLD</span>`;
+
+        const techLabel = wo.assignedTech ? `<span class="text-blue-400 font-semibold">${wo.assignedTech}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
+
+        return `
+          <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <span class="font-bold text-white text-sm">${wo.location}</span>
+                <span class="text-slate-400 font-normal">— ${wo.title}</span>
+              </div>
+              <div>${statusBadge}</div>
+            </div>
+            ${wo.holdReason ? `<div class="p-2 bg-rose-950/40 border border-rose-900/40 rounded text-rose-300"><strong>Hold Reason:</strong> ${wo.holdReason}</div>` : ''}
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800">
+              <span>Assigned Tech: ${techLabel}</span>
+              <span>Logged by: ${wo.requestedBy || 'Intake'}</span>
             </div>
           </div>
         `;
@@ -1112,6 +1167,7 @@
         renderChiefDashboard();
         renderChiefOpenOrdersPage();
         renderTechsPage();
+        renderIntakeStatusTracker();
       }
     }
 
@@ -1144,6 +1200,7 @@
         renderChiefDashboard();
         renderChiefOpenOrdersPage();
         renderTechsPage();
+        renderIntakeStatusTracker();
       }
     }
 
@@ -1167,6 +1224,7 @@
         renderChiefDashboard();
         renderChiefOpenOrdersPage();
         renderTechsPage();
+        renderIntakeStatusTracker();
       }
     }
 
@@ -1185,7 +1243,7 @@
         priority: document.getElementById("woPriority").value,
         status: "Open",
         assignedTech: "",
-        requestedBy: profile ? profile.name : "Staff",
+        requestedBy: profile ? profile.name : "Intake",
         holdReason: "",
         createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
       };
@@ -1198,6 +1256,7 @@
       renderChiefDashboard();
       renderChiefOpenOrdersPage();
       renderTechsPage();
+      renderIntakeStatusTracker();
     }
 
     function handleIntakeCreateWorkOrder(e) {
@@ -1214,7 +1273,7 @@
         priority: "Normal",
         status: "Open",
         assignedTech: "",
-        requestedBy: profile ? profile.name : "Front Desk / Housekeeping",
+        requestedBy: profile ? profile.name : "Intake",
         holdReason: "",
         createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
       };
@@ -1234,6 +1293,7 @@
       renderChiefDashboard();
       renderChiefOpenOrdersPage();
       renderTechsPage();
+      renderIntakeStatusTracker();
     }
 
     function handleCreatePM(e) {
