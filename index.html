@@ -64,12 +64,6 @@
           Add Profile
         </button>
       </form>
-
-      <!-- Saved Profiles (Select / On-Off Duty / Delete) -->
-      <div id="profilesContainer" class="hidden pt-4 border-t border-slate-700/80 space-y-2">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Profiles</div>
-        <div id="profilesList" class="space-y-2"></div>
-      </div>
     </section>
 
     <!-- 2. DASHBOARD CONTAINER (Hidden until login) -->
@@ -394,7 +388,6 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      renderProfiles();
       updateCounts();
       renderWorkOrders();
       renderPMs();
@@ -411,39 +404,6 @@
         el.className = `text-xs font-medium ${isError ? "text-rose-400" : "text-emerald-400"}`;
         el.classList.remove("hidden");
       }
-    }
-
-    function renderProfiles() {
-      const container = document.getElementById("profilesContainer");
-      const listEl = document.getElementById("profilesList");
-
-      if (!appData.profiles.length) {
-        container.classList.add("hidden");
-        listEl.innerHTML = "";
-        return;
-      }
-
-      container.classList.remove("hidden");
-      listEl.innerHTML = appData.profiles.map(profile => {
-        const dutyBadge = profile.onDuty
-          ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ON DUTY</span>`
-          : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-700 text-slate-400 border border-slate-600">OFF DUTY</span>`;
-
-        return `
-          <div class="flex items-center justify-between gap-2 p-2.5 bg-slate-900/90 border border-slate-700/80 rounded-xl">
-            <button type="button" onclick="selectProfile(${profile.id})" class="flex-1 text-left flex items-center space-x-2 min-w-0 group">
-              <span class="text-sm font-bold text-white group-hover:text-blue-400 truncate">${profile.name}</span>
-              ${dutyBadge}
-            </button>
-            <div class="flex items-center space-x-1.5 shrink-0">
-              <button type="button" onclick="toggleDuty(${profile.id})" class="px-2 py-1 rounded-lg text-[10px] font-semibold border transition-colors ${profile.onDuty ? 'bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'}">${profile.onDuty ? 'Off Duty' : 'On Duty'}</button>
-              <button type="button" onclick="deleteProfile(${profile.id})" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition-colors" title="Delete Profile">
-                <i class="fa-solid fa-trash text-xs"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
     }
 
     function handleLogin(e) {
@@ -501,26 +461,6 @@
       userInput.value = "";
       passInput.value = "";
       setLoginStatus(`Profile "${newProfile.name}" added.`, false);
-      renderProfiles();
-      renderManagerStats();
-    }
-
-    function toggleDuty(id) {
-      const profile = appData.profiles.find(p => p.id === id);
-      if (!profile) return;
-      profile.onDuty = !profile.onDuty;
-      saveData();
-      renderProfiles();
-      updateHeaderBadge();
-    }
-
-    function deleteProfile(id) {
-      appData.profiles = appData.profiles.filter(p => p.id !== id);
-      if (currentProfileId === id) {
-        logout();
-      }
-      saveData();
-      renderProfiles();
       renderManagerStats();
     }
 
@@ -565,7 +505,6 @@
       document.getElementById("dashboardContainer").classList.add("hidden");
       document.getElementById("headerActions").classList.add("hidden");
       updateHeaderBadge();
-      renderProfiles();
     }
 
     function switchTab(tabName) {
