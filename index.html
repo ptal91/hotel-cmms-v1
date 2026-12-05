@@ -56,6 +56,14 @@
         <div>
           <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:outline-none">
         </div>
+        <div>
+          <select id="profilePosition" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <option value="Maintenance Technician">Maintenance Technician</option>
+            <option value="Chief Engineer">Chief Engineer</option>
+            <option value="Front Desk">Front Desk</option>
+            <option value="Housekeeping">Housekeeping</option>
+          </select>
+        </div>
         <p id="loginStatus" class="hidden text-xs font-medium"></p>
         <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-blue-600/20">
           Sign In
@@ -76,7 +84,7 @@
             <i class="fa-solid fa-user-gear text-sm"></i>
           </div>
           <div>
-            <div class="text-xs text-slate-400">Logged in as</div>
+            <div class="text-xs text-slate-400">Logged in as (<span id="dashProfilePosition">Staff</span>)</div>
             <div id="dashProfileName" class="text-sm font-bold text-white">User</div>
           </div>
         </div>
@@ -525,11 +533,13 @@
     function handleAddProfileFromLogin() {
       const userInput = document.getElementById("loginUsername");
       const passInput = document.getElementById("loginPassword");
+      const posSelect = document.getElementById("profilePosition");
       const username = userInput.value.trim();
       const password = passInput.value.trim();
+      const position = posSelect ? posSelect.value : "Maintenance Technician";
 
       if (!username || !password) {
-        setLoginStatus("Enter a username and password, then tap Add Profile.", true);
+        setLoginStatus("Enter a username and password, choose a position, then tap Add Profile.", true);
         return;
       }
 
@@ -542,15 +552,17 @@
         return;
       }
 
-      const lower = username.toLowerCase();
-      const isIntake = lower.includes("front") || lower.includes("desk") || lower.includes("housekeeping");
+      const isIntake = position === "Front Desk" || position === "Housekeeping";
+      const isChief = position === "Chief Engineer";
 
       const newProfile = {
         id: Date.now() + Math.floor(Math.random() * 1000),
         name: username,
         password,
+        position,
         onDuty: true,
-        isIntakeProfile: isIntake
+        isIntakeProfile: isIntake,
+        isChiefProfile: isChief
       };
 
       appData.profiles.push(newProfile);
@@ -561,7 +573,7 @@
       saveData();
       userInput.value = "";
       passInput.value = "";
-      setLoginStatus(`Profile "${newProfile.name}" added. You can now Sign In.`, false);
+      setLoginStatus(`Profile "${newProfile.name}" (${position}) added. You can now Sign In.`, false);
       renderManagerStats();
     }
 
@@ -574,14 +586,15 @@
       document.getElementById("dashboardContainer").classList.remove("hidden");
       document.getElementById("headerActions").classList.remove("hidden");
 
+      const pos = profile.position || "Maintenance Technician";
       document.getElementById("dashProfileName").innerText = profile.name;
+      document.getElementById("dashProfilePosition").innerText = pos;
 
       const tabIntake = document.getElementById("tabIntake");
       const tabMgr = document.getElementById("tabManager");
 
-      const nameLower = profile.name.toLowerCase();
-      const isIntake = profile.isIntakeProfile || nameLower.includes("front") || nameLower.includes("desk") || nameLower.includes("housekeeping");
-      const isChief = nameLower === "lee";
+      const isIntake = pos === "Front Desk" || pos === "Housekeeping" || profile.isIntakeProfile;
+      const isChief = pos === "Chief Engineer" || profile.isChiefProfile || profile.name.toLowerCase() === "lee";
 
       if (isIntake) {
         tabIntake.classList.remove("hidden");
