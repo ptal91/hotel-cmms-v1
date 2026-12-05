@@ -369,7 +369,7 @@
           <div class="flex items-center justify-between border-b border-slate-700 pb-4">
             <div>
               <h3 class="text-base font-bold text-white">Technician Profiles & Work Orders</h3>
-              <p class="text-xs text-slate-400">Work orders in progress, on hold, and completed per technician</p>
+              <p class="text-xs text-slate-400">Select In Progress, On Hold, or Completed under any tech to view details</p>
             </div>
             <button type="button" onclick="backToManagerDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
               <i class="fa-solid fa-arrow-left"></i>
@@ -379,6 +379,26 @@
 
           <div id="techsDirectoryList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- Dynamic Tech Profiles & Counts -->
+          </div>
+        </div>
+      </section>
+
+      <!-- CHIEF SUB-PAGE 2B: TECH FILTERED WORK ORDERS DETAIL PAGE -->
+      <section id="viewTechFilteredOrders" class="hidden space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-4 gap-3">
+            <div>
+              <h3 id="techFilteredTitle" class="text-base font-bold text-white">Technician Work Orders</h3>
+              <p id="techFilteredSubtitle" class="text-xs text-slate-400">Detailed work order records</p>
+            </div>
+            <button type="button" onclick="openTechsPage()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shrink-0">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back to Tech Profiles</span>
+            </button>
+          </div>
+
+          <div id="techFilteredOrdersList" class="space-y-3">
+            <!-- Dynamic Detailed Work Orders -->
           </div>
         </div>
       </section>
@@ -541,10 +561,13 @@
 
     let currentProfileId = null;
     let activeFilter = 'ALL';
+    let selectedTechName = null;
+    let selectedTechSection = null;
 
     const defaultData = {
       profiles: [],
       workOrders: [],
+      completedWorkOrders: [],
       weeklyCompletions: {},
       pmSchedules: []
     };
@@ -556,6 +579,7 @@
         return {
           profiles: Array.isArray(parsed.profiles) ? parsed.profiles : [],
           workOrders: Array.isArray(parsed.workOrders) ? parsed.workOrders : [],
+          completedWorkOrders: Array.isArray(parsed.completedWorkOrders) ? parsed.completedWorkOrders : [],
           weeklyCompletions: parsed.weeklyCompletions && typeof parsed.weeklyCompletions === 'object' ? parsed.weeklyCompletions : {},
           pmSchedules: Array.isArray(parsed.pmSchedules) ? parsed.pmSchedules : []
         };
@@ -585,6 +609,15 @@
 
     function getUnstartedWorkOrders() {
       return appData.workOrders.filter(w => w.status !== 'In Progress' && !w.assignedTech);
+    }
+
+    function getCompletedCountForTech(techName) {
+      const nameLower = String(techName || "").toLowerCase();
+      const recordedCompleted = appData.completedWorkOrders.filter(
+        w => (w.assignedTech || "").toLowerCase() === nameLower
+      ).length;
+      const counterVal = appData.weeklyCompletions[techName] || 0;
+      return Math.max(recordedCompleted, counterVal);
     }
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -770,6 +803,8 @@
 
     function logout() {
       currentProfileId = null;
+      selectedTechName = null;
+      selectedTechSection = null;
       document.getElementById("loginPassword").value = "";
       setLoginStatus("", false);
       document.getElementById("createProfileScreen").classList.add("hidden");
@@ -787,6 +822,7 @@
       document.getElementById("viewManager").classList.add("hidden");
       document.getElementById("viewChiefOpenOrders").classList.add("hidden");
       document.getElementById("viewTechsPage").classList.add("hidden");
+      document.getElementById("viewTechFilteredOrders").classList.add("hidden");
       document.getElementById("viewChiefPMPage").classList.add("hidden");
     }
 
@@ -840,6 +876,14 @@
       hideAllMainViews();
       document.getElementById("viewTechsPage").classList.remove("hidden");
       renderTechsPage();
+    }
+
+    function openTechSectionDetailsPage(techName, section) {
+      selectedTechName = techName;
+      selectedTechSection = section;
+      hideAllMainViews();
+      document.getElementById("viewTechFilteredOrders").classList.remove("hidden");
+      renderTechFilteredOrdersPage();
     }
 
     function openChiefPMPage() {
@@ -913,13 +957,14 @@
 
       listEl.innerHTML = techs.map(tech => {
         const nameLower = tech.name.toLowerCase();
+        const safeName = JSON.stringify(tech.name);
         const inProgressCount = appData.workOrders.filter(
           w => w.status === 'In Progress' && (w.assignedTech || '').toLowerCase() === nameLower
         ).length;
         const onHoldCount = appData.workOrders.filter(
           w => w.status === 'On Hold' && (w.assignedTech || '').toLowerCase() === nameLower
         ).length;
-        const completedCount = appData.weeklyCompletions[tech.name] || 0;
+        const completedCount = getCompletedCountForTech(tech.name);
 
         return `
           <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-4">
@@ -929,18 +974,89 @@
             </div>
 
             <div class="grid grid-cols-3 gap-2.5 text-center">
-              <div class="bg-slate-800/90 border border-slate-700/70 rounded-xl p-2.5">
+              <button type="button" onclick='openTechSectionDetailsPage(${safeName}, "In Progress")' class="bg-slate-800/90 hover:bg-blue-950/50 border border-slate-700/70 hover:border-blue-500/60 rounded-xl p-2.5 transition-all cursor-pointer text-center group">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-blue-400">In Progress</div>
                 <div class="text-lg font-black text-white mt-0.5">${inProgressCount}</div>
-              </div>
-              <div class="bg-slate-800/90 border border-slate-700/70 rounded-xl p-2.5">
+                <div class="text-[10px] text-slate-400 group-hover:text-blue-300 mt-1">View Details →</div>
+              </button>
+              <button type="button" onclick='openTechSectionDetailsPage(${safeName}, "On Hold")' class="bg-slate-800/90 hover:bg-rose-950/50 border border-slate-700/70 hover:border-rose-500/60 rounded-xl p-2.5 transition-all cursor-pointer text-center group">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-rose-400">On Hold</div>
                 <div class="text-lg font-black text-white mt-0.5">${onHoldCount}</div>
-              </div>
-              <div class="bg-slate-800/90 border border-slate-700/70 rounded-xl p-2.5">
+                <div class="text-[10px] text-slate-400 group-hover:text-rose-300 mt-1">View Details →</div>
+              </button>
+              <button type="button" onclick='openTechSectionDetailsPage(${safeName}, "Completed")' class="bg-slate-800/90 hover:bg-emerald-950/50 border border-slate-700/70 hover:border-emerald-500/60 rounded-xl p-2.5 transition-all cursor-pointer text-center group">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Completed</div>
                 <div class="text-lg font-black text-white mt-0.5">${completedCount}</div>
+                <div class="text-[10px] text-slate-400 group-hover:text-emerald-300 mt-1">View Details →</div>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTechFilteredOrdersPage() {
+      const titleEl = document.getElementById("techFilteredTitle");
+      const subEl = document.getElementById("techFilteredSubtitle");
+      const listEl = document.getElementById("techFilteredOrdersList");
+      if (!listEl || !selectedTechName || !selectedTechSection) return;
+
+      titleEl.innerText = `${selectedTechName} — ${selectedTechSection} Work Orders`;
+      subEl.innerText = `Full details for ${selectedTechSection.toLowerCase()} work orders under ${selectedTechName}`;
+
+      const nameLower = selectedTechName.toLowerCase();
+      let items = [];
+
+      if (selectedTechSection === "Completed") {
+        items = appData.completedWorkOrders.filter(
+          w => (w.assignedTech || "").toLowerCase() === nameLower
+        );
+      } else {
+        items = appData.workOrders.filter(
+          w => w.status === selectedTechSection && (w.assignedTech || "").toLowerCase() === nameLower
+        );
+      }
+
+      if (!items.length) {
+        const extraNote = selectedTechSection === "Completed" && (appData.weeklyCompletions[selectedTechName] || 0) > 0
+          ? ` (${appData.weeklyCompletions[selectedTechName]} prior completion(s) recorded without archived ticket details)`
+          : "";
+        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No ${selectedTechSection.toLowerCase()} work orders for ${selectedTechName}${extraNote}.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(wo => {
+        let badgeClass = "bg-blue-500/20 text-blue-400 border-blue-500/30";
+        let badgeText = wo.status || selectedTechSection.toUpperCase();
+        if (selectedTechSection === "On Hold") {
+          badgeClass = "bg-rose-500/20 text-rose-400 border-rose-500/30";
+        } else if (selectedTechSection === "Completed") {
+          badgeClass = "bg-emerald-500/20 text-emerald-400 border-emerald-500/30";
+          badgeText = "COMPLETED";
+        }
+
+        return `
+          <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-xs font-black text-slate-400">#${wo.id}</span>
+                  <h4 class="text-sm font-bold text-white">${wo.title}</h4>
+                </div>
+                <div class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
               </div>
+              <span class="px-2.5 py-1 rounded text-[10px] font-bold border shrink-0 ${badgeClass}">${badgeText}</span>
+            </div>
+
+            ${wo.description ? `<div class="p-2.5 bg-slate-800/80 border border-slate-700/60 rounded-lg text-xs text-slate-200"><strong class="uppercase text-[10px] tracking-wider block text-slate-400 mb-0.5">Description</strong>${wo.description}</div>` : ''}
+
+            ${wo.holdReason ? `<div class="p-2.5 bg-rose-950/40 border border-rose-800/50 rounded-lg text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400 mb-0.5">Hold Reason</strong>${wo.holdReason}</div>` : ''}
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+              <div><span class="text-slate-500 block">Priority</span><span class="text-slate-200 font-semibold">${wo.priority || 'Normal'}</span></div>
+              <div><span class="text-slate-500 block">Assigned Tech</span><span class="text-slate-200 font-semibold">${wo.assignedTech || selectedTechName}</span></div>
+              <div><span class="text-slate-500 block">Submitted By</span><span class="text-slate-200 font-semibold">${wo.requestedBy || 'Intake'}</span></div>
+              <div><span class="text-slate-500 block">${wo.completedAt ? 'Completed At' : 'Created At'}</span><span class="text-slate-200 font-semibold">${wo.completedAt || wo.createdAt || '—'}</span></div>
             </div>
           </div>
         `;
@@ -1211,6 +1327,13 @@
         const ticket = appData.workOrders[index];
         const tech = ticket.assignedTech || (profile ? profile.name : "Unassigned");
 
+        appData.completedWorkOrders.unshift({
+          ...ticket,
+          assignedTech: tech,
+          status: "Completed",
+          completedAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+        });
+
         if (appData.weeklyCompletions[tech] !== undefined) {
           appData.weeklyCompletions[tech]++;
         } else {
@@ -1241,6 +1364,7 @@
         location: document.getElementById("woLocation").value.trim(),
         title: document.getElementById("woTitle").value.trim(),
         priority: document.getElementById("woPriority").value,
+        description: document.getElementById("woDescription").value.trim(),
         status: "Open",
         assignedTech: "",
         requestedBy: profile ? profile.name : "Intake",
@@ -1271,6 +1395,7 @@
         location: loc,
         title: issue,
         priority: "Normal",
+        description: "",
         status: "Open",
         assignedTech: "",
         requestedBy: profile ? profile.name : "Intake",
