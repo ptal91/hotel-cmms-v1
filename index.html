@@ -239,6 +239,24 @@
 
       <!-- TAB D: CHIEF PM CHECKLIST DASHBOARD -->
       <section id="viewManager" class="hidden space-y-6">
+        <!-- TECHS TILE -->
+        <div onclick="openTechsPage()" class="bg-slate-800 border border-slate-700/80 hover:border-blue-500/60 rounded-2xl p-4 cursor-pointer transition-all flex items-center justify-between shadow-sm">
+          <div class="flex items-center space-x-3.5">
+            <div class="w-11 h-11 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-users-gear"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-blue-400">Techs</div>
+              <div class="text-sm font-bold text-white mt-0.5">View Technician Work Order Counts</div>
+              <div id="managerTechsSummary" class="text-xs text-slate-400 mt-0.5">0 technician profiles</div>
+            </div>
+          </div>
+          <div class="text-xs font-semibold text-blue-400 flex items-center space-x-1.5">
+            <span>Open Page</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </div>
+        </div>
+
         <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5">
           <div class="flex items-center justify-between border-b border-slate-700 pb-4">
             <div>
@@ -253,6 +271,26 @@
 
           <div id="managerPMChecklistList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- Dynamic PM Checklists -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB E: TECHS WORK ORDER SUMMARY PAGE -->
+      <section id="viewTechsPage" class="hidden space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">Technician Profiles & Work Orders</h3>
+              <p class="text-xs text-slate-400">Work orders in progress, on hold, and completed per technician</p>
+            </div>
+            <button type="button" onclick="backToManagerDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back to PM Checklists</span>
+            </button>
+          </div>
+
+          <div id="techsDirectoryList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Dynamic Tech Profiles & Counts -->
           </div>
         </div>
       </section>
@@ -426,10 +464,16 @@
       return appData.profiles.find(p => p.id === currentProfileId) || null;
     }
 
+    function isTechProfile(profile) {
+      const pos = profile && profile.position ? profile.position : "Maintenance Technician";
+      return pos === "Maintenance Technician";
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       updateCounts();
       renderWorkOrders();
       renderPMs();
+      renderTechsPage();
     });
 
     function setLoginStatus(msg, isError = true) {
@@ -528,11 +572,12 @@
       };
 
       appData.profiles.push(newProfile);
-      if (!isIntake && appData.weeklyCompletions[newProfile.name] === undefined) {
+      if (position === "Maintenance Technician" && appData.weeklyCompletions[newProfile.name] === undefined) {
         appData.weeklyCompletions[newProfile.name] = 0;
       }
 
       saveData();
+      renderTechsPage();
 
       document.getElementById("loginUsername").value = username;
       document.getElementById("loginPassword").value = "";
@@ -583,6 +628,7 @@
 
       renderWorkOrders();
       renderPMs();
+      renderTechsPage();
     }
 
     function updateDashboardProfileBar() {
@@ -603,6 +649,7 @@
       profile.onDuty = !profile.onDuty;
       saveData();
       updateDashboardProfileBar();
+      renderTechsPage();
     }
 
     function deleteActiveProfile() {
@@ -638,16 +685,24 @@
       updateHeaderBadge();
     }
 
-    function switchTab(tabName) {
+    function hideAllMainViews() {
       document.getElementById("viewWorkOrders").classList.add("hidden");
       document.getElementById("viewPM").classList.add("hidden");
       document.getElementById("viewIntake").classList.add("hidden");
       document.getElementById("viewManager").classList.add("hidden");
+      document.getElementById("viewTechsPage").classList.add("hidden");
+    }
 
+    function resetTabStyles() {
       document.getElementById("tabWorkOrders").className = "pb-3 border-b-2 border-transparent hover:text-slate-200 flex items-center space-x-2";
       document.getElementById("tabPM").className = "pb-3 border-b-2 border-transparent hover:text-slate-200 flex items-center space-x-2";
       document.getElementById("tabIntake").className = "pb-3 border-b-2 border-transparent hover:text-slate-200 flex items-center space-x-2";
       document.getElementById("tabManager").className = "pb-3 border-b-2 border-transparent hover:text-slate-200 flex items-center space-x-2";
+    }
+
+    function switchTab(tabName) {
+      hideAllMainViews();
+      resetTabStyles();
 
       if (tabName === 'workOrders') {
         document.getElementById("viewWorkOrders").classList.remove("hidden");
@@ -662,7 +717,78 @@
         document.getElementById("viewManager").classList.remove("hidden");
         document.getElementById("tabManager").className = "pb-3 border-b-2 border-amber-500 text-amber-400 flex items-center space-x-2";
         renderPMs();
+        renderTechsPage();
       }
+    }
+
+    function openTechsPage() {
+      hideAllMainViews();
+      resetTabStyles();
+      document.getElementById("tabManager").className = "pb-3 border-b-2 border-amber-500 text-amber-400 flex items-center space-x-2";
+      document.getElementById("viewTechsPage").classList.remove("hidden");
+      renderTechsPage();
+    }
+
+    function backToManagerDashboard() {
+      switchTab("manager");
+    }
+
+    function renderTechsPage() {
+      const techs = appData.profiles.filter(isTechProfile);
+      const summaryEl = document.getElementById("managerTechsSummary");
+      if (summaryEl) {
+        summaryEl.innerText = techs.length === 1 ? "1 technician profile" : `${techs.length} technician profiles`;
+      }
+
+      const listEl = document.getElementById("techsDirectoryList");
+      if (!listEl) return;
+
+      if (!techs.length) {
+        listEl.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No technician profiles created yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = techs.map(tech => {
+        const nameLower = tech.name.toLowerCase();
+        const inProgressCount = appData.workOrders.filter(
+          w => w.status === 'In Progress' && (w.assignedTech || '').toLowerCase() === nameLower
+        ).length;
+        const onHoldCount = appData.workOrders.filter(
+          w => w.status === 'On Hold' && (w.assignedTech || '').toLowerCase() === nameLower
+        ).length;
+        const completedCount = appData.weeklyCompletions[tech.name] || 0;
+
+        const dutyBadge = tech.onDuty
+          ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ON DUTY</span>`
+          : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-700 text-slate-300 border border-slate-600">OFF DUTY</span>`;
+
+        return `
+          <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <h4 class="text-sm font-bold text-white">${tech.name}</h4>
+                <div class="text-xs text-slate-400">Maintenance Technician</div>
+              </div>
+              <div>${dutyBadge}</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <div class="bg-slate-800/90 border border-slate-700/70 rounded-xl p-2.5">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-blue-400">In Progress</div>
+                <div class="text-lg font-black text-white mt-0.5">${inProgressCount}</div>
+              </div>
+              <div class="bg-slate-800/90 border border-slate-700/70 rounded-xl p-2.5">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-rose-400">On Hold</div>
+                <div class="text-lg font-black text-white mt-0.5">${onHoldCount}</div>
+              </div>
+              <div class="bg-slate-800/90 border border-slate-700/70 rounded-xl p-2.5">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Completed</div>
+                <div class="text-lg font-black text-white mt-0.5">${completedCount}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function updateCounts() {
@@ -789,6 +915,7 @@
         }
         saveData();
         renderWorkOrders();
+        renderTechsPage();
       }
     }
 
@@ -817,6 +944,7 @@
         saveData();
         closeHoldModal();
         renderWorkOrders();
+        renderTechsPage();
       }
     }
 
@@ -836,6 +964,7 @@
         appData.workOrders.splice(index, 1);
         saveData();
         renderWorkOrders();
+        renderTechsPage();
       }
     }
 
@@ -863,6 +992,7 @@
       saveData();
       closeNewWorkOrderModal();
       renderWorkOrders();
+      renderTechsPage();
     }
 
     function handleIntakeCreateWorkOrder(e) {
@@ -895,6 +1025,7 @@
       statusEl.classList.remove("hidden");
 
       renderWorkOrders();
+      renderTechsPage();
     }
 
     function handleCreatePM(e) {
