@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hotel CMMS V1 - Shift Workspace</title>
+  <title>Hotel CMMS Login</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <style>
@@ -20,7 +20,7 @@
         <i class="fa-solid fa-hotel"></i>
       </div>
       <div>
-        <h1 class="font-bold text-base leading-tight tracking-wide">Hotel Maintenance</h1>
+        <h1 class="font-bold text-base leading-tight tracking-wide">Hotel CMMS Login</h1>
         <div class="flex items-center space-x-2 text-xs text-slate-400">
           <span id="activeUserBadge" class="text-blue-400 font-semibold">Not Logged In</span>
           <span>•</span>
@@ -34,7 +34,7 @@
         <i class="fa-solid fa-plus"></i>
         <span>New Ticket</span>
       </button>
-      <button onclick="logout()" class="p-2 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-700/50 transition-colors" title="Switch Profile">
+      <button onclick="logout()" class="p-2 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-700/50 transition-colors" title="Sign Out">
         <i class="fa-solid fa-right-from-bracket"></i>
       </button>
     </div>
@@ -43,39 +43,36 @@
   <!-- MAIN CONTAINER -->
   <main class="flex-1 max-w-5xl w-full mx-auto p-4 md:p-6 space-y-6">
 
-    <!-- 1. PROFILE SELECT / CREATE / DELETE SCREEN -->
-    <section id="loginScreen" class="max-w-md mx-auto my-8 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-6">
+    <!-- 1. LOGIN SCREEN -->
+    <section id="loginScreen" class="max-w-md mx-auto my-8 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
       <div class="text-center">
-        <h2 class="text-2xl font-extrabold text-white">Shift Profiles</h2>
-        <p class="text-xs text-slate-400 mt-1">Select a profile to enter, toggle tech duty status, or manage test profiles</p>
+        <h2 class="text-2xl font-extrabold text-white">Hotel CMMS Login</h2>
       </div>
 
-      <!-- Saved Profiles List -->
-      <div id="profilesList" class="space-y-2.5">
-        <!-- Dynamic Profiles -->
-      </div>
-
-      <!-- Create Profile Form -->
-      <form onsubmit="handleCreateProfile(event)" class="pt-5 border-t border-slate-700/80 space-y-3">
-        <h3 class="text-sm font-bold text-slate-200">Create Test Profile</h3>
+      <form onsubmit="handleLogin(event)" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Profile Name</label>
-          <input type="text" id="newProfileName" required placeholder="e.g. Lee, Phil, Front Desk, Housekeeping" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          <input type="text" id="loginUsername" required autocomplete="username" placeholder="Username" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:outline-none">
         </div>
-        <div class="flex items-center justify-between pt-1">
-          <label class="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer">
-            <input type="checkbox" id="newProfileIsTech" checked class="rounded bg-slate-900 border-slate-700 text-emerald-500 focus:ring-emerald-500">
-            <span>Tech Profile (enables On/Off Duty toggle & Chief tab)</span>
-          </label>
+        <div>
+          <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:outline-none">
         </div>
-        <p id="profileError" class="hidden text-xs text-rose-400 font-medium"></p>
-        <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-xs transition-all shadow-md shadow-emerald-600/20">
-          + Add Profile
+        <p id="loginStatus" class="hidden text-xs font-medium"></p>
+        <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-blue-600/20">
+          Sign In
+        </button>
+        <button type="button" onclick="handleAddProfileFromLogin()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-xs transition-all shadow-md shadow-emerald-600/20">
+          Add Profile
         </button>
       </form>
+
+      <!-- Saved Profiles (Select / On-Off Duty / Delete) -->
+      <div id="profilesContainer" class="hidden pt-4 border-t border-slate-700/80 space-y-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Profiles</div>
+        <div id="profilesList" class="space-y-2"></div>
+      </div>
     </section>
 
-    <!-- 2. DASHBOARD CONTAINER (Hidden until profile selected) -->
+    <!-- 2. DASHBOARD CONTAINER (Hidden until login) -->
     <div id="dashboardContainer" class="hidden space-y-6">
       
       <!-- NAV TABS -->
@@ -351,7 +348,7 @@
 
   <!-- APPLICATION SCRIPT -->
   <script>
-    const STORAGE_KEY = "hotel_cmms_v1_blank_slate_v1";
+    const STORAGE_KEY = "v1_blank_slate_v1";
 
     let currentProfileId = null;
     let activeFilter = 'ALL';
@@ -364,6 +361,10 @@
     };
 
     let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultData);
+    if (!Array.isArray(appData.profiles)) appData.profiles = [];
+    if (!Array.isArray(appData.workOrders)) appData.workOrders = [];
+    if (!Array.isArray(appData.pmSchedules)) appData.pmSchedules = [];
+    if (!appData.weeklyCompletions || typeof appData.weeklyCompletions !== 'object') appData.weeklyCompletions = {};
 
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
@@ -381,43 +382,42 @@
       renderManagerStats();
     });
 
-    function setProfileError(msg) {
-      const el = document.getElementById("profileError");
+    function setLoginStatus(msg, isError = true) {
+      const el = document.getElementById("loginStatus");
       if (!msg) {
         el.textContent = "";
         el.classList.add("hidden");
       } else {
         el.textContent = msg;
+        el.className = `text-xs font-medium ${isError ? "text-rose-400" : "text-emerald-400"}`;
         el.classList.remove("hidden");
       }
     }
 
     function renderProfiles() {
+      const container = document.getElementById("profilesContainer");
       const listEl = document.getElementById("profilesList");
+
       if (!appData.profiles.length) {
-        listEl.innerHTML = `<div class="p-5 text-center text-slate-400 text-xs bg-slate-900/60 rounded-xl border border-dashed border-slate-700">No profiles yet. Add one below to get started.</div>`;
+        container.classList.add("hidden");
+        listEl.innerHTML = "";
         return;
       }
 
+      container.classList.remove("hidden");
       listEl.innerHTML = appData.profiles.map(profile => {
-        const dutyBadge = profile.isTech
-          ? (profile.onDuty
-              ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ON DUTY</span>`
-              : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-700 text-slate-400 border border-slate-600">OFF DUTY</span>`)
-          : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/30">STAFF</span>`;
-
-        const dutyToggleBtn = profile.isTech
-          ? `<button type="button" onclick="toggleDuty(${profile.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors ${profile.onDuty ? 'bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'}">${profile.onDuty ? 'Set Off Duty' : 'Set On Duty'}</button>`
-          : '';
+        const dutyBadge = profile.onDuty
+          ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ON DUTY</span>`
+          : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-700 text-slate-400 border border-slate-600">OFF DUTY</span>`;
 
         return `
-          <div class="flex items-center justify-between gap-2 p-3 bg-slate-900/90 border border-slate-700/80 rounded-xl">
-            <button type="button" onclick="selectProfile(${profile.id})" class="flex-1 text-left flex items-center space-x-2.5 min-w-0 group">
+          <div class="flex items-center justify-between gap-2 p-2.5 bg-slate-900/90 border border-slate-700/80 rounded-xl">
+            <button type="button" onclick="selectProfile(${profile.id})" class="flex-1 text-left flex items-center space-x-2 min-w-0 group">
               <span class="text-sm font-bold text-white group-hover:text-blue-400 truncate">${profile.name}</span>
               ${dutyBadge}
             </button>
             <div class="flex items-center space-x-1.5 shrink-0">
-              ${dutyToggleBtn}
+              <button type="button" onclick="toggleDuty(${profile.id})" class="px-2 py-1 rounded-lg text-[10px] font-semibold border transition-colors ${profile.onDuty ? 'bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'}">${profile.onDuty ? 'Off Duty' : 'On Duty'}</button>
               <button type="button" onclick="deleteProfile(${profile.id})" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition-colors" title="Delete Profile">
                 <i class="fa-solid fa-trash text-xs"></i>
               </button>
@@ -427,39 +427,64 @@
       }).join('');
     }
 
-    function handleCreateProfile(e) {
+    function handleLogin(e) {
       e.preventDefault();
-      const name = document.getElementById("newProfileName").value.trim();
-      const isTech = document.getElementById("newProfileIsTech").checked;
-      if (!name) return;
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      if (!username || !password) return;
 
-      const duplicate = appData.profiles.some(p => p.name.toLowerCase() === name.toLowerCase());
-      if (duplicate) {
-        setProfileError("A profile with that name already exists.");
+      const match = appData.profiles.find(
+        p => p.name.toLowerCase() === username.toLowerCase() && p.password === password
+      );
+
+      if (!match) {
+        setLoginStatus("Username or password does not match a saved profile.", true);
         return;
       }
 
-      setProfileError("");
-      appData.profiles.push({
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        name,
-        isTech,
-        onDuty: isTech ? true : false
-      });
+      setLoginStatus("", false);
+      selectProfile(match.id);
+    }
 
-      if (isTech && appData.weeklyCompletions[name] === undefined) {
-        appData.weeklyCompletions[name] = 0;
+    function handleAddProfileFromLogin() {
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+
+      if (!username || !password) {
+        setLoginStatus("Enter both a username and password to add a profile.", true);
+        return;
+      }
+
+      const duplicate = appData.profiles.some(
+        p => p.name.toLowerCase() === username.toLowerCase()
+      );
+
+      if (duplicate) {
+        setLoginStatus("That username is already in use.", true);
+        return;
+      }
+
+      const newProfile = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        name: username,
+        password,
+        onDuty: true
+      };
+
+      appData.profiles.push(newProfile);
+      if (appData.weeklyCompletions[newProfile.name] === undefined) {
+        appData.weeklyCompletions[newProfile.name] = 0;
       }
 
       saveData();
-      document.getElementById("newProfileName").value = "";
+      setLoginStatus(`Added profile "${newProfile.name}".`, false);
       renderProfiles();
       renderManagerStats();
     }
 
     function toggleDuty(id) {
       const profile = appData.profiles.find(p => p.id === id);
-      if (!profile || !profile.isTech) return;
+      if (!profile) return;
       profile.onDuty = !profile.onDuty;
       saveData();
       renderProfiles();
@@ -486,7 +511,7 @@
       document.getElementById("headerActions").classList.remove("hidden");
 
       const mgrTab = document.getElementById("tabManager");
-      if (profile.isTech || profile.name.toLowerCase() === "lee") {
+      if (profile.name.toLowerCase() === "lee") {
         mgrTab.classList.remove("hidden");
       } else {
         mgrTab.classList.add("hidden");
@@ -506,13 +531,13 @@
         return;
       }
       document.getElementById("activeUserBadge").innerText = profile.name;
-      document.getElementById("activeDutyBadge").innerText = profile.isTech
-        ? (profile.onDuty ? "On Duty" : "Off Duty")
-        : "Shift Portal";
+      document.getElementById("activeDutyBadge").innerText = profile.onDuty ? "On Duty" : "Off Duty";
     }
 
     function logout() {
       currentProfileId = null;
+      document.getElementById("loginPassword").value = "";
+      setLoginStatus("", false);
       document.getElementById("loginScreen").classList.remove("hidden");
       document.getElementById("dashboardContainer").classList.add("hidden");
       document.getElementById("headerActions").classList.add("hidden");
@@ -666,7 +691,7 @@
       const ticket = appData.workOrders.find(w => w.id === id);
       if (ticket) {
         ticket.status = newStatus;
-        if (profile && profile.isTech && !ticket.assignedTech) {
+        if (profile && !ticket.assignedTech) {
           ticket.assignedTech = profile.name;
         }
         saveData();
