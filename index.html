@@ -142,8 +142,8 @@
           <span>Front Desk / Housekeeping Portal</span>
         </button>
         <button type="button" id="tabManager" onclick="switchTab('manager')" class="pb-3 border-b-2 border-transparent hover:text-slate-200 flex items-center space-x-2 hidden">
-          <i class="fa-solid fa-clipboard-check"></i>
-          <span>Chief PM Checklists</span>
+          <i class="fa-solid fa-user-shield"></i>
+          <span>Chief Engineer</span>
         </button>
       </div>
 
@@ -237,45 +237,86 @@
         </div>
       </section>
 
-      <!-- TAB D: CHIEF PM CHECKLIST DASHBOARD -->
+      <!-- TAB D: CHIEF ENGINEER 3-TILE DASHBOARD -->
       <section id="viewManager" class="hidden space-y-6">
-        <!-- TECHS TILE -->
-        <div onclick="openTechsPage()" class="bg-slate-800 border border-slate-700/80 hover:border-blue-500/60 rounded-2xl p-4 cursor-pointer transition-all flex items-center justify-between shadow-sm">
-          <div class="flex items-center space-x-3.5">
-            <div class="w-11 h-11 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-lg">
-              <i class="fa-solid fa-users-gear"></i>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- TILE 1: OPEN WORK ORDERS (Not put into In Progress by a tech) -->
+          <div onclick="openChiefOpenOrdersPage()" class="bg-slate-800 border border-slate-700/80 hover:border-amber-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-base">
+                <i class="fa-solid fa-envelope-open"></i>
+              </div>
+              <span id="chiefOpenOrdersCount" class="text-2xl font-black text-white">0</span>
             </div>
             <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-blue-400">Techs</div>
-              <div class="text-sm font-bold text-white mt-0.5">View Technician Work Order Counts</div>
-              <div id="managerTechsSummary" class="text-xs text-slate-400 mt-0.5">0 technician profiles</div>
+              <h3 class="text-sm font-bold text-white">Open Work Orders</h3>
+              <p class="text-xs text-slate-400 mt-1">Work orders not yet moved to In Progress by a tech</p>
+            </div>
+            <div class="text-xs font-semibold text-amber-400 flex items-center space-x-1.5 pt-1 border-t border-slate-700/50">
+              <span>View Open Orders</span>
+              <i class="fa-solid fa-arrow-right"></i>
             </div>
           </div>
-          <div class="text-xs font-semibold text-blue-400 flex items-center space-x-1.5">
-            <span>Open Page</span>
-            <i class="fa-solid fa-arrow-right"></i>
-          </div>
-        </div>
 
-        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5">
-          <div class="flex items-center justify-between border-b border-slate-700 pb-4">
+          <!-- TILE 2: TECH PROFILES WITH WORK ORDER STATS -->
+          <div onclick="openTechsPage()" class="bg-slate-800 border border-slate-700/80 hover:border-blue-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-base">
+                <i class="fa-solid fa-users-gear"></i>
+              </div>
+              <span id="chiefTechsCount" class="text-2xl font-black text-white">0</span>
+            </div>
             <div>
-              <h3 class="text-base font-bold text-white">PM Checklists for Techs</h3>
-              <p class="text-xs text-slate-400">Add new PM checklists for maintenance technicians</p>
+              <h3 class="text-sm font-bold text-white">Tech Profiles</h3>
+              <p class="text-xs text-slate-400 mt-1">In Progress, On Hold, and Completed counts per tech</p>
             </div>
-            <button type="button" onclick="openNewPMModal()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-md shadow-emerald-600/20">
-              <i class="fa-solid fa-plus"></i>
-              <span>Add PM Checklist</span>
-            </button>
+            <div class="text-xs font-semibold text-blue-400 flex items-center space-x-1.5 pt-1 border-t border-slate-700/50">
+              <span>View Tech Stats</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
           </div>
 
-          <div id="managerPMChecklistList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Dynamic PM Checklists -->
+          <!-- TILE 3: PM CREATE & TRACK COMPLETION -->
+          <div onclick="openChiefPMPage()" class="bg-slate-800 border border-slate-700/80 hover:border-emerald-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-base">
+                <i class="fa-solid fa-clipboard-check"></i>
+              </div>
+              <span id="chiefPMCompletionRatio" class="text-2xl font-black text-white">0/0</span>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">PM Checklists & Tracking</h3>
+              <p class="text-xs text-slate-400 mt-1">Create PM checklists and track completion status</p>
+            </div>
+            <div class="text-xs font-semibold text-emerald-400 flex items-center space-x-1.5 pt-1 border-t border-slate-700/50">
+              <span>Manage & Track PMs</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB E: TECHS WORK ORDER SUMMARY PAGE -->
+      <!-- CHIEF SUB-PAGE 1: OPEN WORK ORDERS (Not yet In Progress) -->
+      <section id="viewChiefOpenOrders" class="hidden space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">Open Work Orders</h3>
+              <p class="text-xs text-slate-400">Tickets not yet moved into In Progress by a technician</p>
+            </div>
+            <button type="button" onclick="backToManagerDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back to Chief Dashboard</span>
+            </button>
+          </div>
+
+          <div id="chiefOpenOrdersList" class="space-y-3">
+            <!-- Dynamic Unstarted Work Orders -->
+          </div>
+        </div>
+      </section>
+
+      <!-- CHIEF SUB-PAGE 2: TECHS WORK ORDER SUMMARY PAGE -->
       <section id="viewTechsPage" class="hidden space-y-6">
         <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
           <div class="flex items-center justify-between border-b border-slate-700 pb-4">
@@ -285,12 +326,38 @@
             </div>
             <button type="button" onclick="backToManagerDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
               <i class="fa-solid fa-arrow-left"></i>
-              <span>Back to PM Checklists</span>
+              <span>Back to Chief Dashboard</span>
             </button>
           </div>
 
           <div id="techsDirectoryList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <!-- Dynamic Tech Profiles & Counts -->
+          </div>
+        </div>
+      </section>
+
+      <!-- CHIEF SUB-PAGE 3: PM CREATE & COMPLETION TRACKING -->
+      <section id="viewChiefPMPage" class="hidden space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">PM Checklists & Completion Tracking</h3>
+              <p class="text-xs text-slate-400">Create PM checklists and track item & checklist completion</p>
+            </div>
+            <div class="flex items-center space-x-2">
+              <button type="button" onclick="openNewPMModal()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-md shadow-emerald-600/20">
+                <i class="fa-solid fa-plus"></i>
+                <span>New PM Checklist</span>
+              </button>
+              <button type="button" onclick="backToManagerDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Chief Dashboard</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="chiefPMTrackingList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Dynamic PM Checklists with Completion Tracking -->
           </div>
         </div>
       </section>
@@ -469,11 +536,18 @@
       return pos === "Maintenance Technician";
     }
 
+    function getUnstartedWorkOrders() {
+      return appData.workOrders.filter(w => w.status !== 'In Progress' && !w.assignedTech);
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       updateCounts();
       renderWorkOrders();
       renderPMs();
+      renderChiefDashboard();
+      renderChiefOpenOrdersPage();
       renderTechsPage();
+      renderChiefPMPage();
     });
 
     function setLoginStatus(msg, isError = true) {
@@ -577,6 +651,7 @@
       }
 
       saveData();
+      renderChiefDashboard();
       renderTechsPage();
 
       document.getElementById("loginUsername").value = username;
@@ -628,7 +703,10 @@
 
       renderWorkOrders();
       renderPMs();
+      renderChiefDashboard();
+      renderChiefOpenOrdersPage();
       renderTechsPage();
+      renderChiefPMPage();
     }
 
     function updateDashboardProfileBar() {
@@ -690,7 +768,9 @@
       document.getElementById("viewPM").classList.add("hidden");
       document.getElementById("viewIntake").classList.add("hidden");
       document.getElementById("viewManager").classList.add("hidden");
+      document.getElementById("viewChiefOpenOrders").classList.add("hidden");
       document.getElementById("viewTechsPage").classList.add("hidden");
+      document.getElementById("viewChiefPMPage").classList.add("hidden");
     }
 
     function resetTabStyles() {
@@ -710,15 +790,27 @@
       } else if (tabName === 'pm') {
         document.getElementById("viewPM").classList.remove("hidden");
         document.getElementById("tabPM").className = "pb-3 border-b-2 border-emerald-500 text-emerald-400 flex items-center space-x-2";
+        renderPMs();
       } else if (tabName === 'intake') {
         document.getElementById("viewIntake").classList.remove("hidden");
         document.getElementById("tabIntake").className = "pb-3 border-b-2 border-blue-500 text-blue-400 flex items-center space-x-2";
       } else if (tabName === 'manager') {
         document.getElementById("viewManager").classList.remove("hidden");
         document.getElementById("tabManager").className = "pb-3 border-b-2 border-amber-500 text-amber-400 flex items-center space-x-2";
-        renderPMs();
-        renderTechsPage();
+        renderChiefDashboard();
       }
+    }
+
+    function backToManagerDashboard() {
+      switchTab("manager");
+    }
+
+    function openChiefOpenOrdersPage() {
+      hideAllMainViews();
+      resetTabStyles();
+      document.getElementById("tabManager").className = "pb-3 border-b-2 border-amber-500 text-amber-400 flex items-center space-x-2";
+      document.getElementById("viewChiefOpenOrders").classList.remove("hidden");
+      renderChiefOpenOrdersPage();
     }
 
     function openTechsPage() {
@@ -729,17 +821,61 @@
       renderTechsPage();
     }
 
-    function backToManagerDashboard() {
-      switchTab("manager");
+    function openChiefPMPage() {
+      hideAllMainViews();
+      resetTabStyles();
+      document.getElementById("tabManager").className = "pb-3 border-b-2 border-amber-500 text-amber-400 flex items-center space-x-2";
+      document.getElementById("viewChiefPMPage").classList.remove("hidden");
+      renderChiefPMPage();
+    }
+
+    function renderChiefDashboard() {
+      const openUnstarted = getUnstartedWorkOrders();
+      const techs = appData.profiles.filter(isTechProfile);
+      const totalPMs = appData.pmSchedules.length;
+      const completedPMs = appData.pmSchedules.filter(pm => {
+        const items = getPMItems(pm);
+        if (!items.length) return Boolean(pm.completed);
+        const checkedMap = pm.checkedItems || {};
+        return items.every((_, idx) => Boolean(checkedMap[idx]));
+      }).length;
+
+      const openCountEl = document.getElementById("chiefOpenOrdersCount");
+      const techsCountEl = document.getElementById("chiefTechsCount");
+      const pmRatioEl = document.getElementById("chiefPMCompletionRatio");
+
+      if (openCountEl) openCountEl.innerText = openUnstarted.length;
+      if (techsCountEl) techsCountEl.innerText = techs.length;
+      if (pmRatioEl) pmRatioEl.innerText = `${completedPMs}/${totalPMs}`;
+    }
+
+    function renderChiefOpenOrdersPage() {
+      const listEl = document.getElementById("chiefOpenOrdersList");
+      if (!listEl) return;
+
+      const openUnstarted = getUnstartedWorkOrders();
+      if (!openUnstarted.length) {
+        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No open work orders awaiting technician start.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = openUnstarted.map(wo => `
+        <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 flex items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="text-xs font-black text-slate-400">#${wo.id}</span>
+              <h4 class="text-sm font-bold text-white">${wo.title}</h4>
+            </div>
+            <div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
+            <div class="text-[11px] text-slate-500 mt-1">Submitted by: ${wo.requestedBy || 'Staff'} • Status: ${wo.status}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0">NOT STARTED</span>
+        </div>
+      `).join('');
     }
 
     function renderTechsPage() {
       const techs = appData.profiles.filter(isTechProfile);
-      const summaryEl = document.getElementById("managerTechsSummary");
-      if (summaryEl) {
-        summaryEl.innerText = techs.length === 1 ? "1 technician profile" : `${techs.length} technician profiles`;
-      }
-
       const listEl = document.getElementById("techsDirectoryList");
       if (!listEl) return;
 
@@ -857,35 +993,54 @@
       }).join('');
     }
 
-    function formatChecklistItems(pm) {
-      const rawItems = Array.isArray(pm.items) && pm.items.length
+    function getPMItems(pm) {
+      return Array.isArray(pm.items) && pm.items.length
         ? pm.items
         : String(pm.instructions || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    }
 
+    function togglePMItem(pmId, idx) {
+      const pm = appData.pmSchedules.find(p => p.id === pmId);
+      if (!pm) return;
+      if (!pm.checkedItems || typeof pm.checkedItems !== 'object') {
+        pm.checkedItems = {};
+      }
+      pm.checkedItems[idx] = !pm.checkedItems[idx];
+      saveData();
+      renderPMs();
+      renderChiefPMPage();
+      renderChiefDashboard();
+    }
+
+    function formatChecklistItems(pm, interactive = false) {
+      const rawItems = getPMItems(pm);
       if (!rawItems.length) {
         return `<p class="text-xs text-slate-500 italic">No checklist items listed.</p>`;
       }
 
-      return `<ul class="space-y-1.5 text-xs text-slate-200">${rawItems.map((item, idx) => `
-        <li class="flex items-start space-x-2">
-          <input type="checkbox" id="pm-${pm.id}-${idx}" class="mt-0.5 rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500">
-          <label for="pm-${pm.id}-${idx}" class="leading-snug">${item}</label>
-        </li>
-      `).join('')}</ul>`;
+      const checkedMap = pm.checkedItems || {};
+      return `<ul class="space-y-1.5 text-xs text-slate-200">${rawItems.map((item, idx) => {
+        const isChecked = Boolean(checkedMap[idx]);
+        const inputId = `pm-${interactive ? 'mgr' : 'tech'}-${pm.id}-${idx}`;
+        return `
+          <li class="flex items-start space-x-2">
+            <input type="checkbox" id="${inputId}" ${isChecked ? 'checked' : ''} onchange="togglePMItem(${pm.id}, ${idx})" class="mt-0.5 rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500 cursor-pointer">
+            <label for="${inputId}" class="leading-snug cursor-pointer ${isChecked ? 'line-through text-slate-400' : ''}">${item}</label>
+          </li>
+        `;
+      }).join('')}</ul>`;
     }
 
     function renderPMs() {
       const listEl = document.getElementById("pmScheduleList");
-      const mgrListEl = document.getElementById("managerPMChecklistList");
+      if (!listEl) return;
 
       if (!appData.pmSchedules.length) {
-        const emptyHtml = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-800/40 rounded-xl border border-slate-800">No PM checklists created yet.</div>`;
-        if (listEl) listEl.innerHTML = emptyHtml;
-        if (mgrListEl) mgrListEl.innerHTML = emptyHtml;
+        listEl.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-800/40 rounded-xl border border-slate-800">No PM checklists created yet.</div>`;
         return;
       }
 
-      const cardsHtml = appData.pmSchedules.map(pm => `
+      listEl.innerHTML = appData.pmSchedules.map(pm => `
         <div class="bg-slate-800 border border-slate-700/70 rounded-xl p-4 space-y-3">
           <div class="flex items-start justify-between">
             <div>
@@ -894,15 +1049,52 @@
             </div>
             <span class="text-xs text-slate-400">${pm.category}</span>
           </div>
-          ${formatChecklistItems(pm)}
+          ${formatChecklistItems(pm, false)}
           <div class="pt-2 border-t border-slate-700/50 text-xs text-slate-400">
             <span>Location: ${pm.location || 'General'}</span>
           </div>
         </div>
       `).join('');
+    }
 
-      if (listEl) listEl.innerHTML = cardsHtml;
-      if (mgrListEl) mgrListEl.innerHTML = cardsHtml;
+    function renderChiefPMPage() {
+      const listEl = document.getElementById("chiefPMTrackingList");
+      if (!listEl) return;
+
+      if (!appData.pmSchedules.length) {
+        listEl.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No PM checklists created yet. Click "New PM Checklist" to add one.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = appData.pmSchedules.map(pm => {
+        const items = getPMItems(pm);
+        const checkedMap = pm.checkedItems || {};
+        const doneCount = items.filter((_, idx) => Boolean(checkedMap[idx])).length;
+        const isComplete = items.length > 0 && doneCount === items.length;
+
+        const statusBadge = isComplete
+          ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">COMPLETED (${doneCount}/${items.length})</span>`
+          : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">IN TRACKING (${doneCount}/${items.length})</span>`;
+
+        return `
+          <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/50">${pm.frequency}</span>
+                  <span class="text-xs text-slate-400">${pm.category}</span>
+                </div>
+                <h4 class="text-sm font-bold text-white mt-1.5">${pm.title}</h4>
+              </div>
+              <div class="shrink-0">${statusBadge}</div>
+            </div>
+            ${formatChecklistItems(pm, true)}
+            <div class="pt-2 border-t border-slate-800 text-xs text-slate-400">
+              <span>Location: ${pm.location || 'General'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function updateWorkOrderStatus(id, newStatus) {
@@ -915,6 +1107,8 @@
         }
         saveData();
         renderWorkOrders();
+        renderChiefDashboard();
+        renderChiefOpenOrdersPage();
         renderTechsPage();
       }
     }
@@ -944,6 +1138,8 @@
         saveData();
         closeHoldModal();
         renderWorkOrders();
+        renderChiefDashboard();
+        renderChiefOpenOrdersPage();
         renderTechsPage();
       }
     }
@@ -964,6 +1160,8 @@
         appData.workOrders.splice(index, 1);
         saveData();
         renderWorkOrders();
+        renderChiefDashboard();
+        renderChiefOpenOrdersPage();
         renderTechsPage();
       }
     }
@@ -992,6 +1190,8 @@
       saveData();
       closeNewWorkOrderModal();
       renderWorkOrders();
+      renderChiefDashboard();
+      renderChiefOpenOrdersPage();
       renderTechsPage();
     }
 
@@ -1025,6 +1225,8 @@
       statusEl.classList.remove("hidden");
 
       renderWorkOrders();
+      renderChiefDashboard();
+      renderChiefOpenOrdersPage();
       renderTechsPage();
     }
 
@@ -1040,13 +1242,16 @@
         frequency: document.getElementById("pmFrequency").value,
         location: document.getElementById("pmLocation").value.trim(),
         instructions: rawInstructions,
-        items
+        items,
+        checkedItems: {}
       };
 
       appData.pmSchedules.unshift(newPM);
       saveData();
       closeNewPMModal();
       renderPMs();
+      renderChiefPMPage();
+      renderChiefDashboard();
     }
   </script>
 </body>
