@@ -20,7 +20,7 @@
         <i class="fa-solid fa-hotel"></i>
       </div>
       <div>
-        <h1 class="font-bold text-base leading-tight tracking-wide">Hotel CMMS Login</h1>
+        <h1 class="font-bold text-base leading-tight tracking-wide">Hotel CMMS</h1>
         <div class="flex items-center space-x-2 text-xs text-slate-400">
           <span id="activeUserBadge" class="text-blue-400 font-semibold">Not Logged In</span>
           <span>•</span>
@@ -68,9 +68,32 @@
 
     <!-- 2. DASHBOARD CONTAINER (Hidden until login) -->
     <div id="dashboardContainer" class="hidden space-y-6">
+
+      <!-- PROFILE MANAGEMENT BAR -->
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 flex items-center justify-between shadow-sm">
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center text-slate-300">
+            <i class="fa-solid fa-user-gear text-sm"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Logged in as</div>
+            <div id="dashProfileName" class="text-sm font-bold text-white">User</div>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <button type="button" id="dutyToggleBtn" onclick="toggleActiveProfileDuty()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">
+            Toggle Duty
+          </button>
+          <button type="button" onclick="deleteActiveProfile()" class="px-3 py-1.5 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 rounded-xl text-xs font-semibold border border-rose-500/30 transition-all flex items-center space-x-1.5">
+            <i class="fa-solid fa-trash text-xs"></i>
+            <span>Delete Profile</span>
+          </button>
+        </div>
+      </div>
       
       <!-- NAV TABS -->
-      <div class="flex border-b border-slate-800 space-x-6 text-sm font-semibold text-slate-400">
+      <div id="navTabsBar" class="flex border-b border-slate-800 space-x-6 text-sm font-semibold text-slate-400">
         <button type="button" id="tabWorkOrders" onclick="switchTab('workOrders')" class="pb-3 border-b-2 border-blue-500 text-blue-400 flex items-center space-x-2">
           <i class="fa-solid fa-list-check"></i>
           <span>Work Orders</span>
@@ -79,13 +102,17 @@
           <i class="fa-solid fa-calendar-check"></i>
           <span>PM Schedules</span>
         </button>
+        <button type="button" id="tabIntake" onclick="switchTab('intake')" class="pb-3 border-b-2 border-transparent hover:text-slate-200 flex items-center space-x-2 hidden">
+          <i class="fa-solid fa-bell font-bold"></i>
+          <span>Front Desk / Housekeeping Portal</span>
+        </button>
         <button type="button" id="tabManager" onclick="switchTab('manager')" class="pb-3 border-b-2 border-transparent hover:text-slate-200 flex items-center space-x-2 hidden">
           <i class="fa-solid fa-chart-line"></i>
           <span>Chief Observation Dashboard</span>
         </button>
       </div>
 
-      <!-- TAB A: WORK ORDERS VIEW -->
+      <!-- TAB A: TECH WORK ORDERS VIEW -->
       <section id="viewWorkOrders" class="space-y-6">
         <!-- 3 SUMMARY STATUS TILES -->
         <div class="grid grid-cols-3 gap-3">
@@ -147,7 +174,76 @@
         </div>
       </section>
 
-      <!-- TAB C: CHIEF OBSERVATION DASHBOARD -->
+      <!-- TAB C: FRONT DESK / HOUSEKEEPING INTAKE PORTAL -->
+      <section id="viewIntake" class="hidden space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5">
+          <div class="flex items-center space-x-3 border-b border-slate-700 pb-4">
+            <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-lg">
+              <i class="fa-solid fa-concierge-bell"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-white">Front Desk & Housekeeping Intake Portal</h3>
+              <p class="text-xs text-slate-400">Submit maintenance requests and monitor current status of all room/area issues</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Column: Quick Ticket Creation Form -->
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-4">
+              <h4 class="text-sm font-bold text-white flex items-center space-x-2">
+                <i class="fa-solid fa-pen-to-square text-blue-400"></i>
+                <span>Submit Work Order</span>
+              </h4>
+
+              <form onsubmit="handleIntakeCreateWorkOrder(event)" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Room / Area *</label>
+                  <input type="text" id="intakeLocation" required placeholder="e.g. Room 302, Elevator 1, Lobby" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none text-white">
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Issue Summary *</label>
+                  <input type="text" id="intakeTitle" required placeholder="e.g. TV has no signal, AC leaking" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none text-white">
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Priority</label>
+                  <select id="intakePriority" class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none text-white">
+                    <option value="Normal">Normal</option>
+                    <option value="Urgent">Urgent (Guest Impact)</option>
+                    <option value="Emergency">Emergency</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Notes / Guest Remarks</label>
+                  <textarea id="intakeDescription" rows="3" placeholder="Provide any guest preferences or room access instructions..." class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none text-white"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-xs transition-all shadow-md shadow-blue-600/20">
+                  Dispatch Ticket to Maintenance
+                </button>
+              </form>
+            </div>
+
+            <!-- Right Column: Live Work Order Status Feed for Intake -->
+            <div class="lg:col-span-2 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm font-bold text-slate-200 flex items-center space-x-2">
+                  <i class="fa-solid fa-list-check text-emerald-400"></i>
+                  <span>Active Request Statuses</span>
+                </h4>
+                <span class="text-xs text-slate-400">Real-Time Sync</span>
+              </div>
+              <div id="intakeStatusFeed" class="space-y-3">
+                <!-- Dynamic Active Tickets for Intake -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB D: CHIEF OBSERVATION DASHBOARD -->
       <section id="viewManager" class="hidden space-y-6">
         <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-4">
           <div class="flex items-center space-x-3">
@@ -391,6 +487,7 @@
       updateCounts();
       renderWorkOrders();
       renderPMs();
+      renderIntakeStatusFeed();
       renderManagerStats();
     });
 
@@ -445,22 +542,26 @@
         return;
       }
 
+      const lower = username.toLowerCase();
+      const isIntake = lower.includes("front") || lower.includes("desk") || lower.includes("housekeeping");
+
       const newProfile = {
         id: Date.now() + Math.floor(Math.random() * 1000),
         name: username,
         password,
-        onDuty: true
+        onDuty: true,
+        isIntakeProfile: isIntake
       };
 
       appData.profiles.push(newProfile);
-      if (appData.weeklyCompletions[newProfile.name] === undefined) {
+      if (!isIntake && appData.weeklyCompletions[newProfile.name] === undefined) {
         appData.weeklyCompletions[newProfile.name] = 0;
       }
 
       saveData();
       userInput.value = "";
       passInput.value = "";
-      setLoginStatus(`Profile "${newProfile.name}" added.`, false);
+      setLoginStatus(`Profile "${newProfile.name}" added. You can now Sign In.`, false);
       renderManagerStats();
     }
 
@@ -473,17 +574,69 @@
       document.getElementById("dashboardContainer").classList.remove("hidden");
       document.getElementById("headerActions").classList.remove("hidden");
 
-      const mgrTab = document.getElementById("tabManager");
-      if (profile.name.toLowerCase() === "lee") {
-        mgrTab.classList.remove("hidden");
+      document.getElementById("dashProfileName").innerText = profile.name;
+
+      const tabIntake = document.getElementById("tabIntake");
+      const tabMgr = document.getElementById("tabManager");
+
+      const nameLower = profile.name.toLowerCase();
+      const isIntake = profile.isIntakeProfile || nameLower.includes("front") || nameLower.includes("desk") || nameLower.includes("housekeeping");
+      const isChief = nameLower === "lee";
+
+      if (isIntake) {
+        tabIntake.classList.remove("hidden");
       } else {
-        mgrTab.classList.add("hidden");
+        tabIntake.classList.add("hidden");
       }
 
-      updateHeaderBadge();
-      switchTab("workOrders");
+      if (isChief) {
+        tabMgr.classList.remove("hidden");
+      } else {
+        tabMgr.classList.add("hidden");
+      }
+
+      updateDashboardProfileBar();
+
+      if (isIntake) {
+        switchTab("intake");
+      } else {
+        switchTab("workOrders");
+      }
+
       renderWorkOrders();
+      renderIntakeStatusFeed();
       renderManagerStats();
+    }
+
+    function updateDashboardProfileBar() {
+      const profile = getActiveProfile();
+      const btn = document.getElementById("dutyToggleBtn");
+
+      if (!profile) return;
+
+      btn.className = `px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${profile.onDuty ? 'bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'}`;
+      btn.innerText = profile.onDuty ? 'Set Off Duty' : 'Set On Duty';
+
+      updateHeaderBadge();
+    }
+
+    function toggleActiveProfileDuty() {
+      const profile = getActiveProfile();
+      if (!profile) return;
+      profile.onDuty = !profile.onDuty;
+      saveData();
+      updateDashboardProfileBar();
+    }
+
+    function deleteActiveProfile() {
+      const profile = getActiveProfile();
+      if (!profile) return;
+      
+      if (confirm(`Are you sure you want to delete the profile "${profile.name}"?`)) {
+        appData.profiles = appData.profiles.filter(p => p.id !== profile.id);
+        saveData();
+        logout();
+      }
     }
 
     function updateHeaderBadge() {
@@ -510,10 +663,12 @@
     function switchTab(tabName) {
       document.getElementById("viewWorkOrders").classList.add("hidden");
       document.getElementById("viewPM").classList.add("hidden");
+      document.getElementById("viewIntake").classList.add("hidden");
       document.getElementById("viewManager").classList.add("hidden");
 
       document.getElementById("tabWorkOrders").className = "pb-3 border-b-2 border-transparent hover:text-slate-200 flex items-center space-x-2";
       document.getElementById("tabPM").className = "pb-3 border-b-2 border-transparent hover:text-slate-200 flex items-center space-x-2";
+      document.getElementById("tabIntake").className = "pb-3 border-b-2 border-transparent hover:text-slate-200 flex items-center space-x-2";
       document.getElementById("tabManager").className = "pb-3 border-b-2 border-transparent hover:text-slate-200 flex items-center space-x-2";
 
       if (tabName === 'workOrders') {
@@ -522,6 +677,10 @@
       } else if (tabName === 'pm') {
         document.getElementById("viewPM").classList.remove("hidden");
         document.getElementById("tabPM").className = "pb-3 border-b-2 border-emerald-500 text-emerald-400 flex items-center space-x-2";
+      } else if (tabName === 'intake') {
+        document.getElementById("viewIntake").classList.remove("hidden");
+        document.getElementById("tabIntake").className = "pb-3 border-b-2 border-blue-500 text-blue-400 flex items-center space-x-2";
+        renderIntakeStatusFeed();
       } else if (tabName === 'manager') {
         document.getElementById("viewManager").classList.remove("hidden");
         document.getElementById("tabManager").className = "pb-3 border-b-2 border-amber-500 text-amber-400 flex items-center space-x-2";
@@ -595,6 +754,42 @@
       }).join('');
     }
 
+    function renderIntakeStatusFeed() {
+      const feedEl = document.getElementById("intakeStatusFeed");
+      if (!feedEl) return;
+
+      if (!appData.workOrders.length) {
+        feedEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-800/40 rounded-xl border border-slate-800">No active requests logged in system.</div>`;
+        return;
+      }
+
+      feedEl.innerHTML = appData.workOrders.map(wo => {
+        let statusBadge = "";
+        if (wo.status === 'Open') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">OPEN</span>`;
+        else if (wo.status === 'In Progress') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">IN PROGRESS</span>`;
+        else if (wo.status === 'On Hold') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">ON HOLD</span>`;
+
+        const techLabel = wo.assignedTech ? `<span class="text-blue-400 font-semibold">${wo.assignedTech}</span>` : `<span class="text-slate-500 italic">Awaiting Tech</span>`;
+
+        return `
+          <div class="bg-slate-800/90 border border-slate-700/70 rounded-xl p-3.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <span class="font-bold text-white text-sm">${wo.location}</span>
+                <span class="text-slate-400 font-normal">— ${wo.title}</span>
+              </div>
+              <div>${statusBadge}</div>
+            </div>
+            ${wo.holdReason ? `<div class="p-2 bg-rose-950/40 border border-rose-900/40 rounded text-rose-300"><strong>Hold Reason:</strong> ${wo.holdReason}</div>` : ''}
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-700/50">
+              <span>Tech Handling: ${techLabel}</span>
+              <span>Logged by: ${wo.requestedBy || 'Staff'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderPMs() {
       const listEl = document.getElementById("pmScheduleList");
       if (!appData.pmSchedules.length) {
@@ -658,6 +853,7 @@
         }
         saveData();
         renderWorkOrders();
+        renderIntakeStatusFeed();
       }
     }
 
@@ -686,6 +882,7 @@
         saveData();
         closeHoldModal();
         renderWorkOrders();
+        renderIntakeStatusFeed();
       }
     }
 
@@ -705,6 +902,7 @@
         appData.workOrders.splice(index, 1);
         saveData();
         renderWorkOrders();
+        renderIntakeStatusFeed();
         renderManagerStats();
       }
     }
@@ -733,6 +931,38 @@
       saveData();
       closeNewWorkOrderModal();
       renderWorkOrders();
+      renderIntakeStatusFeed();
+    }
+
+    function handleIntakeCreateWorkOrder(e) {
+      e.preventDefault();
+      const profile = getActiveProfile();
+      const loc = document.getElementById("intakeLocation").value.trim();
+      const title = document.getElementById("intakeTitle").value.trim();
+      const priority = document.getElementById("intakePriority").value;
+      const desc = document.getElementById("intakeDescription").value.trim();
+
+      const newTicket = {
+        id: Math.floor(100 + Math.random() * 900),
+        location: loc,
+        title: title,
+        priority: priority,
+        status: "Open",
+        assignedTech: "",
+        requestedBy: profile ? profile.name : "Front Desk / Housekeeping",
+        holdReason: "",
+        createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+      };
+
+      appData.workOrders.unshift(newTicket);
+      saveData();
+
+      document.getElementById("intakeLocation").value = "";
+      document.getElementById("intakeTitle").value = "";
+      document.getElementById("intakeDescription").value = "";
+
+      renderWorkOrders();
+      renderIntakeStatusFeed();
     }
 
     function handleCreatePM(e) {
