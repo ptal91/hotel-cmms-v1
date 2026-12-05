@@ -34,7 +34,7 @@
         <i class="fa-solid fa-plus"></i>
         <span>New Ticket</span>
       </button>
-      <button onclick="logout()" class="p-2 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-700/50 transition-colors" title="Switch User">
+      <button onclick="logout()" class="p-2 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-700/50 transition-colors" title="Sign Out">
         <i class="fa-solid fa-right-from-bracket"></i>
       </button>
     </div>
@@ -43,60 +43,52 @@
   <!-- MAIN CONTAINER -->
   <main class="flex-1 max-w-5xl w-full mx-auto p-4 md:p-6 space-y-6">
 
-    <!-- 1. LOGIN SCREEN -->
+    <!-- 1. LOGIN & CREATE USER SCREEN -->
     <section id="loginScreen" class="max-w-md mx-auto my-8 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-6">
-      <div class="text-center space-y-2">
+      <div class="text-center">
         <h2 class="text-2xl font-extrabold text-white">Shift Sign-In</h2>
-        <p class="text-xs text-slate-400">Select your profile or enter credentials to access shift tasks</p>
       </div>
 
-      <!-- Quick Login Buttons -->
-      <div class="space-y-3">
-        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Select</label>
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="quickLogin('FrontDesk', 'Intake')" class="p-3 bg-slate-700/60 hover:bg-slate-700 border border-slate-600/60 rounded-xl text-left transition-all">
-            <div class="text-xs font-bold text-slate-200">Front Desk</div>
-            <div class="text-[10px] text-slate-400">Intake / Request</div>
-          </button>
-          <button onclick="quickLogin('Housekeeping', 'Intake')" class="p-3 bg-slate-700/60 hover:bg-slate-700 border border-slate-600/60 rounded-xl text-left transition-all">
-            <div class="text-xs font-bold text-slate-200">Housekeeping</div>
-            <div class="text-[10px] text-slate-400">Intake / Request</div>
-          </button>
-          <button onclick="quickLogin('Lee', 'Manager')" class="p-3 bg-slate-700/60 hover:bg-slate-700 border border-slate-600/60 rounded-xl text-left transition-all">
-            <div class="text-xs font-bold text-amber-400">Lee (Chief)</div>
-            <div class="text-[10px] text-slate-400">Supervisor Hub</div>
-          </button>
-          <button onclick="quickLogin('Phil', 'Tech')" class="p-3 bg-slate-700/60 hover:bg-slate-700 border border-slate-600/60 rounded-xl text-left transition-all">
-            <div class="text-xs font-bold text-emerald-400">Phil (Tech Lead)</div>
-            <div class="text-[10px] text-slate-400">Maintenance Tech</div>
-          </button>
-        </div>
-      </div>
-
-      <div class="relative flex py-1 items-center">
-        <div class="flex-grow border-t border-slate-700"></div>
-        <span class="flex-shrink mx-3 text-[10px] uppercase text-slate-500 font-bold tracking-widest">or sign in</span>
-        <div class="flex-grow border-t border-slate-700"></div>
-      </div>
-
-      <!-- Manual Form -->
-      <form onsubmit="handleManualLogin(event)" class="space-y-4">
+      <!-- Sign-In Form -->
+      <form onsubmit="handleLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Username</label>
-          <input type="text" id="loginUsername" required placeholder="e.g. Phil, Logan, Rob, Jason" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          <input type="text" id="loginUsername" required autocomplete="username" placeholder="Enter username" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1">Role</label>
-          <select id="loginRole" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
-            <option value="Tech">Maintenance Technician</option>
-            <option value="Manager">Chief / Manager (Lee)</option>
-            <option value="Intake">Front Desk / Housekeeping</option>
-          </select>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Password</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Enter password" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
         </div>
+        <p id="loginError" class="hidden text-xs text-rose-400 font-medium"></p>
         <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-blue-600/20">
           Enter Shift Portal
         </button>
       </form>
+
+      <!-- Create New User Section -->
+      <div class="pt-5 border-t border-slate-700/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-200">Create New User</h3>
+          <button type="button" id="toggleCreateUserBtn" onclick="toggleCreateUserForm()" class="text-xs font-semibold text-blue-400 hover:text-blue-300">
+            Show Form
+          </button>
+        </div>
+
+        <form id="createUserForm" onsubmit="handleCreateUser(event)" class="hidden space-y-3 pt-1">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">New Username</label>
+            <input type="text" id="newUsername" required autocomplete="off" placeholder="e.g. Logan" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">New Password</label>
+            <input type="password" id="newPassword" required autocomplete="new-password" placeholder="Create password" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <p id="createUserMessage" class="hidden text-xs font-medium"></p>
+          <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-xs transition-all shadow-md shadow-emerald-600/20">
+            Create Account & Sign In
+          </button>
+        </form>
+      </div>
     </section>
 
     <!-- 2. DASHBOARD CONTAINER (Hidden until login) -->
@@ -375,7 +367,7 @@
 
   <!-- APPLICATION SCRIPT -->
   <script>
-    const STORAGE_KEY = "hotel_cmms_v1_fixed_login_v40";
+    const STORAGE_KEY = "hotel_cmms_v1_fixed_login_v41";
 
     // Application State
     let currentUser = null;
@@ -384,6 +376,12 @@
     
     // Default Seed Data
     const defaultData = {
+      users: [
+        { username: "Phil", password: "123", role: "Tech" },
+        { username: "Lee", password: "123", role: "Manager" },
+        { username: "FrontDesk", password: "123", role: "Intake" },
+        { username: "Housekeeping", password: "123", role: "Intake" }
+      ],
       workOrders: [
         { id: 101, title: "Bathroom Faucet Leaking", location: "Room 204", priority: "Normal", status: "Open", assignedTech: "", requestedBy: "Front Desk", holdReason: "", createdAt: "2026-10-06 08:30" },
         { id: 102, title: "AC Unit Noise / High Vibration", location: "Room 412", priority: "Urgent", status: "In Progress", assignedTech: "Phil", requestedBy: "Housekeeping", holdReason: "", createdAt: "2026-10-06 09:15" },
@@ -402,6 +400,9 @@
     };
 
     let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
+    if (!Array.isArray(appData.users)) {
+      appData.users = defaultData.users;
+    }
 
     function saveData() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
@@ -419,18 +420,89 @@
       }
     });
 
-    // Auth Functions
-    function quickLogin(username, role) {
-      currentUser = username;
-      currentRole = role;
+    // Auth & User Creation Functions
+    function setLoginError(msg) {
+      const el = document.getElementById("loginError");
+      if (!msg) {
+        el.textContent = "";
+        el.classList.add("hidden");
+      } else {
+        el.textContent = msg;
+        el.classList.remove("hidden");
+      }
+    }
+
+    function setCreateUserMessage(msg, isError = false) {
+      const el = document.getElementById("createUserMessage");
+      if (!msg) {
+        el.textContent = "";
+        el.classList.add("hidden");
+      } else {
+        el.textContent = msg;
+        el.className = `text-xs font-medium ${isError ? "text-rose-400" : "text-emerald-400"}`;
+        el.classList.remove("hidden");
+      }
+    }
+
+    function toggleCreateUserForm() {
+      const form = document.getElementById("createUserForm");
+      const btn = document.getElementById("toggleCreateUserBtn");
+      const isHidden = form.classList.contains("hidden");
+      form.classList.toggle("hidden", !isHidden);
+      btn.textContent = isHidden ? "Hide Form" : "Show Form";
+      setCreateUserMessage("");
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      if (!username || !password) return;
+
+      const user = appData.users.find(
+        u => u.username.toLowerCase() === username.toLowerCase() && u.password === password
+      );
+
+      if (!user) {
+        setLoginError("Invalid username or password.");
+        return;
+      }
+
+      setLoginError("");
+      currentUser = user.username;
+      currentRole = user.role || "Tech";
       finishLogin();
     }
 
-    function handleManualLogin(e) {
+    function handleCreateUser(e) {
       e.preventDefault();
-      currentUser = document.getElementById("loginUsername").value.trim();
-      currentRole = document.getElementById("loginRole").value;
-      if (currentUser) finishLogin();
+      const username = document.getElementById("newUsername").value.trim();
+      const password = document.getElementById("newPassword").value;
+
+      if (!username || !password) return;
+
+      const exists = appData.users.some(
+        u => u.username.toLowerCase() === username.toLowerCase()
+      );
+
+      if (exists) {
+        setCreateUserMessage("That username already exists.", true);
+        return;
+      }
+
+      const assignedRole = username.toLowerCase() === "lee" ? "Manager" : "Tech";
+      const newUser = { username, password, role: assignedRole };
+      appData.users.push(newUser);
+      saveData();
+
+      document.getElementById("newUsername").value = "";
+      document.getElementById("newPassword").value = "";
+      setCreateUserMessage("");
+
+      currentUser = newUser.username;
+      currentRole = newUser.role;
+      finishLogin();
     }
 
     function finishLogin() {
@@ -443,12 +515,13 @@
 
       // Toggle Chief Tab
       const mgrTab = document.getElementById("tabManager");
-      if (currentRole === "Manager" || currentUser === "Lee") {
+      if (currentRole === "Manager" || currentUser.toLowerCase() === "lee") {
         mgrTab.classList.remove("hidden");
       } else {
         mgrTab.classList.add("hidden");
       }
 
+      switchTab("workOrders");
       renderWorkOrders();
       renderManagerStats();
     }
@@ -456,10 +529,13 @@
     function logout() {
       currentUser = null;
       currentRole = null;
+      document.getElementById("loginPassword").value = "";
+      setLoginError("");
       document.getElementById("loginScreen").classList.remove("hidden");
       document.getElementById("dashboardContainer").classList.add("hidden");
       document.getElementById("headerActions").classList.add("hidden");
       document.getElementById("activeUserBadge").innerText = "Not Logged In";
+      document.getElementById("activeRoleBadge").innerText = "Shift Portal";
     }
 
     // Tab Navigation
