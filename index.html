@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel CMMS V1 - Shift Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col antialiased">
+
+  <!-- TOP HEADER / NAV -->
+  <header class="bg-slate-800 border-b border-slate-700 px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+    <div class="flex items-center space-x-3">
+      <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-blue-500/20">
+        <i class="fa-solid fa-hotel"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-base leading-tight tracking-wide">Hotel Maintenance</h1>
+        <div class="flex items-center space-x-2 text-xs text-slate-400">
+          <span id="activeUserBadge" class="text-blue-400 font-semibold">Not Logged In</span>
+          <span>•</span>
+          <span id="activeRoleBadge">Shift Portal</span>
+        </div>
+      </div>
+    </div>
+    
+    <div id="headerActions" class="hidden flex items-center space-x-2">
+      <button onclick="openNewWorkOrderModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-sm">
+        <i class="fa-solid fa-plus"></i>
+        <span>New Ticket</span>
+      </button>
+      <button onclick="logout()" class="p-2 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-700/50 transition-colors" title="Switch User">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-5xl w-full mx-auto p-4 md:p-6 space-y-6">
+
+    <!-- 1. LOGIN SCREEN -->
+    <section id="loginScreen" class="max-w-md mx-auto my-8 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-6">
+      <div class="text-center space-y-2">
+        <h2 class="text-2xl font-extrabold text-white">Shift Sign-In</h2>
+        <p class="text-xs text-slate-400">Select your profile or enter credentials to access shift tasks</p>
+      </div>
+
+      <!-- Quick Login Buttons -->
+      <div class="space-y-3">
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Select</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="quickLogin('FrontDesk', 'Intake')" class="p-3 bg-slate-700/60 hover:bg-slate-700 border border-slate-600/60 rounded-xl text-left transition-all">
+            <div class="text-xs font-bold text-slate-200">Front Desk</div>
+            <div class="text-[10px] text-slate-400">Intake / Request</div>
+          </button>
+          <button onclick="quickLogin('Housekeeping', 'Intake')" class="p-3 bg-slate-700/60 hover:bg-slate-700 border border-slate-600/60 rounded-xl text-left transition-all">
+            <div class="text-xs font-bold text-slate-200">Housekeeping</div>
+            <div class="text-[10px] text-slate-400">Intake / Request</div>
+          </button>
+          <button onclick="quickLogin('Lee', 'Manager')" class="p-3 bg-slate-700/60 hover:bg-slate-700 border border-slate-600/60 rounded-xl text-left transition-all">
+            <div class="text-xs font-bold text-amber-400">Lee (Chief)</div>
+            <div class="text-[10px] text-slate-400">Supervisor Hub</div>
+          </button>
+          <button onclick="quickLogin('Phil', 'Tech')" class="p-3 bg-slate-700/60 hover:bg-slate-700 border border-slate-600/60 rounded-xl text-left transition-all">
+            <div class="text-xs font-bold text-emerald-400">Phil (Tech Lead)</div>
+            <div class="text-[10px] text-slate-400">Maintenance Tech</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="relative flex py-1 items-center">
+        <div class="flex-grow border-t border-slate-700"></div>
+        <span class="flex-shrink mx-3 text-[10px] uppercase text-slate-500 font-bold tracking-widest">or sign in</span>
+        <div class="flex-grow border-t border-slate-700"></div>
+      </div>
+
+      <!-- Manual Form -->
+      <form onsubmit="handleManualLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Username</label>
+          <input type="text" id="loginUsername" required placeholder="e.g. Phil, Logan, Rob, Jason" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Role</label>
+          <select id="loginRole" class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <option value="Tech">Maintenance Technician</option>
+            <option value="Manager">Chief / Manager (Lee)</option>
+            <option value="Intake">Front Desk / Housekeeping</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-blue-600/20">
+          Enter Shift Portal
+        </button>
+      </form>
+    </section>
+
+    <!-- 2. DASHBOARD CONTAINER (Hidden until login) -->
+    <div id="dashboardContainer" class="hidden space-y-6">
+      
+      <!-- NAV TABS -->
+      <div class="flex border-b border-slate-800 space-x-6 text-sm font-semibold text-slate-400">
+        <button id="tabWorkOrders" onclick="switchTab('workOrders')" class="pb-3 border-b-2 border-blue-500 text-blue-400 flex items-center space-x-2">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Work Orders</span>
+        </button>
+        <button id="tabPM" onclick="switchTab('pm')" class="pb-3 border-b-2 border-transparent hover:text-slate-200 flex items-center space-x-2">
+          <i class="fa-solid fa-calendar-check"></i>
+          <span>PM Schedules</span>
+        </button>
+        <button id="tabManager" onclick="switchTab('manager')" class="pb-3 border-b-2 border-transparent hover:text-slate-200 flex items-center space-x-2 hidden">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Chief Observation Dashboard</span>
+        </button>
+      </div>
+
+      <!-- TAB A: WORK ORDERS VIEW -->
+      <section id="viewWorkOrders" class="space-y-6">
+        <!-- 3 SUMMARY STATUS TILES -->
+        <div class="grid grid-cols-3 gap-3">
+          <div onclick="filterWorkOrders('Open')" class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-amber-500/50 transition-all">
+            <div class="flex items-center justify-between text-amber-400 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider">Open</span>
+              <i class="fa-solid fa-envelope-open text-base"></i>
+            </div>
+            <div id="countOpen" class="text-2xl font-black text-white">0</div>
+            <div class="text-[10px] text-slate-400 mt-1">Awaiting Pick Up</div>
+          </div>
+
+          <div onclick="filterWorkOrders('In Progress')" class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-blue-500/50 transition-all">
+            <div class="flex items-center justify-between text-blue-400 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider">In Progress</span>
+              <i class="fa-solid fa-spinner text-base"></i>
+            </div>
+            <div id="countInProgress" class="text-2xl font-black text-white">0</div>
+            <div class="text-[10px] text-slate-400 mt-1">Being Worked On</div>
+          </div>
+
+          <div onclick="filterWorkOrders('On Hold')" class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-rose-400/50 transition-all">
+            <div class="flex items-center justify-between text-rose-400 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider">On Hold</span>
+              <i class="fa-solid fa-circle-pause text-base"></i>
+            </div>
+            <div id="countOnHold" class="text-2xl font-black text-white">0</div>
+            <div class="text-[10px] text-slate-400 mt-1">Pending Parts/Vendor</div>
+          </div>
+        </div>
+
+        <!-- WORK ORDER FEED -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="currentFilterLabel" class="text-sm font-bold text-slate-300 uppercase tracking-wider">All Active Work Orders</h3>
+            <button onclick="filterWorkOrders('ALL')" class="text-xs text-blue-400 hover:underline">Show All</button>
+          </div>
+          <div id="workOrdersList" class="space-y-3">
+            <!-- Dynamic Ticket Cards -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB B: PM SCHEDULES VIEW -->
+      <section id="viewPM" class="hidden space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-white">Preventative Maintenance Routines</h3>
+            <p class="text-xs text-slate-400">Open PM tasks available for any on-duty technician to pick up</p>
+          </div>
+          <button onclick="openNewPMModal()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-md shadow-emerald-600/20">
+            <i class="fa-solid fa-plus"></i>
+            <span>+ New PM Schedule</span>
+          </button>
+        </div>
+
+        <div id="pmScheduleList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Dynamic PM Schedule Cards -->
+        </div>
+      </section>
+
+      <!-- TAB C: LEE'S MANAGER DASHBOARD -->
+      <section id="viewManager" class="hidden space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-lg">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-white">Chief Engineer Observation Hub</h3>
+              <p class="text-xs text-slate-400">Weekly shift metrics, tech throughput, and escalation tracking</p>
+            </div>
+          </div>
+
+          <!-- 4 OBSERVATION TILES -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            
+            <!-- Tile 1: Tech Workload & Weekly Completed -->
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <span class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center space-x-2">
+                  <i class="fa-solid fa-users text-blue-400"></i>
+                  <span>Tech Workload & Weekly Completions</span>
+                </span>
+              </div>
+              <div id="techWeeklyStatsList" class="space-y-2">
+                <!-- Dynamic Tech Stats -->
+              </div>
+            </div>
+
+            <!-- Tile 2: Urgent & On-Hold Escalations -->
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <span class="text-xs font-bold text-rose-400 uppercase tracking-wider flex items-center space-x-2">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                  <span>On-Hold & Escalated Items</span>
+                </span>
+              </div>
+              <div id="escalationsList" class="space-y-2">
+                <!-- Dynamic Escalations -->
+              </div>
+            </div>
+
+            <!-- Tile 3: PM Compliance -->
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center space-x-2">
+                  <i class="fa-solid fa-square-check"></i>
+                  <span>PM Compliance Rate</span>
+                </span>
+              </div>
+              <div class="flex items-center space-x-4">
+                <div class="text-3xl font-black text-emerald-400">94%</div>
+                <div class="text-xs text-slate-400">16 of 17 weekly routines completed on schedule</div>
+              </div>
+            </div>
+
+            <!-- Tile 4: Shift Handover Logs -->
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <span class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center space-x-2">
+                  <i class="fa-solid fa-book-open"></i>
+                  <span>Shift Notes & Handover</span>
+                </span>
+              </div>
+              <p class="text-xs text-slate-300 italic">"Boiler #2 pressure checked at 07:00. Room 314 AC unit replacement pending contractor delivery tomorrow morning."</p>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL 1: NEW WORK ORDER -->
+  <div id="newWorkOrderModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="text-base font-bold text-white">Submit New Work Order</h3>
+        <button onclick="closeNewWorkOrderModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form onsubmit="handleCreateWorkOrder(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Room / Location *</label>
+          <input type="text" id="woLocation" required placeholder="e.g. Room 402, Main Lobby, Boiler Room" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Issue Title *</label>
+          <input type="text" id="woTitle" required placeholder="e.g. Leaking faucet under sink" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Priority</label>
+            <select id="woPriority" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              <option value="Normal">Normal</option>
+              <option value="Urgent">Urgent</option>
+              <option value="Emergency">Emergency</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Initial Status</label>
+            <input type="text" value="Open (Unassigned)" disabled class="w-full px-3 py-2 bg-slate-900/50 border border-slate-800 rounded-xl text-sm text-slate-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Detailed Description</label>
+          <textarea id="woDescription" rows="3" placeholder="Provide extra details for the maintenance tech..." class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end space-x-3 pt-2">
+          <button type="button" onclick="closeNewWorkOrderModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold shadow-md shadow-blue-600/20">Submit Work Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: HOLD REASON MODAL -->
+  <div id="holdReasonModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-base font-bold text-rose-400">Place Work Order On Hold</h3>
+      <p class="text-xs text-slate-400">Specify why this ticket is paused (e.g., waiting for parts, vendor escort required):</p>
+      
+      <input type="hidden" id="holdTicketId">
+      <textarea id="holdReasonText" rows="3" required placeholder="Enter hold reason..." class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
+      
+      <div class="flex justify-end space-x-2 pt-2">
+        <button onclick="closeHoldModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold">Cancel</button>
+        <button onclick="confirmHoldAction()" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold shadow-md shadow-rose-600/20">Confirm Hold</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: NEW PM SCHEDULE -->
+  <div id="newPMModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="text-base font-bold text-emerald-400">+ New PM Schedule</h3>
+        <button onclick="closeNewPMModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form onsubmit="handleCreatePM(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Task Title *</label>
+          <input type="text" id="pmTitle" required placeholder="e.g. Monthly HVAC Filter Replacement" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Category</label>
+            <select id="pmCategory" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="HVAC">HVAC</option>
+              <option value="Plumbing">Plumbing</option>
+              <option value="Electrical">Electrical</option>
+              <option value="Safety / Fire">Safety / Fire</option>
+              <option value="General Facility">General Facility</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Frequency</label>
+            <select id="pmFrequency" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="Daily">Daily</option>
+              <option value="Weekly">Weekly</option>
+              <option value="Monthly">Monthly</option>
+              <option value="Quarterly">Quarterly</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Location / Target Equipment</label>
+          <input type="text" id="pmLocation" placeholder="e.g. 3rd Floor Guest Rooms & Mechanical Room" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Checklist Instructions</label>
+          <textarea id="pmInstructions" rows="3" placeholder="Step 1: Check belt tension. Step 2: Swap filters..." class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end space-x-3 pt-2">
+          <button type="button" onclick="closeNewPMModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-md shadow-emerald-600/20">Save PM Routine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    const STORAGE_KEY = "hotel_cmms_v1_fixed_login_v40";
+
+    // Application State
+    let currentUser = null;
+    let currentRole = null;
+    let activeFilter = 'ALL';
+    
+    // Default Seed Data
+    const defaultData = {
+      workOrders: [
+        { id: 101, title: "Bathroom Faucet Leaking", location: "Room 204", priority: "Normal", status: "Open", assignedTech: "", requestedBy: "Front Desk", holdReason: "", createdAt: "2026-10-06 08:30" },
+        { id: 102, title: "AC Unit Noise / High Vibration", location: "Room 412", priority: "Urgent", status: "In Progress", assignedTech: "Phil", requestedBy: "Housekeeping", holdReason: "", createdAt: "2026-10-06 09:15" },
+        { id: 103, title: "Boiler Pipe Gasket Replacement", location: "Mechanical Room", priority: "Emergency", status: "On Hold", assignedTech: "Phil", requestedBy: "Lee", holdReason: "Waiting on contractor gasket shipment", createdAt: "2026-10-05 14:00" }
+      ],
+      weeklyCompletions: {
+        "Phil": 14,
+        "Logan": 11,
+        "Rob": 8,
+        "Jason": 6
+      },
+      pmSchedules: [
+        { id: 1, title: "Quarterly HVAC Filter Swap", category: "HVAC", frequency: "Quarterly", location: "All Guest Rooms", instructions: "Replace filter, inspect condensate pan, wipe grille." },
+        { id: 2, title: "Weekly Pool Chemistry Check", category: "General Facility", frequency: "Weekly", location: "Indoor Pool", instructions: "Test pH and chlorine levels, backwash filter if PSI > 15." }
+      ]
+    };
+
+    let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    // Startup Init
+    document.addEventListener("DOMContentLoaded", () => {
+      try {
+        updateCounts();
+        renderWorkOrders();
+        renderPMs();
+        renderManagerStats();
+      } catch (err) {
+        console.error("Initialization error:", err);
+      }
+    });
+
+    // Auth Functions
+    function quickLogin(username, role) {
+      currentUser = username;
+      currentRole = role;
+      finishLogin();
+    }
+
+    function handleManualLogin(e) {
+      e.preventDefault();
+      currentUser = document.getElementById("loginUsername").value.trim();
+      currentRole = document.getElementById("loginRole").value;
+      if (currentUser) finishLogin();
+    }
+
+    function finishLogin() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("dashboardContainer").classList.remove("hidden");
+      document.getElementById("headerActions").classList.remove("hidden");
+      
+      document.getElementById("activeUserBadge").innerText = currentUser;
+      document.getElementById("activeRoleBadge").innerText = `Role: ${currentRole}`;
+
+      // Toggle Chief Tab
+      const mgrTab = document.getElementById("tabManager");
+      if (currentRole === "Manager" || currentUser === "Lee") {
+        mgrTab.classList.remove("hidden");
+      } else {
+        mgrTab.classList.add("hidden");
+      }
+
+      renderWorkOrders();
+      renderManagerStats();
+    }
+
+    function logout() {
+      currentUser = null;
+      currentRole = null;
+      document.getElementById("loginScreen").classList.remove("hidden");
+      document.getElementById("dashboardContainer").classList.add("hidden");
+      document.getElementById("headerActions").classList.add("hidden");
+      document.getElementById("activeUserBadge").innerText = "Not Logged In";
+    }
+
+    // Tab Navigation
+    function switchTab(tabName) {
+      document.getElementById("viewWorkOrders").classList.add("hidden");
+      document.getElementById("viewPM").classList.add("hidden");
+      document.getElementById("viewManager").classList.add("hidden");
+
+      document.getElementById("tabWorkOrders").className = "pb-3 border-b-2 border-transparent hover:text-slate-200 flex items-center space-x-2";
+      document.getElementById("tabPM").className = "pb-3 border-b-2 border-transparent hover:text-slate-200 flex items-center space-x-2";
+      document.getElementById("tabManager").className = "pb-3 border-b-2 border-transparent hover:text-slate-200 flex items-center space-x-2";
+
+      if (tabName === 'workOrders') {
+        document.getElementById("viewWorkOrders").classList.remove("hidden");
+        document.getElementById("tabWorkOrders").className = "pb-3 border-b-2 border-blue-500 text-blue-400 flex items-center space-x-2";
+      } else if (tabName === 'pm') {
+        document.getElementById("viewPM").classList.remove("hidden");
+        document.getElementById("tabPM").className = "pb-3 border-b-2 border-emerald-500 text-emerald-400 flex items-center space-x-2";
+      } else if (tabName === 'manager') {
+        document.getElementById("viewManager").classList.remove("hidden");
+        document.getElementById("tabManager").className = "pb-3 border-b-2 border-amber-500 text-amber-400 flex items-center space-x-2";
+        renderManagerStats();
+      }
+    }
+
+    // Rendering Data
+    function updateCounts() {
+      const openCount = appData.workOrders.filter(w => w.status === 'Open').length;
+      const inProgCount = appData.workOrders.filter(w => w.status === 'In Progress').length;
+      const holdCount = appData.workOrders.filter(w => w.status === 'On Hold').length;
+
+      document.getElementById("countOpen").innerText = openCount;
+      document.getElementById("countInProgress").innerText = inProgCount;
+      document.getElementById("countOnHold").innerText = holdCount;
+    }
+
+    function filterWorkOrders(status) {
+      activeFilter = status;
+      document.getElementById("currentFilterLabel").innerText = status === 'ALL' ? 'All Active Work Orders' : `${status} Work Orders`;
+      renderWorkOrders();
+    }
+
+    function renderWorkOrders() {
+      updateCounts();
+      const listEl = document.getElementById("workOrdersList");
+      
+      let filtered = appData.workOrders;
+      if (activeFilter !== 'ALL') {
+        filtered = filtered.filter(w => w.status === activeFilter);
+      }
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-800/40 rounded-xl border border-slate-800">No work orders found in this category.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(wo => {
+        let statusBadge = "";
+        if (wo.status === 'Open') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">OPEN</span>`;
+        else if (wo.status === 'In Progress') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">IN PROGRESS</span>`;
+        else if (wo.status === 'On Hold') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">ON HOLD</span>`;
+
+        const techLabel = wo.assignedTech ? `<span class="text-blue-400 font-semibold">${wo.assignedTech}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
+
+        return `
+          <div class="bg-slate-800 border border-slate-700/70 rounded-xl p-4 space-y-3 shadow-sm">
+            <div class="flex items-start justify-between">
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-xs font-black text-slate-400">#${wo.id}</span>
+                  <h4 class="text-sm font-bold text-white">${wo.title}</h4>
+                </div>
+                <div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
+              </div>
+              <div>${statusBadge}</div>
+            </div>
+
+            ${wo.holdReason ? `<div class="p-2 bg-rose-950/40 border border-rose-800/40 rounded-lg text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400">Hold Reason:</strong> ${wo.holdReason}</div>` : ''}
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-700/50 text-xs text-slate-400">
+              <div>Assigned: ${techLabel}</div>
+              <div class="flex items-center space-x-2">
+                ${wo.status !== 'In Progress' ? `<button onclick="updateWorkOrderStatus(${wo.id}, 'In Progress')" class="px-2.5 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 rounded-lg text-[11px] font-semibold border border-blue-500/30">Start Work</button>` : ''}
+                ${wo.status !== 'On Hold' ? `<button onclick="triggerHoldModal(${wo.id})" class="px-2.5 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 rounded-lg text-[11px] font-semibold border border-rose-500/30">Hold</button>` : ''}
+                <button onclick="completeWorkOrder(${wo.id})" class="px-2.5 py-1 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 rounded-lg text-[11px] font-semibold border border-emerald-500/30">Complete</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPMs() {
+      const listEl = document.getElementById("pmScheduleList");
+      listEl.innerHTML = appData.pmSchedules.map(pm => `
+        <div class="bg-slate-800 border border-slate-700/70 rounded-xl p-4 space-y-3">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/50">${pm.frequency}</span>
+              <h4 class="text-sm font-bold text-white mt-1.5">${pm.title}</h4>
+            </div>
+            <span class="text-xs text-slate-400">${pm.category}</span>
+          </div>
+          <p class="text-xs text-slate-300"><i class="fa-solid fa-list-check mr-1 text-slate-400"></i>${pm.instructions}</p>
+          <div class="pt-2 border-t border-slate-700/50 text-xs text-slate-400 flex items-center justify-between">
+            <span>Location: ${pm.location}</span>
+            <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-lock-open mr-1"></i>Open to Any Tech</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderManagerStats() {
+      // Weekly completions list
+      const techListEl = document.getElementById("techWeeklyStatsList");
+      techListEl.innerHTML = Object.entries(appData.weeklyCompletions).map(([tech, count]) => `
+        <div class="flex items-center justify-between text-xs p-2 bg-slate-800/60 rounded-lg border border-slate-800">
+          <span class="font-bold text-slate-200">${tech}</span>
+          <span class="text-emerald-400 font-semibold">Completed This Week: <strong>${count}</strong></span>
+        </div>
+      `).join('');
+
+      // Escalations
+      const escListEl = document.getElementById("escalationsList");
+      const onHoldTickets = appData.workOrders.filter(w => w.status === 'On Hold');
+      if (onHoldTickets.length === 0) {
+        escListEl.innerHTML = `<div class="text-xs text-slate-500 italic">No escalated or held tickets currently.</div>`;
+      } else {
+        escListEl.innerHTML = onHoldTickets.map(t => `
+          <div class="text-xs p-2 bg-rose-950/30 border border-rose-900/40 rounded-lg">
+            <div class="font-bold text-rose-300">#${t.id} - ${t.title}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Reason: ${t.holdReason || 'Unspecified'}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Ticket Actions
+    function updateWorkOrderStatus(id, newStatus) {
+      const ticket = appData.workOrders.find(w => w.id === id);
+      if (ticket) {
+        ticket.status = newStatus;
+        if (currentUser && currentRole === 'Tech' && !ticket.assignedTech) {
+          ticket.assignedTech = currentUser;
+        }
+        saveData();
+        renderWorkOrders();
+      }
+    }
+
+    function triggerHoldModal(id) {
+      document.getElementById("holdTicketId").value = id;
+      document.getElementById("holdReasonText").value = "";
+      document.getElementById("holdReasonModal").classList.remove("hidden");
+    }
+
+    function closeHoldModal() {
+      document.getElementById("holdReasonModal").classList.add("hidden");
+    }
+
+    function confirmHoldAction() {
+      const id = parseInt(document.getElementById("holdTicketId").value);
+      const reason = document.getElementById("holdReasonText").value.trim();
+      if (!reason) {
+        alert("Please provide a reason for placing this work order on hold.");
+        return;
+      }
+
+      const ticket = appData.workOrders.find(w => w.id === id);
+      if (ticket) {
+        ticket.status = "On Hold";
+        ticket.holdReason = reason;
+        saveData();
+        closeHoldModal();
+        renderWorkOrders();
+      }
+    }
+
+    function completeWorkOrder(id) {
+      const index = appData.workOrders.findIndex(w => w.id === id);
+      if (index !== -1) {
+        const ticket = appData.workOrders[index];
+        const tech = ticket.assignedTech || currentUser || "Unassigned";
+        
+        if (appData.weeklyCompletions[tech] !== undefined) {
+          appData.weeklyCompletions[tech]++;
+        } else {
+          appData.weeklyCompletions[tech] = 1;
+        }
+
+        appData.workOrders.splice(index, 1);
+        saveData();
+        renderWorkOrders();
+      }
+    }
+
+    // Modal Controls
+    function openNewWorkOrderModal() { document.getElementById("newWorkOrderModal").classList.remove("hidden"); }
+    function closeNewWorkOrderModal() { document.getElementById("newWorkOrderModal").classList.add("hidden"); }
+    function openNewPMModal() { document.getElementById("newPMModal").classList.remove("hidden"); }
+    function closeNewPMModal() { document.getElementById("newPMModal").classList.add("hidden"); }
+
+    function handleCreateWorkOrder(e) {
+      e.preventDefault();
+      const newTicket = {
+        id: Math.floor(100 + Math.random() * 900),
+        location: document.getElementById("woLocation").value.trim(),
+        title: document.getElementById("woTitle").value.trim(),
+        priority: document.getElementById("woPriority").value,
+        status: "Open",
+        assignedTech: "", // Defaults to Unassigned
+        requestedBy: currentUser || "Front Desk",
+        holdReason: "",
+        createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+      };
+
+      appData.workOrders.unshift(newTicket);
+      saveData();
+      closeNewWorkOrderModal();
+      renderWorkOrders();
+    }
+
+    function handleCreatePM(e) {
+      e.preventDefault();
+      const newPM = {
+        id: Date.now(),
+        title: document.getElementById("pmTitle").value.trim(),
+        category: document.getElementById("pmCategory").value,
+        frequency: document.getElementById("pmFrequency").value,
+        location: document.getElementById("pmLocation").value.trim(),
+        instructions: document.getElementById("pmInstructions").value.trim()
+      };
+
+      appData.pmSchedules.unshift(newPM);
+      saveData();
+      closeNewPMModal();
+      renderPMs();
+    }
+  </script>
+</body>
+</html>
