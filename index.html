@@ -124,8 +124,62 @@
         </div>
       </div>
 
-      <!-- TAB A: TECH WORK ORDERS VIEW -->
-      <section id="viewWorkOrders" class="space-y-6">
+      <!-- MAINTENANCE TECH 2-TILE DASHBOARD -->
+      <section id="viewTechDashboard" class="hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          
+          <!-- TILE 1: WORK ORDERS -->
+          <div onclick="openTechWorkOrdersPage()" class="bg-slate-800 border border-slate-700/80 hover:border-blue-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-base">
+                <i class="fa-solid fa-list-check"></i>
+              </div>
+              <span id="techActiveOrdersCount" class="text-2xl font-black text-white">0</span>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Work Orders</h3>
+              <p class="text-xs text-slate-400 mt-1">View unassigned tickets, active jobs, and update status</p>
+            </div>
+            <div class="text-xs font-semibold text-blue-400 flex items-center space-x-1.5 pt-1 border-t border-slate-700/50">
+              <span>Open Work Orders Feed</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </div>
+
+          <!-- TILE 2: PM CHECKLISTS -->
+          <div onclick="openTechPMPage()" class="bg-slate-800 border border-slate-700/80 hover:border-emerald-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-base">
+                <i class="fa-solid fa-calendar-check"></i>
+              </div>
+              <span id="techPMCount" class="text-2xl font-black text-white">0</span>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">PM Checklists</h3>
+              <p class="text-xs text-slate-400 mt-1">Preventative maintenance tasks and equipment checklists</p>
+            </div>
+            <div class="text-xs font-semibold text-emerald-400 flex items-center space-x-1.5 pt-1 border-t border-slate-700/50">
+              <span>Open PM Checklists</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TECH SUB-PAGE A: WORK ORDERS VIEW -->
+      <section id="viewWorkOrders" class="hidden space-y-6">
+        <div class="flex items-center justify-between bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4">
+          <div>
+            <h3 class="text-base font-bold text-white">Maintenance Work Orders</h3>
+            <p class="text-xs text-slate-400">Pick up open work orders, update status, or mark completed</p>
+          </div>
+          <button type="button" onclick="backToTechDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Dashboard</span>
+          </button>
+        </div>
+
         <!-- 3 SUMMARY STATUS TILES -->
         <div class="grid grid-cols-3 gap-3">
           <div onclick="filterWorkOrders('Open')" class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-amber-500/50 transition-all">
@@ -168,16 +222,16 @@
         </div>
       </section>
 
-      <!-- TAB B: PM SCHEDULES VIEW -->
+      <!-- TECH SUB-PAGE B: PM SCHEDULES VIEW -->
       <section id="viewPM" class="hidden space-y-6">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4">
           <div>
             <h3 class="text-base font-bold text-white">Preventative Maintenance Checklists</h3>
-            <p class="text-xs text-slate-400">PM checklists created for technicians</p>
+            <p class="text-xs text-slate-400">Complete routine PM checklists assigned to engineering</p>
           </div>
-          <button type="button" onclick="openNewPMModal()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-md shadow-emerald-600/20">
-            <i class="fa-solid fa-plus"></i>
-            <span>+ New PM Checklist</span>
+          <button type="button" onclick="backToTechDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Dashboard</span>
           </button>
         </div>
 
@@ -319,7 +373,7 @@
           <div class="flex items-center justify-between border-b border-slate-700 pb-4">
             <div>
               <h3 class="text-base font-bold text-white">PM Checklists & Completion Tracking</h3>
-              <p class="text-xs text-slate-400">Create PM checklists and track item & checklist completion</p>
+              <p class="text-xs text-slate-400">Create PM checklists and track item & completion status</p>
             </div>
             <div class="flex items-center space-x-2">
               <button type="button" onclick="openNewPMModal()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-md shadow-emerald-600/20">
@@ -521,6 +575,7 @@
       updateCounts();
       renderWorkOrders();
       renderPMs();
+      renderTechDashboard();
       renderChiefDashboard();
       renderChiefOpenOrdersPage();
       renderTechsPage();
@@ -628,6 +683,7 @@
       }
 
       saveData();
+      renderTechDashboard();
       renderChiefDashboard();
       renderTechsPage();
 
@@ -660,11 +716,12 @@
       } else if (isChief) {
         switchTab("manager");
       } else {
-        switchTab("workOrders");
+        switchTab("techDashboard");
       }
 
       renderWorkOrders();
       renderPMs();
+      renderTechDashboard();
       renderChiefDashboard();
       renderChiefOpenOrdersPage();
       renderTechsPage();
@@ -705,6 +762,7 @@
     }
 
     function hideAllMainViews() {
+      document.getElementById("viewTechDashboard").classList.add("hidden");
       document.getElementById("viewWorkOrders").classList.add("hidden");
       document.getElementById("viewPM").classList.add("hidden");
       document.getElementById("viewIntake").classList.add("hidden");
@@ -717,7 +775,10 @@
     function switchTab(tabName) {
       hideAllMainViews();
 
-      if (tabName === 'workOrders') {
+      if (tabName === 'techDashboard') {
+        document.getElementById("viewTechDashboard").classList.remove("hidden");
+        renderTechDashboard();
+      } else if (tabName === 'workOrders') {
         document.getElementById("viewWorkOrders").classList.remove("hidden");
       } else if (tabName === 'pm') {
         document.getElementById("viewPM").classList.remove("hidden");
@@ -730,8 +791,24 @@
       }
     }
 
+    function backToTechDashboard() {
+      switchTab("techDashboard");
+    }
+
     function backToManagerDashboard() {
       switchTab("manager");
+    }
+
+    function openTechWorkOrdersPage() {
+      hideAllMainViews();
+      document.getElementById("viewWorkOrders").classList.remove("hidden");
+      renderWorkOrders();
+    }
+
+    function openTechPMPage() {
+      hideAllMainViews();
+      document.getElementById("viewPM").classList.remove("hidden");
+      renderPMs();
     }
 
     function openChiefOpenOrdersPage() {
@@ -750,6 +827,14 @@
       hideAllMainViews();
       document.getElementById("viewChiefPMPage").classList.remove("hidden");
       renderChiefPMPage();
+    }
+
+    function renderTechDashboard() {
+      const woCountEl = document.getElementById("techActiveOrdersCount");
+      const pmCountEl = document.getElementById("techPMCount");
+
+      if (woCountEl) woCountEl.innerText = appData.workOrders.length;
+      if (pmCountEl) pmCountEl.innerText = appData.pmSchedules.length;
     }
 
     function renderChiefDashboard() {
@@ -1023,6 +1108,7 @@
         }
         saveData();
         renderWorkOrders();
+        renderTechDashboard();
         renderChiefDashboard();
         renderChiefOpenOrdersPage();
         renderTechsPage();
@@ -1054,6 +1140,7 @@
         saveData();
         closeHoldModal();
         renderWorkOrders();
+        renderTechDashboard();
         renderChiefDashboard();
         renderChiefOpenOrdersPage();
         renderTechsPage();
@@ -1076,6 +1163,7 @@
         appData.workOrders.splice(index, 1);
         saveData();
         renderWorkOrders();
+        renderTechDashboard();
         renderChiefDashboard();
         renderChiefOpenOrdersPage();
         renderTechsPage();
@@ -1106,6 +1194,7 @@
       saveData();
       closeNewWorkOrderModal();
       renderWorkOrders();
+      renderTechDashboard();
       renderChiefDashboard();
       renderChiefOpenOrdersPage();
       renderTechsPage();
@@ -1141,6 +1230,7 @@
       statusEl.classList.remove("hidden");
 
       renderWorkOrders();
+      renderTechDashboard();
       renderChiefDashboard();
       renderChiefOpenOrdersPage();
       renderTechsPage();
@@ -1166,6 +1256,7 @@
       saveData();
       closeNewPMModal();
       renderPMs();
+      renderTechDashboard();
       renderChiefPMPage();
       renderChiefDashboard();
     }
