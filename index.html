@@ -204,8 +204,8 @@
           </button>
         </div>
 
-        <!-- 3 SUMMARY STATUS TILES -->
-        <div class="grid grid-cols-3 gap-3">
+        <!-- 4 STATUS TILES (Open, In Progress, On Hold, Completed) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div onclick="filterWorkOrders('Open')" class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-amber-500/50 transition-all">
             <div class="flex items-center justify-between text-amber-400 mb-2">
               <span class="text-xs font-bold uppercase tracking-wider">Open</span>
@@ -232,6 +232,15 @@
             <div id="countOnHold" class="text-2xl font-black text-white">0</div>
             <div class="text-[10px] text-slate-400 mt-1">Pending Parts/Vendor</div>
           </div>
+
+          <div onclick="openCompletedWorkOrdersPage()" class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-emerald-500/50 transition-all">
+            <div class="flex items-center justify-between text-emerald-400 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider">Completed</span>
+              <i class="fa-solid fa-circle-check text-base"></i>
+            </div>
+            <div id="countCompletedTile" class="text-2xl font-black text-white">0</div>
+            <div class="text-[10px] text-slate-400 mt-1">View Completed →</div>
+          </div>
         </div>
 
         <!-- WORK ORDER FEED -->
@@ -244,17 +253,44 @@
             <!-- Dynamic Ticket Cards -->
           </div>
         </div>
+      </section>
 
-        <!-- COMPLETED WORK ORDERS SECTION -->
-        <div class="space-y-3 pt-2 border-t border-slate-800">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-              <h3 class="text-sm font-bold text-emerald-400 uppercase tracking-wider">Completed Work Orders</h3>
-              <span id="completedWorkOrdersCount" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0</span>
+      <!-- TECH SUB-PAGE A2: COMPLETED WORK ORDERS LIST -->
+      <section id="viewCompletedWorkOrders" class="hidden space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">Completed Work Orders</h3>
+              <p class="text-xs text-slate-400">Select any completed work order to view full details</p>
             </div>
+            <button type="button" onclick="openTechWorkOrdersPage()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back to Work Orders</span>
+            </button>
           </div>
+
           <div id="completedWorkOrdersList" class="space-y-3">
             <!-- Dynamic Completed Ticket Cards -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TECH SUB-PAGE A3: COMPLETED WORK ORDER DETAIL VIEW -->
+      <section id="viewCompletedOrderDetail" class="hidden space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-4 gap-3">
+            <div>
+              <h3 id="completedDetailTitle" class="text-base font-bold text-white">Completed Work Order Details</h3>
+              <p id="completedDetailSubtitle" class="text-xs text-slate-400">Full work order summary</p>
+            </div>
+            <button type="button" onclick="openCompletedWorkOrdersPage()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shrink-0">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back to Completed</span>
+            </button>
+          </div>
+
+          <div id="completedOrderDetailBody" class="space-y-3">
+            <!-- Dynamic Detail Card -->
           </div>
         </div>
       </section>
@@ -601,6 +637,7 @@
     let activeFilter = 'ALL';
     let selectedTechName = null;
     let selectedTechSection = null;
+    let selectedCompletedOrderId = null;
 
     const defaultData = {
       profiles: [],
@@ -905,6 +942,7 @@
       currentProfileId = null;
       selectedTechName = null;
       selectedTechSection = null;
+      selectedCompletedOrderId = null;
       document.getElementById("loginPassword").value = "";
       setLoginStatus("", false);
       document.getElementById("createProfileScreen").classList.add("hidden");
@@ -917,6 +955,8 @@
     function hideAllMainViews() {
       document.getElementById("viewTechDashboard").classList.add("hidden");
       document.getElementById("viewWorkOrders").classList.add("hidden");
+      document.getElementById("viewCompletedWorkOrders").classList.add("hidden");
+      document.getElementById("viewCompletedOrderDetail").classList.add("hidden");
       document.getElementById("viewPM").classList.add("hidden");
       document.getElementById("viewIntake").classList.add("hidden");
       document.getElementById("viewManager").classList.add("hidden");
@@ -958,7 +998,19 @@
       hideAllMainViews();
       document.getElementById("viewWorkOrders").classList.remove("hidden");
       renderWorkOrders();
+    }
+
+    function openCompletedWorkOrdersPage() {
+      hideAllMainViews();
+      document.getElementById("viewCompletedWorkOrders").classList.remove("hidden");
       renderCompletedWorkOrders();
+    }
+
+    function openCompletedOrderDetailPage(orderId) {
+      selectedCompletedOrderId = orderId;
+      hideAllMainViews();
+      document.getElementById("viewCompletedOrderDetail").classList.remove("hidden");
+      renderCompletedOrderDetailPage();
     }
 
     function openTechPMPage() {
@@ -1212,10 +1264,13 @@
       const openCount = appData.workOrders.filter(w => w.status === 'Open').length;
       const inProgCount = appData.workOrders.filter(w => w.status === 'In Progress').length;
       const holdCount = appData.workOrders.filter(w => w.status === 'On Hold').length;
+      const completedCount = Array.isArray(appData.completedWorkOrders) ? appData.completedWorkOrders.length : 0;
 
       document.getElementById("countOpen").innerText = openCount;
       document.getElementById("countInProgress").innerText = inProgCount;
       document.getElementById("countOnHold").innerText = holdCount;
+      const completedTileEl = document.getElementById("countCompletedTile");
+      if (completedTileEl) completedTileEl.innerText = completedCount;
     }
 
     function filterWorkOrders(status) {
@@ -1275,15 +1330,13 @@
     }
 
     function renderCompletedWorkOrders() {
+      updateCounts();
       const listEl = document.getElementById("completedWorkOrdersList");
-      const countEl = document.getElementById("completedWorkOrdersCount");
       if (!listEl) return;
 
       const completed = Array.isArray(appData.completedWorkOrders) ? appData.completedWorkOrders : [];
-      if (countEl) countEl.innerText = completed.length;
-
       if (!completed.length) {
-        listEl.innerHTML = `<div class="p-6 text-center text-slate-500 text-xs bg-slate-800/40 rounded-xl border border-slate-800">No completed work orders yet.</div>`;
+        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No completed work orders yet.</div>`;
         return;
       }
 
@@ -1293,25 +1346,82 @@
           : `<span class="text-slate-500 italic">Unassigned</span>`;
 
         return `
-          <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-4 space-y-2.5">
+          <div onclick="openCompletedOrderDetailPage(${wo.id})" class="bg-slate-900/90 hover:bg-slate-900 border border-slate-700/80 hover:border-emerald-500/60 rounded-xl p-4 space-y-2.5 cursor-pointer transition-all group">
             <div class="flex items-start justify-between gap-3">
               <div>
                 <div class="flex items-center space-x-2">
                   <span class="text-xs font-black text-slate-400">#${wo.id}</span>
-                  <h4 class="text-sm font-bold text-white">${wo.title}</h4>
+                  <h4 class="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">${wo.title}</h4>
                 </div>
                 <div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
               </div>
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">COMPLETED</span>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700/50 text-xs text-slate-400">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 text-xs text-slate-400">
               <div>Completed by: ${techLabel}</div>
-              <div class="text-[11px] text-slate-400">${wo.completedAt ? `Completed: ${wo.completedAt}` : ''}</div>
+              <div class="flex items-center space-x-2 text-[11px]">
+                <span>${wo.completedAt ? `Completed: ${wo.completedAt}` : ''}</span>
+                <span class="text-emerald-400 font-semibold">View Details →</span>
+              </div>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    function renderCompletedOrderDetailPage() {
+      const titleEl = document.getElementById("completedDetailTitle");
+      const subEl = document.getElementById("completedDetailSubtitle");
+      const bodyEl = document.getElementById("completedOrderDetailBody");
+      if (!bodyEl) return;
+
+      const wo = (appData.completedWorkOrders || []).find(w => w.id === selectedCompletedOrderId);
+      if (!wo) {
+        titleEl.innerText = "Completed Work Order Details";
+        subEl.innerText = "Work order not found";
+        bodyEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">Selected completed work order could not be found.</div>`;
+        return;
+      }
+
+      titleEl.innerText = `Work Order #${wo.id} — ${wo.title}`;
+      subEl.innerText = `Completed ${wo.completedAt || ''}`.trim();
+
+      bodyEl.innerHTML = `
+        <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-4">
+          <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <h4 class="text-base font-bold text-white">${wo.title}</h4>
+              <div class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">COMPLETED</span>
+          </div>
+
+          ${wo.description ? `<div class="p-3 bg-slate-800/80 border border-slate-700/60 rounded-xl text-xs text-slate-200"><strong class="uppercase text-[10px] tracking-wider block text-slate-400 mb-1">Description</strong>${wo.description}</div>` : ''}
+
+          ${wo.holdReason ? `<div class="p-3 bg-rose-950/40 border border-rose-800/50 rounded-xl text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400 mb-1">Hold Reason</strong>${wo.holdReason}</div>` : ''}
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs">
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Priority</span>
+              <span class="text-slate-100 font-semibold mt-0.5 block">${wo.priority || 'Normal'}</span>
+            </div>
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Completed By</span>
+              <span class="text-emerald-300 font-semibold mt-0.5 block">${wo.assignedTech || 'Unassigned'}</span>
+            </div>
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Submitted By</span>
+              <span class="text-slate-100 font-semibold mt-0.5 block">${wo.requestedBy || 'Intake'}</span>
+            </div>
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Timestamps</span>
+              <span class="text-slate-100 font-semibold mt-0.5 block">Created: ${wo.createdAt || '—'}</span>
+              <span class="text-emerald-300 font-semibold mt-0.5 block">Done: ${wo.completedAt || '—'}</span>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function getPMItems(pm) {
