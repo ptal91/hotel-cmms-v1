@@ -276,6 +276,48 @@
         </div>
       </section>
 
+      <!-- DEDICATED ROOM HISTORY PAGE SHEET -->
+      <section id="viewRoomHistoryPage" class="hidden space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
+          
+          <!-- Banner Header Across Top -->
+          <div class="flex items-center justify-between bg-gradient-to-r from-amber-950/60 via-slate-800 to-slate-800 border border-amber-500/30 rounded-xl p-4">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 font-bold text-lg">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+              </div>
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Room History Log Sheet</div>
+                <h3 id="roomHistoryBannerTitle" class="text-xl font-extrabold text-white">Room ---</h3>
+              </div>
+            </div>
+            
+            <button type="button" onclick="goBackFromRoomHistory()" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-sm">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back</span>
+            </button>
+          </div>
+
+          <!-- Clean 4-Column History Log Table -->
+          <div class="overflow-x-auto rounded-xl border border-slate-700/80 bg-slate-900/90 shadow-sm">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-800/90 border-b border-slate-700/80 text-[11px] font-bold text-amber-300 uppercase tracking-wider">
+                  <th class="py-3 px-4 w-1/4">Issue</th>
+                  <th class="py-3 px-4 w-5/12">How It Was Solved / Notes</th>
+                  <th class="py-3 px-4 w-1/6">Date</th>
+                  <th class="py-3 px-4 w-1/6">Tech</th>
+                </tr>
+              </thead>
+              <tbody id="roomHistoryTableBody" class="divide-y divide-slate-800 text-xs text-slate-200">
+                <!-- Dynamic Room Log Rows -->
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </section>
+
       <!-- TECH SUB-PAGE A2: COMPLETED WORK ORDERS LIST -->
       <section id="viewCompletedWorkOrders" class="hidden space-y-6">
         <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
@@ -660,6 +702,10 @@
     let selectedTechSection = null;
     let selectedCompletedOrderId = null;
 
+    // View Navigation History Stack
+    let previousViewId = 'viewStatusOrdersPage';
+    let selectedHistoryLocation = '';
+
     const defaultData = {
       profiles: [],
       workOrders: [],
@@ -805,68 +851,122 @@
       );
     }
 
-    function renderConditionalHistoryBlock(wo, panelPrefix = "wo-history") {
+    // Render Conditional History Button that Navigates to Full Page Sheet
+    function renderConditionalHistoryBlock(wo) {
       const history = getLocationHistory(wo);
       if (!history.length) return "";
 
-      const panelId = `${panelPrefix}-${wo.id}`;
-      const safeLoc = String(wo.location || "Location")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+      const safeLoc = JSON.stringify(wo.location);
 
       return `
         <div class="pt-1">
-          <button type="button" onclick="toggleOrderHistoryPanel('${panelId}')" class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition-colors">
+          <button type="button" onclick='openRoomHistoryPage(${safeLoc}, event)' class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition-colors">
             <i class="fa-solid fa-clock-rotate-left text-[10px]"></i>
             <span>History (${history.length})</span>
           </button>
-
-          <div id="${panelId}" class="hidden mt-2.5 p-3 rounded-xl bg-slate-900/95 border border-slate-700/80 space-y-2 text-xs">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5 text-[11px] text-slate-400">
-              <span class="font-bold text-amber-300"><i class="fa-solid fa-history mr-1"></i>Past Logs for ${safeLoc}</span>
-              <span>${history.length} previous record${history.length === 1 ? "" : "s"}</span>
-            </div>
-            <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
-              ${history.map(item => {
-                const badgeClass = item._source === "completed"
-                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
-                  : item.status === "On Hold"
-                    ? "bg-rose-500/20 text-rose-300 border-rose-500/30"
-                    : item.status === "In Progress"
-                      ? "bg-blue-500/20 text-blue-300 border-blue-500/30"
-                      : "bg-amber-500/20 text-amber-300 border-amber-500/30";
-
-                const dateLabel = item.completedAt || item.createdAt || "";
-
-                return `
-                  <div class="p-2.5 rounded-lg bg-slate-800/80 border border-slate-700/60 space-y-1">
-                    <div class="flex items-start justify-between gap-2">
-                      <div class="font-semibold text-slate-100">
-                        <span class="text-slate-400 font-mono mr-1">#${item.id}</span>${item.title}
-                      </div>
-                      <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border shrink-0 ${badgeClass}">${item.status}</span>
-                    </div>
-                    ${item.description ? `<p class="text-[11px] text-slate-300">${item.description}</p>` : ""}
-                    ${item.holdReason ? `<p class="text-[11px] text-rose-300"><strong class="text-rose-400">Hold:</strong> ${item.holdReason}</p>` : ""}
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 pt-0.5">
-                      <span>Tech: <strong class="text-slate-300">${item.assignedTech || "Unassigned"}</strong></span>
-                      <span>${dateLabel}</span>
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          </div>
         </div>
       `;
     }
 
-    function toggleOrderHistoryPanel(panelId) {
-      const panel = document.getElementById(panelId);
-      if (panel) {
-        panel.classList.toggle("hidden");
+    // Open Dedicated Room History Page Sheet
+    function openRoomHistoryPage(locationName, event) {
+      if (event) {
+        event.stopPropagation();
       }
+
+      // Track current active section for clean Back button navigation
+      const activeSection = document.querySelector('main > #dashboardContainer > section:not(.hidden)');
+      if (activeSection) {
+        previousViewId = activeSection.id;
+      }
+
+      selectedHistoryLocation = locationName;
+      hideAllMainViews();
+      document.getElementById("viewRoomHistoryPage").classList.remove("hidden");
+      renderRoomHistoryPage();
+    }
+
+    function goBackFromRoomHistory() {
+      hideAllMainViews();
+      const prevEl = document.getElementById(previousViewId);
+      if (prevEl) {
+        prevEl.classList.remove("hidden");
+      } else {
+        openTechWorkOrdersPage();
+      }
+    }
+
+    function renderRoomHistoryPage() {
+      const titleEl = document.getElementById("roomHistoryBannerTitle");
+      const tableBody = document.getElementById("roomHistoryTableBody");
+      if (!tableBody) return;
+
+      const displayLocation = selectedHistoryLocation || "Location";
+      titleEl.innerText = displayLocation.toLowerCase().includes("room") ? displayLocation : `Room ${displayLocation}`;
+
+      const targetKey = normalizeLocationKey(selectedHistoryLocation);
+
+      // Collect all historical tickets (both completed and active/on hold) matching this room
+      const activeMatches = (appData.workOrders || [])
+        .filter(item => normalizeLocationKey(item.location) === targetKey)
+        .map(item => ({
+          ...item,
+          _source: "active",
+          _sortDate: item.createdAt || ""
+        }));
+
+      const completedMatches = (appData.completedWorkOrders || [])
+        .filter(item => normalizeLocationKey(item.location) === targetKey)
+        .map(item => ({
+          ...item,
+          status: "Completed",
+          _source: "completed",
+          _sortDate: item.completedAt || item.createdAt || ""
+        }));
+
+      const allRoomRecords = [...activeMatches, ...completedMatches].sort((a, b) =>
+        String(b._sortDate).localeCompare(String(a._sortDate))
+      );
+
+      if (!allRoomRecords.length) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="4" class="p-8 text-center text-slate-500 text-xs">No historical work order logs found for ${displayLocation}.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tableBody.innerHTML = allRoomRecords.map(item => {
+        // Solution / Status resolution logic
+        let solutionText = item.notes || item.description || "";
+        if (!solutionText) {
+          if (item.status === 'Completed') solutionText = "Work completed and verified.";
+          else if (item.status === 'On Hold') solutionText = `On Hold: ${item.holdReason || 'Pending parts/vendor'}`;
+          else if (item.status === 'In Progress') solutionText = "Currently being worked on by technician.";
+          else solutionText = "Awaiting technician pickup.";
+        }
+
+        const dateDisplay = item.completedAt || item.createdAt || "---";
+        const techDisplay = item.assignedTech || "Unassigned";
+
+        return `
+          <tr class="hover:bg-slate-800/50 transition-colors">
+            <td class="py-3 px-4 font-semibold text-slate-100">
+              ${item.title}
+            </td>
+            <td class="py-3 px-4 text-slate-300">
+              ${solutionText}
+            </td>
+            <td class="py-3 px-4 text-slate-400 whitespace-nowrap">
+              ${dateDisplay}
+            </td>
+            <td class="py-3 px-4 font-medium text-emerald-400 whitespace-nowrap">
+              ${techDisplay}
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -1075,6 +1175,7 @@
       document.getElementById("viewTechDashboard").classList.add("hidden");
       document.getElementById("viewWorkOrders").classList.add("hidden");
       document.getElementById("viewStatusOrdersPage").classList.add("hidden");
+      document.getElementById("viewRoomHistoryPage").classList.add("hidden");
       document.getElementById("viewCompletedWorkOrders").classList.add("hidden");
       document.getElementById("viewCompletedOrderDetail").classList.add("hidden");
       document.getElementById("viewPM").classList.add("hidden");
@@ -1225,7 +1326,7 @@
             </div>
             <span class="px-2.5 py-1 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0">NOT STARTED</span>
           </div>
-          ${renderConditionalHistoryBlock(wo, "chief-open-history")}
+          ${renderConditionalHistoryBlock(wo)}
         </div>
       `).join('');
     }
@@ -1344,7 +1445,7 @@
 
             ${wo.holdReason ? `<div class="p-2.5 bg-rose-950/40 border border-rose-800/50 rounded-lg text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400 mb-0.5">Hold Reason</strong>${wo.holdReason}</div>` : ''}
 
-            ${renderConditionalHistoryBlock(wo, "tech-filtered-history")}
+            ${renderConditionalHistoryBlock(wo)}
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
               <div><span class="text-slate-500 block">Priority</span><span class="text-slate-200 font-semibold">${wo.priority || 'Normal'}</span></div>
@@ -1384,7 +1485,7 @@
               <div>${statusBadge}</div>
             </div>
             ${wo.holdReason ? `<div class="p-2 bg-rose-950/40 border border-rose-900/40 rounded text-rose-300"><strong>Hold Reason:</strong> ${wo.holdReason}</div>` : ''}
-            ${renderConditionalHistoryBlock(wo, "intake-history")}
+            ${renderConditionalHistoryBlock(wo)}
             <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800">
               <span>Assigned Tech: ${techLabel}</span>
               <span>Logged by: ${wo.requestedBy || 'Intake'}</span>
@@ -1454,7 +1555,7 @@
 
             ${wo.holdReason ? `<div class="p-2 bg-rose-950/40 border border-rose-800/40 rounded-lg text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400">Hold Reason:</strong> ${wo.holdReason}</div>` : ''}
 
-            ${renderConditionalHistoryBlock(wo, "status-page-history")}
+            ${renderConditionalHistoryBlock(wo)}
 
             <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-xs text-slate-400">
               <div>Assigned: ${techLabel}</div>
@@ -1498,8 +1599,8 @@
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">COMPLETED</span>
             </div>
 
-            <div onclick="event.stopPropagation()">
-              ${renderConditionalHistoryBlock(wo, "completed-history")}
+            <div>
+              ${renderConditionalHistoryBlock(wo)}
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 text-xs text-slate-400">
@@ -1545,7 +1646,7 @@
 
           ${wo.holdReason ? `<div class="p-3 bg-rose-950/40 border border-rose-800/50 rounded-xl text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400 mb-1">Hold Reason</strong>${wo.holdReason}</div>` : ''}
 
-          ${renderConditionalHistoryBlock(wo, "completed-detail-history")}
+          ${renderConditionalHistoryBlock(wo)}
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs">
             <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
