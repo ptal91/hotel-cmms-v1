@@ -486,7 +486,7 @@
           <div class="flex items-center justify-between border-b border-slate-700 pb-4">
             <div>
               <h3 class="text-base font-bold text-white">Open Work Orders</h3>
-              <p class="text-xs text-slate-400">Tickets not yet moved into In Progress by a technician</p>
+              <p class="text-xs text-slate-400">Assign open tickets to a technician or review unstarted orders</p>
             </div>
             <button type="button" onclick="backToManagerDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
               <i class="fa-solid fa-arrow-left"></i>
@@ -818,6 +818,32 @@
 
     function getUnstartedWorkOrders() {
       return appData.workOrders.filter(w => w.status !== 'In Progress' && !getTicketOwnerName(w));
+    }
+
+    function assignOpenWorkOrder(orderId) {
+      const selectEl = document.getElementById(`assign-tech-${orderId}`);
+      if (!selectEl) return;
+
+      const techName = selectEl.value.trim();
+      if (!techName) {
+        alert("Please select a technician first.");
+        return;
+      }
+
+      const ticket = appData.workOrders.find(w => w.id === orderId);
+      if (!ticket) return;
+
+      ticket.assignedTech = techName;
+      ticket.startedBy = techName;
+      ticket.status = "In Progress";
+
+      saveData();
+      renderChiefOpenOrdersPage();
+      renderChiefDashboard();
+      renderTechsPage();
+      renderStatusWorkOrdersPage();
+      renderTechDashboard();
+      renderIntakeStatusTracker();
     }
 
     function getCompletedCountForTech(techName) {
@@ -1353,13 +1379,18 @@
 
       const openUnstarted = getUnstartedWorkOrders();
       if (!openUnstarted.length) {
-        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No open work orders awaiting technician start.</div>`;
+        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No open work orders awaiting technician start or assignment.</div>`;
         return;
       }
 
+      const techs = appData.profiles.filter(isTechProfile);
+      const techOptions = techs.length
+        ? `<option value="">Select Tech...</option>` + techs.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}${isTechOnDuty(t) ? ' (On Duty)' : ' (Off Duty)'}</option>`).join('')
+        : `<option value="">No Tech Profiles Available</option>`;
+
       listEl.innerHTML = openUnstarted.map(wo => `
-        <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between gap-4">
+        <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-4">
             <div>
               <div class="flex items-center space-x-2">
                 <span class="text-xs font-black text-slate-400">#${wo.id}</span>
@@ -1372,6 +1403,14 @@
           </div>
           ${wo.notes ? `<div class="p-2 bg-slate-800/80 border border-slate-700/60 rounded-lg text-xs text-slate-300"><strong class="text-blue-400">Repair Note:</strong> ${escapeHtml(wo.notes)}</div>` : ''}
           ${renderConditionalHistoryBlock(wo)}
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-800">
+            <select id="assign-tech-${wo.id}" ${techs.length ? '' : 'disabled'} class="px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs text-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              ${techOptions}
+            </select>
+            <button type="button" onclick="assignOpenWorkOrder(${wo.id})" ${techs.length ? '' : 'disabled'} class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold transition-all shadow-sm">
+              Assign to Tech
+            </button>
+          </div>
         </div>
       `).join('');
     }
