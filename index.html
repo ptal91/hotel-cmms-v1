@@ -225,7 +225,7 @@
             </div>
             <div id="countInProgress" class="text-2xl font-black text-white">0</div>
             <div class="text-[10px] text-slate-400 group-hover:text-blue-300 mt-1 flex items-center justify-between">
-              <span>Being Worked On</span>
+              <span>Your Active Jobs</span>
               <span>→</span>
             </div>
           </button>
@@ -752,6 +752,10 @@
       return appData.profiles.find(p => p.id === currentProfileId) || null;
     }
 
+    function getTicketOwnerName(wo) {
+      return String(wo.assignedTech || wo.startedBy || "").trim();
+    }
+
     function isTechProfile(profile) {
       if (!profile) return false;
       const pos = profile.position || "Maintenance Technician";
@@ -813,7 +817,7 @@
     }
 
     function getUnstartedWorkOrders() {
-      return appData.workOrders.filter(w => w.status !== 'In Progress' && !w.assignedTech);
+      return appData.workOrders.filter(w => w.status !== 'In Progress' && !getTicketOwnerName(w));
     }
 
     function getCompletedCountForTech(techName) {
@@ -952,7 +956,7 @@
         }
 
         const dateDisplay = item.completedAt || item.createdAt || "---";
-        const techDisplay = item.assignedTech || "Unassigned";
+        const techDisplay = getTicketOwnerName(item) || "Unassigned";
 
         return `
           <tr class="hover:bg-slate-800/50 transition-colors">
@@ -1198,6 +1202,7 @@
       document.getElementById("dashboardContainer").classList.add("hidden");
       document.getElementById("headerActions").classList.add("hidden");
       updateHeaderBadge();
+      updateCounts();
     }
 
     function hideAllMainViews() {
@@ -1379,7 +1384,7 @@
           ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ON DUTY</span>`
           : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-700/80 text-slate-400 border border-slate-600/50">OFF DUTY</span>`;
         const inProgressCount = appData.workOrders.filter(
-          w => w.status === 'In Progress' && (w.assignedTech || '').toLowerCase() === nameLower
+          w => w.status === 'In Progress' && getTicketOwnerName(w).toLowerCase() === nameLower
         ).length;
         const onHoldCount = appData.workOrders.filter(
           w => w.status === 'On Hold' && (w.assignedTech || '').toLowerCase() === nameLower
@@ -1434,6 +1439,10 @@
         items = appData.completedWorkOrders.filter(
           w => (w.assignedTech || "").toLowerCase() === nameLower
         );
+      } else if (selectedTechSection === "In Progress") {
+        items = appData.workOrders.filter(
+          w => w.status === "In Progress" && getTicketOwnerName(w).toLowerCase() === nameLower
+        );
       } else {
         items = appData.workOrders.filter(
           w => w.status === selectedTechSection && (w.assignedTech || "").toLowerCase() === nameLower
@@ -1481,7 +1490,7 @@
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
               <div><span class="text-slate-500 block">Priority</span><span class="text-slate-200 font-semibold">${escapeHtml(wo.priority || 'Normal')}</span></div>
-              <div><span class="text-slate-500 block">Assigned Tech</span><span class="text-slate-200 font-semibold">${escapeHtml(wo.assignedTech || selectedTechName)}</span></div>
+              <div><span class="text-slate-500 block">Assigned Tech</span><span class="text-slate-200 font-semibold">${escapeHtml(getTicketOwnerName(wo) || selectedTechName)}</span></div>
               <div><span class="text-slate-500 block">Submitted By</span><span class="text-slate-200 font-semibold">${escapeHtml(wo.requestedBy || 'Intake')}</span></div>
               <div><span class="text-slate-500 block">${wo.completedAt ? 'Completed At' : 'Created At'}</span><span class="text-slate-200 font-semibold">${escapeHtml(wo.completedAt || wo.createdAt || '—')}</span></div>
             </div>
@@ -1505,7 +1514,8 @@
         else if (wo.status === 'In Progress') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">IN PROGRESS</span>`;
         else if (wo.status === 'On Hold') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">ON HOLD</span>`;
 
-        const techLabel = wo.assignedTech ? `<span class="text-blue-400 font-semibold">${escapeHtml(wo.assignedTech)}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
+        const ownerName = getTicketOwnerName(wo);
+        const techLabel = ownerName ? `<span class="text-blue-400 font-semibold">${escapeHtml(ownerName)}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
 
         return `
           <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3.5 space-y-2 text-xs">
@@ -1527,9 +1537,21 @@
       }).join('');
     }
 
+    function getFilteredOrdersForStatusPage(status) {
+      const profile = getActiveProfile();
+      const byStatus = appData.workOrders.filter(w => w.status === status);
+
+      if (status === 'In Progress' && profile && isTechProfile(profile)) {
+        const activeNameLower = String(profile.name || "").toLowerCase();
+        return byStatus.filter(w => getTicketOwnerName(w).toLowerCase() === activeNameLower);
+      }
+
+      return byStatus;
+    }
+
     function updateCounts() {
       const openCount = appData.workOrders.filter(w => w.status === 'Open').length;
-      const inProgCount = appData.workOrders.filter(w => w.status === 'In Progress').length;
+      const inProgCount = getFilteredOrdersForStatusPage('In Progress').length;
       const holdCount = appData.workOrders.filter(w => w.status === 'On Hold').length;
       const completedCount = Array.isArray(appData.completedWorkOrders) ? appData.completedWorkOrders.length : 0;
 
@@ -1542,6 +1564,7 @@
 
     function renderStatusWorkOrdersPage() {
       updateCounts();
+      const profile = getActiveProfile();
       const titleEl = document.getElementById("statusPageTitle");
       const subEl = document.getElementById("statusPageSubtitle");
       const listEl = document.getElementById("statusOrdersList");
@@ -1549,16 +1572,21 @@
 
       const subtitles = {
         "Open": "Work orders awaiting technician pickup",
-        "In Progress": "Work orders actively being worked on",
+        "In Progress": profile && isTechProfile(profile)
+          ? `Work orders moved to In Progress by ${profile.name}`
+          : "Work orders actively being worked on",
         "On Hold": "Work orders paused pending parts or vendor"
       };
 
       titleEl.innerText = `${selectedStatusPage} Work Orders`;
       subEl.innerText = subtitles[selectedStatusPage] || "Filtered work orders";
 
-      const filtered = appData.workOrders.filter(w => w.status === selectedStatusPage);
+      const filtered = getFilteredOrdersForStatusPage(selectedStatusPage);
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No ${selectedStatusPage.toLowerCase()} work orders found.</div>`;
+        const emptyMsg = selectedStatusPage === 'In Progress' && profile && isTechProfile(profile)
+          ? `No work orders currently in progress under ${escapeHtml(profile.name)}.`
+          : `No ${selectedStatusPage.toLowerCase()} work orders found.`;
+        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">${emptyMsg}</div>`;
         return;
       }
 
@@ -1568,7 +1596,8 @@
         else if (wo.status === 'In Progress') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">IN PROGRESS</span>`;
         else if (wo.status === 'On Hold') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">ON HOLD</span>`;
 
-        const techLabel = wo.assignedTech ? `<span class="text-blue-400 font-semibold">${escapeHtml(wo.assignedTech)}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
+        const ownerName = getTicketOwnerName(wo);
+        const techLabel = ownerName ? `<span class="text-blue-400 font-semibold">${escapeHtml(ownerName)}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
 
         return `
           <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3 shadow-sm">
@@ -1820,7 +1849,10 @@
         const noteInput = document.getElementById(`wo-note-${id}`);
         if (noteInput) ticket.notes = noteInput.value;
         ticket.status = newStatus;
-        if (profile && !ticket.assignedTech) {
+        if (newStatus === 'In Progress' && profile) {
+          ticket.startedBy = profile.name;
+          ticket.assignedTech = profile.name;
+        } else if (profile && !ticket.assignedTech) {
           ticket.assignedTech = profile.name;
         }
         saveData();
@@ -1879,7 +1911,7 @@
         const ticket = appData.workOrders[index];
         const noteInput = document.getElementById(`wo-note-${id}`);
         const notesValue = noteInput ? noteInput.value : (ticket.notes || "");
-        const tech = ticket.assignedTech || (profile ? profile.name : "Unassigned");
+        const tech = getTicketOwnerName(ticket) || (profile ? profile.name : "Unassigned");
 
         appData.completedWorkOrders.unshift({
           ...ticket,
@@ -1924,6 +1956,7 @@
         notes: "",
         status: "Open",
         assignedTech: "",
+        startedBy: "",
         requestedBy: profile ? profile.name : "Intake",
         holdReason: "",
         createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
@@ -1956,6 +1989,7 @@
         notes: "",
         status: "Open",
         assignedTech: "",
+        startedBy: "",
         requestedBy: profile ? profile.name : "Intake",
         holdReason: "",
         createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
