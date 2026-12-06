@@ -244,6 +244,19 @@
             <!-- Dynamic Ticket Cards -->
           </div>
         </div>
+
+        <!-- COMPLETED WORK ORDERS SECTION -->
+        <div class="space-y-3 pt-2 border-t border-slate-800">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <h3 class="text-sm font-bold text-emerald-400 uppercase tracking-wider">Completed Work Orders</h3>
+              <span id="completedWorkOrdersCount" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0</span>
+            </div>
+          </div>
+          <div id="completedWorkOrdersList" class="space-y-3">
+            <!-- Dynamic Completed Ticket Cards -->
+          </div>
+        </div>
       </section>
 
       <!-- TECH SUB-PAGE B: PM SCHEDULES VIEW -->
@@ -703,6 +716,7 @@
     document.addEventListener("DOMContentLoaded", () => {
       updateCounts();
       renderWorkOrders();
+      renderCompletedWorkOrders();
       renderPMs();
       renderTechDashboard();
       renderChiefDashboard();
@@ -851,6 +865,7 @@
       }
 
       renderWorkOrders();
+      renderCompletedWorkOrders();
       renderPMs();
       renderTechDashboard();
       renderChiefDashboard();
@@ -943,6 +958,7 @@
       hideAllMainViews();
       document.getElementById("viewWorkOrders").classList.remove("hidden");
       renderWorkOrders();
+      renderCompletedWorkOrders();
     }
 
     function openTechPMPage() {
@@ -1258,6 +1274,46 @@
       }).join('');
     }
 
+    function renderCompletedWorkOrders() {
+      const listEl = document.getElementById("completedWorkOrdersList");
+      const countEl = document.getElementById("completedWorkOrdersCount");
+      if (!listEl) return;
+
+      const completed = Array.isArray(appData.completedWorkOrders) ? appData.completedWorkOrders : [];
+      if (countEl) countEl.innerText = completed.length;
+
+      if (!completed.length) {
+        listEl.innerHTML = `<div class="p-6 text-center text-slate-500 text-xs bg-slate-800/40 rounded-xl border border-slate-800">No completed work orders yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = completed.map(wo => {
+        const techLabel = wo.assignedTech
+          ? `<span class="text-emerald-300 font-semibold">${wo.assignedTech}</span>`
+          : `<span class="text-slate-500 italic">Unassigned</span>`;
+
+        return `
+          <div class="bg-slate-800/70 border border-slate-700/60 rounded-xl p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-xs font-black text-slate-400">#${wo.id}</span>
+                  <h4 class="text-sm font-bold text-white">${wo.title}</h4>
+                </div>
+                <div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">COMPLETED</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700/50 text-xs text-slate-400">
+              <div>Completed by: ${techLabel}</div>
+              <div class="text-[11px] text-slate-400">${wo.completedAt ? `Completed: ${wo.completedAt}` : ''}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function getPMItems(pm) {
       return Array.isArray(pm.items) && pm.items.length
         ? pm.items
@@ -1436,6 +1492,7 @@
         appData.workOrders.splice(index, 1);
         saveData();
         renderWorkOrders();
+        renderCompletedWorkOrders();
         renderTechDashboard();
         renderChiefDashboard();
         renderChiefOpenOrdersPage();
