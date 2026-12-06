@@ -191,12 +191,12 @@
         </div>
       </section>
 
-      <!-- TECH SUB-PAGE A: WORK ORDERS VIEW -->
+      <!-- TECH SUB-PAGE A: WORK ORDERS OVERVIEW (4 STATUS TILES) -->
       <section id="viewWorkOrders" class="hidden space-y-6">
         <div class="flex items-center justify-between bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4">
           <div>
             <h3 class="text-base font-bold text-white">Maintenance Work Orders</h3>
-            <p class="text-xs text-slate-400">Pick up open work orders, update status, or mark completed</p>
+            <p class="text-xs text-slate-400">Select a status to open its dedicated work order page</p>
           </div>
           <button type="button" onclick="backToTechDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
             <i class="fa-solid fa-arrow-left"></i>
@@ -204,53 +204,74 @@
           </button>
         </div>
 
-        <!-- 4 STATUS TILES (Open, In Progress, On Hold, Completed) -->
+        <!-- 4 STATUS TILES (Each opens its own page) -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div onclick="filterWorkOrders('Open')" class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-amber-500/50 transition-all">
+          <button type="button" onclick="openStatusWorkOrdersPage('Open')" class="text-left bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-amber-500/50 transition-all group">
             <div class="flex items-center justify-between text-amber-400 mb-2">
               <span class="text-xs font-bold uppercase tracking-wider">Open</span>
               <i class="fa-solid fa-envelope-open text-base"></i>
             </div>
             <div id="countOpen" class="text-2xl font-black text-white">0</div>
-            <div class="text-[10px] text-slate-400 mt-1">Awaiting Pick Up</div>
-          </div>
+            <div class="text-[10px] text-slate-400 group-hover:text-amber-300 mt-1 flex items-center justify-between">
+              <span>Awaiting Pick Up</span>
+              <span>→</span>
+            </div>
+          </button>
 
-          <div onclick="filterWorkOrders('In Progress')" class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-blue-500/50 transition-all">
+          <button type="button" onclick="openStatusWorkOrdersPage('In Progress')" class="text-left bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-blue-500/50 transition-all group">
             <div class="flex items-center justify-between text-blue-400 mb-2">
               <span class="text-xs font-bold uppercase tracking-wider">In Progress</span>
               <i class="fa-solid fa-spinner text-base"></i>
             </div>
             <div id="countInProgress" class="text-2xl font-black text-white">0</div>
-            <div class="text-[10px] text-slate-400 mt-1">Being Worked On</div>
-          </div>
+            <div class="text-[10px] text-slate-400 group-hover:text-blue-300 mt-1 flex items-center justify-between">
+              <span>Being Worked On</span>
+              <span>→</span>
+            </div>
+          </button>
 
-          <div onclick="filterWorkOrders('On Hold')" class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-rose-400/50 transition-all">
+          <button type="button" onclick="openStatusWorkOrdersPage('On Hold')" class="text-left bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-rose-400/50 transition-all group">
             <div class="flex items-center justify-between text-rose-400 mb-2">
               <span class="text-xs font-bold uppercase tracking-wider">On Hold</span>
               <i class="fa-solid fa-circle-pause text-base"></i>
             </div>
             <div id="countOnHold" class="text-2xl font-black text-white">0</div>
-            <div class="text-[10px] text-slate-400 mt-1">Pending Parts/Vendor</div>
-          </div>
+            <div class="text-[10px] text-slate-400 group-hover:text-rose-300 mt-1 flex items-center justify-between">
+              <span>Pending Parts/Vendor</span>
+              <span>→</span>
+            </div>
+          </button>
 
-          <div onclick="openCompletedWorkOrdersPage()" class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-emerald-500/50 transition-all">
+          <button type="button" onclick="openCompletedWorkOrdersPage()" class="text-left bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-emerald-500/50 transition-all group">
             <div class="flex items-center justify-between text-emerald-400 mb-2">
               <span class="text-xs font-bold uppercase tracking-wider">Completed</span>
               <i class="fa-solid fa-circle-check text-base"></i>
             </div>
             <div id="countCompletedTile" class="text-2xl font-black text-white">0</div>
-            <div class="text-[10px] text-slate-400 mt-1">View Completed →</div>
-          </div>
+            <div class="text-[10px] text-slate-400 group-hover:text-emerald-300 mt-1 flex items-center justify-between">
+              <span>View Completed</span>
+              <span>→</span>
+            </div>
+          </button>
         </div>
+      </section>
 
-        <!-- WORK ORDER FEED -->
-        <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 id="currentFilterLabel" class="text-sm font-bold text-slate-300 uppercase tracking-wider">All Active Work Orders</h3>
-            <button type="button" onclick="filterWorkOrders('ALL')" class="text-xs text-blue-400 hover:underline">Show All</button>
+      <!-- TECH SUB-PAGE A1: DEDICATED PAGE FOR OPEN / IN PROGRESS / ON HOLD -->
+      <section id="viewStatusOrdersPage" class="hidden space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-4 gap-3">
+            <div>
+              <h3 id="statusPageTitle" class="text-base font-bold text-white">Work Orders</h3>
+              <p id="statusPageSubtitle" class="text-xs text-slate-400">Filtered work orders</p>
+            </div>
+            <button type="button" onclick="openTechWorkOrdersPage()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shrink-0">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back to Work Orders</span>
+            </button>
           </div>
-          <div id="workOrdersList" class="space-y-3">
-            <!-- Dynamic Ticket Cards -->
+
+          <div id="statusOrdersList" class="space-y-3">
+            <!-- Dynamic Status Ticket Cards -->
           </div>
         </div>
       </section>
@@ -634,7 +655,7 @@
     }
 
     let currentProfileId = null;
-    let activeFilter = 'ALL';
+    let selectedStatusPage = 'Open';
     let selectedTechName = null;
     let selectedTechSection = null;
     let selectedCompletedOrderId = null;
@@ -750,7 +771,6 @@
       return Math.max(recordedCompleted, counterVal);
     }
 
-    // Normalize location strings for reliable matching across formats like "990", "Room 990", "rm 990", etc.
     function normalizeLocationKey(loc) {
       return String(loc || "")
         .trim()
@@ -759,7 +779,6 @@
         .replace(/\s+/g, " ");
     }
 
-    // Collect past work orders (active or completed) for the same location, excluding the current order
     function getLocationHistory(wo) {
       const targetKey = normalizeLocationKey(wo.location);
       if (!targetKey) return [];
@@ -852,7 +871,7 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       updateCounts();
-      renderWorkOrders();
+      renderStatusWorkOrdersPage();
       renderCompletedWorkOrders();
       renderPMs();
       renderTechDashboard();
@@ -1001,7 +1020,7 @@
         switchTab("techDashboard");
       }
 
-      renderWorkOrders();
+      renderStatusWorkOrdersPage();
       renderCompletedWorkOrders();
       renderPMs();
       renderTechDashboard();
@@ -1055,6 +1074,7 @@
     function hideAllMainViews() {
       document.getElementById("viewTechDashboard").classList.add("hidden");
       document.getElementById("viewWorkOrders").classList.add("hidden");
+      document.getElementById("viewStatusOrdersPage").classList.add("hidden");
       document.getElementById("viewCompletedWorkOrders").classList.add("hidden");
       document.getElementById("viewCompletedOrderDetail").classList.add("hidden");
       document.getElementById("viewPM").classList.add("hidden");
@@ -1074,6 +1094,7 @@
         renderTechDashboard();
       } else if (tabName === 'workOrders') {
         document.getElementById("viewWorkOrders").classList.remove("hidden");
+        updateCounts();
       } else if (tabName === 'pm') {
         document.getElementById("viewPM").classList.remove("hidden");
         renderPMs();
@@ -1097,7 +1118,14 @@
     function openTechWorkOrdersPage() {
       hideAllMainViews();
       document.getElementById("viewWorkOrders").classList.remove("hidden");
-      renderWorkOrders();
+      updateCounts();
+    }
+
+    function openStatusWorkOrdersPage(status) {
+      selectedStatusPage = status;
+      hideAllMainViews();
+      document.getElementById("viewStatusOrdersPage").classList.remove("hidden");
+      renderStatusWorkOrdersPage();
     }
 
     function openCompletedWorkOrdersPage() {
@@ -1379,23 +1407,25 @@
       if (completedTileEl) completedTileEl.innerText = completedCount;
     }
 
-    function filterWorkOrders(status) {
-      activeFilter = status;
-      document.getElementById("currentFilterLabel").innerText = status === 'ALL' ? 'All Active Work Orders' : `${status} Work Orders`;
-      renderWorkOrders();
-    }
-
-    function renderWorkOrders() {
+    function renderStatusWorkOrdersPage() {
       updateCounts();
-      const listEl = document.getElementById("workOrdersList");
+      const titleEl = document.getElementById("statusPageTitle");
+      const subEl = document.getElementById("statusPageSubtitle");
+      const listEl = document.getElementById("statusOrdersList");
+      if (!listEl) return;
 
-      let filtered = appData.workOrders;
-      if (activeFilter !== 'ALL') {
-        filtered = filtered.filter(w => w.status === activeFilter);
-      }
+      const subtitles = {
+        "Open": "Work orders awaiting technician pickup",
+        "In Progress": "Work orders actively being worked on",
+        "On Hold": "Work orders paused pending parts or vendor"
+      };
 
+      titleEl.innerText = `${selectedStatusPage} Work Orders`;
+      subEl.innerText = subtitles[selectedStatusPage] || "Filtered work orders";
+
+      const filtered = appData.workOrders.filter(w => w.status === selectedStatusPage);
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-800/40 rounded-xl border border-slate-800">No work orders found.</div>`;
+        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No ${selectedStatusPage.toLowerCase()} work orders found.</div>`;
         return;
       }
 
@@ -1408,7 +1438,7 @@
         const techLabel = wo.assignedTech ? `<span class="text-blue-400 font-semibold">${wo.assignedTech}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
 
         return `
-          <div class="bg-slate-800 border border-slate-700/70 rounded-xl p-4 space-y-3 shadow-sm">
+          <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3 shadow-sm">
             <div class="flex items-start justify-between">
               <div>
                 <div class="flex items-center space-x-2">
@@ -1420,11 +1450,13 @@
               <div>${statusBadge}</div>
             </div>
 
+            ${wo.description ? `<div class="p-2.5 bg-slate-800/70 border border-slate-700/50 rounded-lg text-xs text-slate-300">${wo.description}</div>` : ''}
+
             ${wo.holdReason ? `<div class="p-2 bg-rose-950/40 border border-rose-800/40 rounded-lg text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400">Hold Reason:</strong> ${wo.holdReason}</div>` : ''}
 
-            ${renderConditionalHistoryBlock(wo, "wo-history")}
+            ${renderConditionalHistoryBlock(wo, "status-page-history")}
 
-            <div class="flex items-center justify-between pt-2 border-t border-slate-700/50 text-xs text-slate-400">
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-xs text-slate-400">
               <div>Assigned: ${techLabel}</div>
               <div class="flex items-center space-x-2">
                 ${wo.status !== 'In Progress' ? `<button type="button" onclick="updateWorkOrderStatus(${wo.id}, 'In Progress')" class="px-2.5 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 rounded-lg text-[11px] font-semibold border border-blue-500/30">Start Work</button>` : ''}
@@ -1651,7 +1683,7 @@
           ticket.assignedTech = profile.name;
         }
         saveData();
-        renderWorkOrders();
+        renderStatusWorkOrdersPage();
         renderTechDashboard();
         renderChiefDashboard();
         renderChiefOpenOrdersPage();
@@ -1684,7 +1716,7 @@
         ticket.holdReason = reason;
         saveData();
         closeHoldModal();
-        renderWorkOrders();
+        renderStatusWorkOrdersPage();
         renderTechDashboard();
         renderChiefDashboard();
         renderChiefOpenOrdersPage();
@@ -1715,7 +1747,7 @@
 
         appData.workOrders.splice(index, 1);
         saveData();
-        renderWorkOrders();
+        renderStatusWorkOrdersPage();
         renderCompletedWorkOrders();
         renderTechDashboard();
         renderChiefDashboard();
@@ -1749,7 +1781,7 @@
       appData.workOrders.unshift(newTicket);
       saveData();
       closeNewWorkOrderModal();
-      renderWorkOrders();
+      renderStatusWorkOrdersPage();
       renderTechDashboard();
       renderChiefDashboard();
       renderChiefOpenOrdersPage();
@@ -1787,7 +1819,7 @@
       statusEl.textContent = `Work order submitted for ${loc}.`;
       statusEl.classList.remove("hidden");
 
-      renderWorkOrders();
+      renderStatusWorkOrdersPage();
       renderTechDashboard();
       renderChiefDashboard();
       renderChiefOpenOrdersPage();
