@@ -740,6 +740,14 @@
       }
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function getActiveProfile() {
       return appData.profiles.find(p => p.id === currentProfileId) || null;
     }
@@ -851,7 +859,6 @@
       );
     }
 
-    // Render Conditional History Button that Navigates to Full Page Sheet
     function renderConditionalHistoryBlock(wo) {
       const history = getLocationHistory(wo);
       if (!history.length) return "";
@@ -868,13 +875,11 @@
       `;
     }
 
-    // Open Dedicated Room History Page Sheet
     function openRoomHistoryPage(locationName, event) {
       if (event) {
         event.stopPropagation();
       }
 
-      // Track current active section for clean Back button navigation
       const activeSection = document.querySelector('main > #dashboardContainer > section:not(.hidden)');
       if (activeSection) {
         previousViewId = activeSection.id;
@@ -906,7 +911,6 @@
 
       const targetKey = normalizeLocationKey(selectedHistoryLocation);
 
-      // Collect all historical tickets (both completed and active/on hold) matching this room
       const activeMatches = (appData.workOrders || [])
         .filter(item => normalizeLocationKey(item.location) === targetKey)
         .map(item => ({
@@ -931,20 +935,20 @@
       if (!allRoomRecords.length) {
         tableBody.innerHTML = `
           <tr>
-            <td colspan="4" class="p-8 text-center text-slate-500 text-xs">No historical work order logs found for ${displayLocation}.</td>
+            <td colspan="4" class="p-8 text-center text-slate-500 text-xs">No historical work order logs found for ${escapeHtml(displayLocation)}.</td>
           </tr>
         `;
         return;
       }
 
       tableBody.innerHTML = allRoomRecords.map(item => {
-        // Solution / Status resolution logic
-        let solutionText = item.notes || item.description || "";
+        const trimmedNote = String(item.notes || "").trim();
+        let solutionText = trimmedNote;
         if (!solutionText) {
-          if (item.status === 'Completed') solutionText = "Work completed and verified.";
+          if (item.status === 'Completed') solutionText = item.description || "Work completed and verified.";
           else if (item.status === 'On Hold') solutionText = `On Hold: ${item.holdReason || 'Pending parts/vendor'}`;
-          else if (item.status === 'In Progress') solutionText = "Currently being worked on by technician.";
-          else solutionText = "Awaiting technician pickup.";
+          else if (item.status === 'In Progress') solutionText = item.description || "Currently being worked on by technician.";
+          else solutionText = item.description || "Awaiting technician pickup.";
         }
 
         const dateDisplay = item.completedAt || item.createdAt || "---";
@@ -952,21 +956,46 @@
 
         return `
           <tr class="hover:bg-slate-800/50 transition-colors">
-            <td class="py-3 px-4 font-semibold text-slate-100">
-              ${item.title}
+            <td class="py-3 px-4 font-semibold text-slate-100 align-top">
+              ${escapeHtml(item.title)}
             </td>
-            <td class="py-3 px-4 text-slate-300">
-              ${solutionText}
+            <td class="py-3 px-4 text-slate-300 align-top">
+              ${escapeHtml(solutionText)}
             </td>
-            <td class="py-3 px-4 text-slate-400 whitespace-nowrap">
-              ${dateDisplay}
+            <td class="py-3 px-4 text-slate-400 whitespace-nowrap align-top">
+              ${escapeHtml(dateDisplay)}
             </td>
-            <td class="py-3 px-4 font-medium text-emerald-400 whitespace-nowrap">
-              ${techDisplay}
+            <td class="py-3 px-4 font-medium text-emerald-400 whitespace-nowrap align-top">
+              ${escapeHtml(techDisplay)}
             </td>
           </tr>
         `;
       }).join('');
+    }
+
+    function saveWorkOrderNote(id, value) {
+      const ticket = appData.workOrders.find(w => w.id === id);
+      if (!ticket) return;
+      ticket.notes = value;
+      saveData();
+    }
+
+    function renderTicketNoteBox(wo) {
+      const noteVal = escapeHtml(wo.notes || "");
+      return `
+        <div class="space-y-1">
+          <label for="wo-note-${wo.id}" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <i class="fa-solid fa-wrench mr-1 text-blue-400"></i>Repair Note (Saved for Room History)
+          </label>
+          <textarea
+            id="wo-note-${wo.id}"
+            rows="2"
+            oninput="saveWorkOrderNote(${wo.id}, this.value)"
+            placeholder="Write how you fixed it or tips for the next tech..."
+            class="w-full px-3 py-2 bg-slate-800/90 border border-slate-700/80 rounded-lg text-xs text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+          >${noteVal}</textarea>
+        </div>
+      `;
     }
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -1319,13 +1348,14 @@
             <div>
               <div class="flex items-center space-x-2">
                 <span class="text-xs font-black text-slate-400">#${wo.id}</span>
-                <h4 class="text-sm font-bold text-white">${wo.title}</h4>
+                <h4 class="text-sm font-bold text-white">${escapeHtml(wo.title)}</h4>
               </div>
-              <div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
-              <div class="text-[11px] text-slate-500 mt-1">Submitted by: ${wo.requestedBy || 'Intake'} • Status: ${wo.status}</div>
+              <div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(wo.location)}</div>
+              <div class="text-[11px] text-slate-500 mt-1">Submitted by: ${escapeHtml(wo.requestedBy || 'Intake')} • Status: ${escapeHtml(wo.status)}</div>
             </div>
             <span class="px-2.5 py-1 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0">NOT STARTED</span>
           </div>
+          ${wo.notes ? `<div class="p-2 bg-slate-800/80 border border-slate-700/60 rounded-lg text-xs text-slate-300"><strong class="text-blue-400">Repair Note:</strong> ${escapeHtml(wo.notes)}</div>` : ''}
           ${renderConditionalHistoryBlock(wo)}
         </div>
       `).join('');
@@ -1360,7 +1390,7 @@
           <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-4">
             <div class="border-b border-slate-800 pb-3 flex items-start justify-between gap-2">
               <div>
-                <h4 class="text-sm font-bold text-white">${tech.name}</h4>
+                <h4 class="text-sm font-bold text-white">${escapeHtml(tech.name)}</h4>
                 <div class="text-xs text-slate-400">Maintenance Technician</div>
               </div>
               <div>${dutyBadge}</div>
@@ -1414,7 +1444,7 @@
         const extraNote = selectedTechSection === "Completed" && (appData.weeklyCompletions[selectedTechName] || 0) > 0
           ? ` (${appData.weeklyCompletions[selectedTechName]} prior completion(s) recorded without archived ticket details)`
           : "";
-        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No ${selectedTechSection.toLowerCase()} work orders for ${selectedTechName}${extraNote}.</div>`;
+        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No ${selectedTechSection.toLowerCase()} work orders for ${escapeHtml(selectedTechName)}${extraNote}.</div>`;
         return;
       }
 
@@ -1434,24 +1464,26 @@
               <div>
                 <div class="flex items-center space-x-2">
                   <span class="text-xs font-black text-slate-400">#${wo.id}</span>
-                  <h4 class="text-sm font-bold text-white">${wo.title}</h4>
+                  <h4 class="text-sm font-bold text-white">${escapeHtml(wo.title)}</h4>
                 </div>
-                <div class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
+                <div class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(wo.location)}</div>
               </div>
               <span class="px-2.5 py-1 rounded text-[10px] font-bold border shrink-0 ${badgeClass}">${badgeText}</span>
             </div>
 
-            ${wo.description ? `<div class="p-2.5 bg-slate-800/80 border border-slate-700/60 rounded-lg text-xs text-slate-200"><strong class="uppercase text-[10px] tracking-wider block text-slate-400 mb-0.5">Description</strong>${wo.description}</div>` : ''}
+            ${wo.description ? `<div class="p-2.5 bg-slate-800/80 border border-slate-700/60 rounded-lg text-xs text-slate-200"><strong class="uppercase text-[10px] tracking-wider block text-slate-400 mb-0.5">Description</strong>${escapeHtml(wo.description)}</div>` : ''}
 
-            ${wo.holdReason ? `<div class="p-2.5 bg-rose-950/40 border border-rose-800/50 rounded-lg text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400 mb-0.5">Hold Reason</strong>${wo.holdReason}</div>` : ''}
+            ${wo.notes ? `<div class="p-2.5 bg-blue-950/30 border border-blue-800/50 rounded-lg text-xs text-blue-200"><strong class="uppercase text-[10px] tracking-wider block text-blue-400 mb-0.5">Repair Note</strong>${escapeHtml(wo.notes)}</div>` : ''}
+
+            ${wo.holdReason ? `<div class="p-2.5 bg-rose-950/40 border border-rose-800/50 rounded-lg text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400 mb-0.5">Hold Reason</strong>${escapeHtml(wo.holdReason)}</div>` : ''}
 
             ${renderConditionalHistoryBlock(wo)}
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
-              <div><span class="text-slate-500 block">Priority</span><span class="text-slate-200 font-semibold">${wo.priority || 'Normal'}</span></div>
-              <div><span class="text-slate-500 block">Assigned Tech</span><span class="text-slate-200 font-semibold">${wo.assignedTech || selectedTechName}</span></div>
-              <div><span class="text-slate-500 block">Submitted By</span><span class="text-slate-200 font-semibold">${wo.requestedBy || 'Intake'}</span></div>
-              <div><span class="text-slate-500 block">${wo.completedAt ? 'Completed At' : 'Created At'}</span><span class="text-slate-200 font-semibold">${wo.completedAt || wo.createdAt || '—'}</span></div>
+              <div><span class="text-slate-500 block">Priority</span><span class="text-slate-200 font-semibold">${escapeHtml(wo.priority || 'Normal')}</span></div>
+              <div><span class="text-slate-500 block">Assigned Tech</span><span class="text-slate-200 font-semibold">${escapeHtml(wo.assignedTech || selectedTechName)}</span></div>
+              <div><span class="text-slate-500 block">Submitted By</span><span class="text-slate-200 font-semibold">${escapeHtml(wo.requestedBy || 'Intake')}</span></div>
+              <div><span class="text-slate-500 block">${wo.completedAt ? 'Completed At' : 'Created At'}</span><span class="text-slate-200 font-semibold">${escapeHtml(wo.completedAt || wo.createdAt || '—')}</span></div>
             </div>
           </div>
         `;
@@ -1473,22 +1505,22 @@
         else if (wo.status === 'In Progress') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">IN PROGRESS</span>`;
         else if (wo.status === 'On Hold') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">ON HOLD</span>`;
 
-        const techLabel = wo.assignedTech ? `<span class="text-blue-400 font-semibold">${wo.assignedTech}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
+        const techLabel = wo.assignedTech ? `<span class="text-blue-400 font-semibold">${escapeHtml(wo.assignedTech)}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
 
         return `
           <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3.5 space-y-2 text-xs">
             <div class="flex items-center justify-between">
               <div class="flex items-center space-x-2">
-                <span class="font-bold text-white text-sm">${wo.location}</span>
-                <span class="text-slate-400 font-normal">— ${wo.title}</span>
+                <span class="font-bold text-white text-sm">${escapeHtml(wo.location)}</span>
+                <span class="text-slate-400 font-normal">— ${escapeHtml(wo.title)}</span>
               </div>
               <div>${statusBadge}</div>
             </div>
-            ${wo.holdReason ? `<div class="p-2 bg-rose-950/40 border border-rose-900/40 rounded text-rose-300"><strong>Hold Reason:</strong> ${wo.holdReason}</div>` : ''}
+            ${wo.holdReason ? `<div class="p-2 bg-rose-950/40 border border-rose-900/40 rounded text-rose-300"><strong>Hold Reason:</strong> ${escapeHtml(wo.holdReason)}</div>` : ''}
             ${renderConditionalHistoryBlock(wo)}
             <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800">
               <span>Assigned Tech: ${techLabel}</span>
-              <span>Logged by: ${wo.requestedBy || 'Intake'}</span>
+              <span>Logged by: ${escapeHtml(wo.requestedBy || 'Intake')}</span>
             </div>
           </div>
         `;
@@ -1536,7 +1568,7 @@
         else if (wo.status === 'In Progress') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">IN PROGRESS</span>`;
         else if (wo.status === 'On Hold') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">ON HOLD</span>`;
 
-        const techLabel = wo.assignedTech ? `<span class="text-blue-400 font-semibold">${wo.assignedTech}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
+        const techLabel = wo.assignedTech ? `<span class="text-blue-400 font-semibold">${escapeHtml(wo.assignedTech)}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
 
         return `
           <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3 shadow-sm">
@@ -1544,16 +1576,18 @@
               <div>
                 <div class="flex items-center space-x-2">
                   <span class="text-xs font-black text-slate-400">#${wo.id}</span>
-                  <h4 class="text-sm font-bold text-white">${wo.title}</h4>
+                  <h4 class="text-sm font-bold text-white">${escapeHtml(wo.title)}</h4>
                 </div>
-                <div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
+                <div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(wo.location)}</div>
               </div>
               <div>${statusBadge}</div>
             </div>
 
-            ${wo.description ? `<div class="p-2.5 bg-slate-800/70 border border-slate-700/50 rounded-lg text-xs text-slate-300">${wo.description}</div>` : ''}
+            ${wo.description ? `<div class="p-2.5 bg-slate-800/70 border border-slate-700/50 rounded-lg text-xs text-slate-300">${escapeHtml(wo.description)}</div>` : ''}
 
-            ${wo.holdReason ? `<div class="p-2 bg-rose-950/40 border border-rose-800/40 rounded-lg text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400">Hold Reason:</strong> ${wo.holdReason}</div>` : ''}
+            ${wo.holdReason ? `<div class="p-2 bg-rose-950/40 border border-rose-800/40 rounded-lg text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400">Hold Reason:</strong> ${escapeHtml(wo.holdReason)}</div>` : ''}
+
+            ${renderTicketNoteBox(wo)}
 
             ${renderConditionalHistoryBlock(wo)}
 
@@ -1583,7 +1617,7 @@
 
       listEl.innerHTML = completed.map(wo => {
         const techLabel = wo.assignedTech
-          ? `<span class="text-emerald-300 font-semibold">${wo.assignedTech}</span>`
+          ? `<span class="text-emerald-300 font-semibold">${escapeHtml(wo.assignedTech)}</span>`
           : `<span class="text-slate-500 italic">Unassigned</span>`;
 
         return `
@@ -1592,12 +1626,14 @@
               <div>
                 <div class="flex items-center space-x-2">
                   <span class="text-xs font-black text-slate-400">#${wo.id}</span>
-                  <h4 class="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">${wo.title}</h4>
+                  <h4 class="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">${escapeHtml(wo.title)}</h4>
                 </div>
-                <div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
+                <div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(wo.location)}</div>
               </div>
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">COMPLETED</span>
             </div>
+
+            ${wo.notes ? `<div class="p-2 bg-slate-800/80 border border-slate-700/60 rounded-lg text-xs text-slate-200"><strong class="text-blue-400">Repair Note:</strong> ${escapeHtml(wo.notes)}</div>` : ''}
 
             <div>
               ${renderConditionalHistoryBlock(wo)}
@@ -1606,7 +1642,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 text-xs text-slate-400">
               <div>Completed by: ${techLabel}</div>
               <div class="flex items-center space-x-2 text-[11px]">
-                <span>${wo.completedAt ? `Completed: ${wo.completedAt}` : ''}</span>
+                <span>${wo.completedAt ? `Completed: ${escapeHtml(wo.completedAt)}` : ''}</span>
                 <span class="text-emerald-400 font-semibold">View Details →</span>
               </div>
             </div>
@@ -1636,35 +1672,37 @@
         <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-4">
           <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
             <div>
-              <h4 class="text-base font-bold text-white">${wo.title}</h4>
-              <div class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
+              <h4 class="text-base font-bold text-white">${escapeHtml(wo.title)}</h4>
+              <div class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(wo.location)}</div>
             </div>
             <span class="px-2.5 py-1 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">COMPLETED</span>
           </div>
 
-          ${wo.description ? `<div class="p-3 bg-slate-800/80 border border-slate-700/60 rounded-xl text-xs text-slate-200"><strong class="uppercase text-[10px] tracking-wider block text-slate-400 mb-1">Description</strong>${wo.description}</div>` : ''}
+          ${wo.description ? `<div class="p-3 bg-slate-800/80 border border-slate-700/60 rounded-xl text-xs text-slate-200"><strong class="uppercase text-[10px] tracking-wider block text-slate-400 mb-1">Description</strong>${escapeHtml(wo.description)}</div>` : ''}
 
-          ${wo.holdReason ? `<div class="p-3 bg-rose-950/40 border border-rose-800/50 rounded-xl text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400 mb-1">Hold Reason</strong>${wo.holdReason}</div>` : ''}
+          ${wo.notes ? `<div class="p-3 bg-blue-950/30 border border-blue-800/50 rounded-xl text-xs text-blue-200"><strong class="uppercase text-[10px] tracking-wider block text-blue-400 mb-1">Repair Note</strong>${escapeHtml(wo.notes)}</div>` : ''}
+
+          ${wo.holdReason ? `<div class="p-3 bg-rose-950/40 border border-rose-800/50 rounded-xl text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400 mb-1">Hold Reason</strong>${escapeHtml(wo.holdReason)}</div>` : ''}
 
           ${renderConditionalHistoryBlock(wo)}
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs">
             <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
               <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Priority</span>
-              <span class="text-slate-100 font-semibold mt-0.5 block">${wo.priority || 'Normal'}</span>
+              <span class="text-slate-100 font-semibold mt-0.5 block">${escapeHtml(wo.priority || 'Normal')}</span>
             </div>
             <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
               <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Completed By</span>
-              <span class="text-emerald-300 font-semibold mt-0.5 block">${wo.assignedTech || 'Unassigned'}</span>
+              <span class="text-emerald-300 font-semibold mt-0.5 block">${escapeHtml(wo.assignedTech || 'Unassigned')}</span>
             </div>
             <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
               <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Submitted By</span>
-              <span class="text-slate-100 font-semibold mt-0.5 block">${wo.requestedBy || 'Intake'}</span>
+              <span class="text-slate-100 font-semibold mt-0.5 block">${escapeHtml(wo.requestedBy || 'Intake')}</span>
             </div>
             <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
               <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Timestamps</span>
-              <span class="text-slate-100 font-semibold mt-0.5 block">Created: ${wo.createdAt || '—'}</span>
-              <span class="text-emerald-300 font-semibold mt-0.5 block">Done: ${wo.completedAt || '—'}</span>
+              <span class="text-slate-100 font-semibold mt-0.5 block">Created: ${escapeHtml(wo.createdAt || '—')}</span>
+              <span class="text-emerald-300 font-semibold mt-0.5 block">Done: ${escapeHtml(wo.completedAt || '—')}</span>
             </div>
           </div>
         </div>
@@ -1703,7 +1741,7 @@
         return `
           <li class="flex items-start space-x-2">
             <input type="checkbox" id="${inputId}" ${isChecked ? 'checked' : ''} onchange="togglePMItem(${pm.id}, ${idx})" class="mt-0.5 rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500 cursor-pointer">
-            <label for="${inputId}" class="leading-snug cursor-pointer ${isChecked ? 'line-through text-slate-400' : ''}">${item}</label>
+            <label for="${inputId}" class="leading-snug cursor-pointer ${isChecked ? 'line-through text-slate-400' : ''}">${escapeHtml(item)}</label>
           </li>
         `;
       }).join('')}</ul>`;
@@ -1722,14 +1760,14 @@
         <div class="bg-slate-800 border border-slate-700/70 rounded-xl p-4 space-y-3">
           <div class="flex items-start justify-between">
             <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/50">${pm.frequency}</span>
-              <h4 class="text-sm font-bold text-white mt-1.5">${pm.title}</h4>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/50">${escapeHtml(pm.frequency)}</span>
+              <h4 class="text-sm font-bold text-white mt-1.5">${escapeHtml(pm.title)}</h4>
             </div>
-            <span class="text-xs text-slate-400">${pm.category}</span>
+            <span class="text-xs text-slate-400">${escapeHtml(pm.category)}</span>
           </div>
           ${formatChecklistItems(pm, false)}
           <div class="pt-2 border-t border-slate-700/50 text-xs text-slate-400">
-            <span>Location: ${pm.location || 'General'}</span>
+            <span>Location: ${escapeHtml(pm.location || 'General')}</span>
           </div>
         </div>
       `).join('');
@@ -1759,16 +1797,16 @@
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="flex items-center space-x-2">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/50">${pm.frequency}</span>
-                  <span class="text-xs text-slate-400">${pm.category}</span>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/50">${escapeHtml(pm.frequency)}</span>
+                  <span class="text-xs text-slate-400">${escapeHtml(pm.category)}</span>
                 </div>
-                <h4 class="text-sm font-bold text-white mt-1.5">${pm.title}</h4>
+                <h4 class="text-sm font-bold text-white mt-1.5">${escapeHtml(pm.title)}</h4>
               </div>
               <div class="shrink-0">${statusBadge}</div>
             </div>
             ${formatChecklistItems(pm, true)}
             <div class="pt-2 border-t border-slate-800 text-xs text-slate-400">
-              <span>Location: ${pm.location || 'General'}</span>
+              <span>Location: ${escapeHtml(pm.location || 'General')}</span>
             </div>
           </div>
         `;
@@ -1779,6 +1817,8 @@
       const profile = getActiveProfile();
       const ticket = appData.workOrders.find(w => w.id === id);
       if (ticket) {
+        const noteInput = document.getElementById(`wo-note-${id}`);
+        if (noteInput) ticket.notes = noteInput.value;
         ticket.status = newStatus;
         if (profile && !ticket.assignedTech) {
           ticket.assignedTech = profile.name;
@@ -1794,6 +1834,12 @@
     }
 
     function triggerHoldModal(id) {
+      const noteInput = document.getElementById(`wo-note-${id}`);
+      const ticket = appData.workOrders.find(w => w.id === id);
+      if (ticket && noteInput) {
+        ticket.notes = noteInput.value;
+        saveData();
+      }
       document.getElementById("holdTicketId").value = id;
       document.getElementById("holdReasonText").value = "";
       document.getElementById("holdReasonModal").classList.remove("hidden");
@@ -1831,10 +1877,13 @@
       const index = appData.workOrders.findIndex(w => w.id === id);
       if (index !== -1) {
         const ticket = appData.workOrders[index];
+        const noteInput = document.getElementById(`wo-note-${id}`);
+        const notesValue = noteInput ? noteInput.value : (ticket.notes || "");
         const tech = ticket.assignedTech || (profile ? profile.name : "Unassigned");
 
         appData.completedWorkOrders.unshift({
           ...ticket,
+          notes: notesValue,
           assignedTech: tech,
           status: "Completed",
           completedAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
@@ -1872,6 +1921,7 @@
         title: document.getElementById("woTitle").value.trim(),
         priority: document.getElementById("woPriority").value,
         description: document.getElementById("woDescription").value.trim(),
+        notes: "",
         status: "Open",
         assignedTech: "",
         requestedBy: profile ? profile.name : "Intake",
@@ -1903,6 +1953,7 @@
         title: issue,
         priority: "Normal",
         description: "",
+        notes: "",
         status: "Open",
         assignedTech: "",
         requestedBy: profile ? profile.name : "Intake",
