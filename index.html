@@ -1,476 +1,1823 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-slate-950">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hotel CMMS - Work Orders</title>
+  <title>Hotel CMMS Login</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#eff6ff',
-              500: '#3b82f6',
-              600: '#2563eb',
-              900: '#1e3a8a',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body class="h-full text-slate-100 bg-slate-950 font-sans antialiased selection:bg-blue-500 selection:text-white">
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col antialiased">
 
-  <!-- App Wrapper -->
-  <div class="min-h-full flex flex-col max-w-md mx-auto bg-slate-900 border-x border-slate-800/80 shadow-2xl">
-    
-    <!-- Header -->
-    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-blue-500/20">
-          <i class="fa-solid me-0 fa-building"></i>
-        </div>
-        <div>
-          <h1 class="font-bold text-white leading-tight">Hotel CMMS</h1>
-          <p class="text-xs text-slate-400 flex items-center gap-1">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-            <span id="currentTechName">Phil</span> • On Duty
-          </p>
-        </div>
+  <!-- TOP HEADER / NAV -->
+  <header class="bg-slate-800 border-b border-slate-700 px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+    <div class="flex items-center space-x-3">
+      <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-blue-500/20">
+        <i class="fa-solid fa-hotel"></i>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="openNewTicketModal()" class="px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-blue-600/30 transition">
-          <i class="fa-solid fa-plus"></i> New Ticket
-        </button>
-        <button onclick="deleteProfile()" title="Switch/Delete Tech Profile" class="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-950/30 rounded-lg transition">
-          <i class="fa-solid fa-right-from-bracket"></i>
-        </button>
-      </div>
-    </header>
-
-    <!-- Main Content Body -->
-    <main class="flex-1 p-4 space-y-5">
-      
-      <!-- Tech Switch / Context Sub-bar -->
-      <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800/60 border border-slate-700/50 text-xs">
-        <div class="flex items-center gap-2">
-          <div class="p-2 rounded-lg bg-slate-700 text-slate-300">
-            <i class="fa-solid fa-user-gear"></i>
-          </div>
-          <div>
-            <div class="text-slate-400">Technician</div>
-            <div class="font-bold text-slate-200" id="techDisplay">Phil</div>
-          </div>
+      <div>
+        <h1 class="font-bold text-base leading-tight tracking-wide">Hotel CMMS</h1>
+        <div class="flex items-center space-x-2 text-xs text-slate-400">
+          <span id="activeUserBadge" class="text-blue-400 font-semibold">Not Logged In</span>
+          <span>•</span>
+          <span id="activeDutyBadge">Shift Portal</span>
         </div>
-        <button onclick="switchTechPrompt()" class="px-2.5 py-1.5 bg-slate-700/80 hover:bg-slate-700 text-rose-300 rounded-lg font-medium transition flex items-center gap-1 text-[11px]">
-          <i class="fa-solid fa-trash-can text-rose-400"></i> Delete Profile
-        </button>
-      </div>
-
-      <!-- Section Title & Nav -->
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-bold text-white tracking-tight">Maintenance Work Orders</h2>
-          <p class="text-xs text-slate-400">Pick up open work orders, update status, or mark completed</p>
-        </div>
-        <button onclick="alert('Returned to main dashboard view')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 rounded-lg text-xs font-medium transition flex items-center gap-1">
-          <i class="fa-solid fa-arrow-left text-[10px]"></i> Back to Dashboard
-        </button>
-      </div>
-
-      <!-- Status Summary Tiles Grid -->
-      <div class="grid grid-cols-2 gap-3">
-        
-        <!-- Open Tile -->
-        <div onclick="filterByStatus('OPEN')" class="cursor-pointer p-4 rounded-xl bg-slate-800/80 border border-slate-700/60 hover:border-amber-500/50 transition">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-amber-400 tracking-wider">OPEN</span>
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400/50"></span>
-          </div>
-          <div class="text-3xl font-extrabold text-white mb-1" id="countOpen">0</div>
-          <div class="text-[11px] text-slate-400">Awaiting Pick Up</div>
-        </div>
-
-        <!-- In Progress Tile -->
-        <div onclick="filterByStatus('IN PROGRESS')" class="cursor-pointer p-4 rounded-xl bg-slate-800/80 border border-slate-700/60 hover:border-blue-500/50 transition">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-blue-400 tracking-wider">IN PROGRESS</span>
-            <i class="fa-solid fa-circle-notch fa-spin text-blue-400 text-xs"></i>
-          </div>
-          <div class="text-3xl font-extrabold text-white mb-1" id="countInProgress">0</div>
-          <div class="text-[11px] text-slate-400">Being Worked On</div>
-        </div>
-
-        <!-- On Hold Tile -->
-        <div onclick="filterByStatus('ON HOLD')" class="cursor-pointer p-4 rounded-xl bg-slate-800/80 border border-slate-700/60 hover:border-rose-500/50 transition">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-rose-400 tracking-wider">ON HOLD</span>
-            <i class="fa-solid fa-circle-pause text-rose-400 text-xs"></i>
-          </div>
-          <div class="text-3xl font-extrabold text-white mb-1" id="countOnHold">0</div>
-          <div class="text-[11px] text-slate-400">Pending Parts/Vendor</div>
-        </div>
-
-        <!-- Completed Tile -->
-        <div onclick="filterByStatus('COMPLETED')" class="cursor-pointer p-4 rounded-xl bg-slate-800/80 border border-slate-700/60 hover:border-emerald-500/50 transition">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-emerald-400 tracking-wider">COMPLETED</span>
-            <i class="fa-solid fa-circle-check text-emerald-400 text-xs"></i>
-          </div>
-          <div class="text-3xl font-extrabold text-white mb-1" id="countCompleted">0</div>
-          <div class="text-[11px] text-slate-400 flex items-center justify-between">
-            <span>View Completed</span>
-            <i class="fa-solid fa-arrow-right text-[10px]"></i>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Feed Section Header -->
-      <div class="flex items-center justify-between pt-2">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2" id="feedTitle">
-          <span>IN PROGRESS WORK ORDERS</span>
-        </h3>
-        <button onclick="filterByStatus('ALL')" class="text-xs font-semibold text-blue-400 hover:text-blue-300">
-          Show All
-        </button>
-      </div>
-
-      <!-- Work Orders Cards List -->
-      <div id="workOrdersList" class="space-y-3">
-        <!-- Dynamic work order cards render here -->
-      </div>
-
-    </main>
-
-    <!-- Modal for Creating New Ticket -->
-    <div id="newTicketModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl p-5 space-y-4">
-        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-          <h3 class="font-bold text-white text-base flex items-center gap-2">
-            <i class="fa-solid fa-ticket text-blue-500"></i> Submit Work Order
-          </h3>
-          <button onclick="closeNewTicketModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
-        </div>
-
-        <form id="newTicketForm" onsubmit="handleCreateTicket(event)" class="space-y-3">
-          <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1">Room # or Location</label>
-            <input type="text" id="inputLocation" required placeholder="e.g. 990, 204, Lobby" 
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1">Issue Description</label>
-            <input type="text" id="inputIssue" required placeholder="e.g. No ac, Leak under sink" 
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1">Submitted By</label>
-            <input type="text" id="inputCreatedBy" placeholder="Front Desk / Sarah" value="Front Desk" 
-              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500">
-          </div>
-
-          <div class="pt-2 flex justify-end gap-2">
-            <button type="button" onclick="closeNewTicketModal()" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-700">Cancel</button>
-            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-500 shadow-lg shadow-blue-600/30">Create Work Order</button>
-          </div>
-        </form>
       </div>
     </div>
+    
+    <div id="headerActions" class="hidden flex items-center space-x-2">
+      <button type="button" onclick="openNewWorkOrderModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-sm">
+        <i class="fa-solid fa-plus"></i>
+        <span>New Ticket</span>
+      </button>
+      <button type="button" onclick="logout()" class="p-2 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-700/50 transition-colors" title="Sign Out">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+    </div>
+  </header>
 
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-5xl w-full mx-auto p-4 md:p-6 space-y-6">
+
+    <!-- 1. LOGIN SCREEN -->
+    <section id="loginScreen" class="max-w-md mx-auto my-8 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
+      <div class="text-center">
+        <h2 class="text-2xl font-extrabold text-white">Hotel CMMS Login</h2>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-3.5">
+        <div>
+          <input type="text" id="loginUsername" required autocomplete="username" placeholder="Username" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+        <div>
+          <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+        <p id="loginStatus" class="hidden text-xs font-medium"></p>
+        <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-blue-600/20">
+          Sign In
+        </button>
+        <button type="button" id="addProfileBtn" onclick="openCreateProfilePage()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-xs transition-all shadow-md shadow-emerald-600/20">
+          Add Profile
+        </button>
+      </form>
+    </section>
+
+    <!-- 1B. CREATE PROFILE PAGE -->
+    <section id="createProfileScreen" class="hidden max-w-md mx-auto my-8 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h2 class="text-xl font-extrabold text-white">Create Profile</h2>
+        <button type="button" onclick="backToLogin()" class="text-xs font-semibold text-slate-400 hover:text-white flex items-center space-x-1">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Back to Login</span>
+        </button>
+      </div>
+
+      <form onsubmit="handleCreateProfileSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Username</label>
+          <input type="text" id="newProfileUsername" required autocomplete="off" placeholder="Username" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Password</label>
+          <input type="password" id="newProfilePassword" required autocomplete="new-password" placeholder="Password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Position</label>
+          <select id="profilePosition" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <option value="Maintenance Technician">Maintenance Technician</option>
+            <option value="Chief Engineer">Chief Engineer</option>
+            <option value="Intake">Intake (Front Desk / Housekeeping / Staff)</option>
+          </select>
+        </div>
+        <p id="createProfileStatus" class="hidden text-xs font-medium"></p>
+        <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-emerald-600/20">
+          Save Profile
+        </button>
+      </form>
+    </section>
+
+    <!-- 2. DASHBOARD CONTAINER (Hidden until login) -->
+    <div id="dashboardContainer" class="hidden space-y-6">
+
+      <!-- PROFILE MANAGEMENT BAR -->
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 flex items-center justify-between shadow-sm">
+        <div class="flex items-center space-x-3">
+          <div class="w-8 h-8 rounded-lg bg-slate-700 flex items-center justify-center text-slate-300">
+            <i class="fa-solid fa-user-gear text-sm"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">Logged in as (<span id="dashProfilePosition">Staff</span>)</div>
+            <div id="dashProfileName" class="text-sm font-bold text-white">User</div>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <button type="button" onclick="deleteActiveProfile()" class="px-3 py-1.5 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 rounded-xl text-xs font-semibold border border-rose-500/30 transition-all flex items-center space-x-1.5">
+            <i class="fa-solid fa-trash text-xs"></i>
+            <span>Delete Profile</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MAINTENANCE TECH 2-TILE DASHBOARD -->
+      <section id="viewTechDashboard" class="hidden space-y-6">
+        <!-- TECH-ONLY DUTY TOGGLE BAR -->
+        <div id="techDutyBar" class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 flex items-center justify-between shadow-sm">
+          <div>
+            <div class="text-xs font-semibold text-slate-300">Shift Status</div>
+            <div id="techDutySubtext" class="text-xs text-slate-400">Toggle whether you are currently on duty</div>
+          </div>
+
+          <div class="flex items-center space-x-3">
+            <span id="dutyStatusLabel" class="text-xs font-bold uppercase tracking-wider text-emerald-400">On Duty</span>
+            <button
+              type="button"
+              id="dutyToggleBtn"
+              onclick="toggleTechDuty()"
+              role="switch"
+              aria-checked="true"
+              class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-emerald-500 transition-colors duration-200 ease-in-out focus:outline-none"
+            >
+              <span
+                id="dutyToggleDot"
+                class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-5"
+              ></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          
+          <!-- TILE 1: WORK ORDERS -->
+          <div onclick="openTechWorkOrdersPage()" class="bg-slate-800 border border-slate-700/80 hover:border-blue-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-base">
+                <i class="fa-solid fa-list-check"></i>
+              </div>
+              <span id="techActiveOrdersCount" class="text-2xl font-black text-white">0</span>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Work Orders</h3>
+              <p class="text-xs text-slate-400 mt-1">View unassigned tickets, active jobs, and update status</p>
+            </div>
+            <div class="text-xs font-semibold text-blue-400 flex items-center space-x-1.5 pt-1 border-t border-slate-700/50">
+              <span>Open Work Orders Feed</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </div>
+
+          <!-- TILE 2: PM CHECKLISTS -->
+          <div onclick="openTechPMPage()" class="bg-slate-800 border border-slate-700/80 hover:border-emerald-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-base">
+                <i class="fa-solid fa-calendar-check"></i>
+              </div>
+              <span id="techPMCount" class="text-2xl font-black text-white">0</span>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">PM Checklists</h3>
+              <p class="text-xs text-slate-400 mt-1">Preventative maintenance tasks and equipment checklists</p>
+            </div>
+            <div class="text-xs font-semibold text-emerald-400 flex items-center space-x-1.5 pt-1 border-t border-slate-700/50">
+              <span>Open PM Checklists</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TECH SUB-PAGE A: WORK ORDERS VIEW -->
+      <section id="viewWorkOrders" class="hidden space-y-6">
+        <div class="flex items-center justify-between bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4">
+          <div>
+            <h3 class="text-base font-bold text-white">Maintenance Work Orders</h3>
+            <p class="text-xs text-slate-400">Pick up open work orders, update status, or mark completed</p>
+          </div>
+          <button type="button" onclick="backToTechDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Dashboard</span>
+          </button>
+        </div>
+
+        <!-- 4 STATUS TILES (Open, In Progress, On Hold, Completed) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div onclick="filterWorkOrders('Open')" class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-amber-500/50 transition-all">
+            <div class="flex items-center justify-between text-amber-400 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider">Open</span>
+              <i class="fa-solid fa-envelope-open text-base"></i>
+            </div>
+            <div id="countOpen" class="text-2xl font-black text-white">0</div>
+            <div class="text-[10px] text-slate-400 mt-1">Awaiting Pick Up</div>
+          </div>
+
+          <div onclick="filterWorkOrders('In Progress')" class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-blue-500/50 transition-all">
+            <div class="flex items-center justify-between text-blue-400 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider">In Progress</span>
+              <i class="fa-solid fa-spinner text-base"></i>
+            </div>
+            <div id="countInProgress" class="text-2xl font-black text-white">0</div>
+            <div class="text-[10px] text-slate-400 mt-1">Being Worked On</div>
+          </div>
+
+          <div onclick="filterWorkOrders('On Hold')" class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-rose-400/50 transition-all">
+            <div class="flex items-center justify-between text-rose-400 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider">On Hold</span>
+              <i class="fa-solid fa-circle-pause text-base"></i>
+            </div>
+            <div id="countOnHold" class="text-2xl font-black text-white">0</div>
+            <div class="text-[10px] text-slate-400 mt-1">Pending Parts/Vendor</div>
+          </div>
+
+          <div onclick="openCompletedWorkOrdersPage()" class="bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-emerald-500/50 transition-all">
+            <div class="flex items-center justify-between text-emerald-400 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider">Completed</span>
+              <i class="fa-solid fa-circle-check text-base"></i>
+            </div>
+            <div id="countCompletedTile" class="text-2xl font-black text-white">0</div>
+            <div class="text-[10px] text-slate-400 mt-1">View Completed →</div>
+          </div>
+        </div>
+
+        <!-- WORK ORDER FEED -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="currentFilterLabel" class="text-sm font-bold text-slate-300 uppercase tracking-wider">All Active Work Orders</h3>
+            <button type="button" onclick="filterWorkOrders('ALL')" class="text-xs text-blue-400 hover:underline">Show All</button>
+          </div>
+          <div id="workOrdersList" class="space-y-3">
+            <!-- Dynamic Ticket Cards -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TECH SUB-PAGE A2: COMPLETED WORK ORDERS LIST -->
+      <section id="viewCompletedWorkOrders" class="hidden space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">Completed Work Orders</h3>
+              <p class="text-xs text-slate-400">Select any completed work order to view full details</p>
+            </div>
+            <button type="button" onclick="openTechWorkOrdersPage()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back to Work Orders</span>
+            </button>
+          </div>
+
+          <div id="completedWorkOrdersList" class="space-y-3">
+            <!-- Dynamic Completed Ticket Cards -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TECH SUB-PAGE A3: COMPLETED WORK ORDER DETAIL VIEW -->
+      <section id="viewCompletedOrderDetail" class="hidden space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-4 gap-3">
+            <div>
+              <h3 id="completedDetailTitle" class="text-base font-bold text-white">Completed Work Order Details</h3>
+              <p id="completedDetailSubtitle" class="text-xs text-slate-400">Full work order summary</p>
+            </div>
+            <button type="button" onclick="openCompletedWorkOrdersPage()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shrink-0">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back to Completed</span>
+            </button>
+          </div>
+
+          <div id="completedOrderDetailBody" class="space-y-3">
+            <!-- Dynamic Detail Card -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TECH SUB-PAGE B: PM SCHEDULES VIEW -->
+      <section id="viewPM" class="hidden space-y-6">
+        <div class="flex items-center justify-between bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4">
+          <div>
+            <h3 class="text-base font-bold text-white">Preventative Maintenance Checklists</h3>
+            <p class="text-xs text-slate-400">Complete routine PM checklists assigned to engineering</p>
+          </div>
+          <button type="button" onclick="backToTechDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Dashboard</span>
+          </button>
+        </div>
+
+        <div id="pmScheduleList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Dynamic PM Checklist Cards -->
+        </div>
+      </section>
+
+      <!-- TAB C: INTAKE PORTAL (ENTRY & ACTIVE STATUS TRACKING) -->
+      <section id="viewIntake" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Left Column: Simple Ticket Submission Form -->
+          <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-6 space-y-4 shadow-xl">
+            <div>
+              <h3 class="text-base font-bold text-white">Submit Work Order</h3>
+              <p class="text-xs text-slate-400">Enter room number or area and issue summary</p>
+            </div>
+
+            <form onsubmit="handleIntakeCreateWorkOrder(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Room Number / Location *</label>
+                <input type="text" id="intakeLocation" required placeholder="e.g. Room 302, Lobby, 2nd Floor Hall" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none text-white">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Issue *</label>
+                <textarea id="intakeTitle" rows="3" required placeholder="Describe the issue..." class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none text-white"></textarea>
+              </div>
+
+              <p id="intakeStatus" class="hidden text-xs font-medium text-emerald-400"></p>
+
+              <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-xs transition-all shadow-md shadow-blue-600/20">
+                Submit Work Order
+              </button>
+            </form>
+          </div>
+
+          <!-- Right Column: Live Work Order Status Tracking -->
+          <div class="lg:col-span-2 bg-slate-800/80 border border-slate-700/70 rounded-2xl p-6 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+              <div>
+                <h3 class="text-base font-bold text-white">Active Work Order Status Tracker</h3>
+                <p class="text-xs text-slate-400">Real-time status updates on submitted tickets</p>
+              </div>
+            </div>
+
+            <div id="intakeStatusTrackerFeed" class="space-y-3">
+              <!-- Dynamic Active Work Orders for Intake -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB D: CHIEF ENGINEER 3-TILE DASHBOARD -->
+      <section id="viewManager" class="hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- TILE 1: OPEN WORK ORDERS (Not put into In Progress by a tech) -->
+          <div onclick="openChiefOpenOrdersPage()" class="bg-slate-800 border border-slate-700/80 hover:border-amber-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-base">
+                <i class="fa-solid fa-envelope-open"></i>
+              </div>
+              <span id="chiefOpenOrdersCount" class="text-2xl font-black text-white">0</span>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Open Work Orders</h3>
+              <p class="text-xs text-slate-400 mt-1">Work orders not yet moved to In Progress by a tech</p>
+            </div>
+            <div class="text-xs font-semibold text-amber-400 flex items-center space-x-1.5 pt-1 border-t border-slate-700/50">
+              <span>View Open Orders</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </div>
+
+          <!-- TILE 2: TECH PROFILES WITH WORK ORDER STATS -->
+          <div onclick="openTechsPage()" class="bg-slate-800 border border-slate-700/80 hover:border-blue-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-base">
+                <i class="fa-solid fa-users-gear"></i>
+              </div>
+              <span id="chiefTechsCount" class="text-2xl font-black text-white">0</span>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Tech Profiles</h3>
+              <p class="text-xs text-slate-400 mt-1">In Progress, On Hold, and Completed counts per tech</p>
+            </div>
+            <div class="text-xs font-semibold text-blue-400 flex items-center space-x-1.5 pt-1 border-t border-slate-700/50">
+              <span>View Tech Stats</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </div>
+
+          <!-- TILE 3: PM CREATE & TRACK COMPLETION -->
+          <div onclick="openChiefPMPage()" class="bg-slate-800 border border-slate-700/80 hover:border-emerald-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-base">
+                <i class="fa-solid fa-clipboard-check"></i>
+              </div>
+              <span id="chiefPMCompletionRatio" class="text-2xl font-black text-white">0/0</span>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">PM Checklists & Tracking</h3>
+              <p class="text-xs text-slate-400 mt-1">Create PM checklists and track completion status</p>
+            </div>
+            <div class="text-xs font-semibold text-emerald-400 flex items-center space-x-1.5 pt-1 border-t border-slate-700/50">
+              <span>Manage & Track PMs</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHIEF SUB-PAGE 1: OPEN WORK ORDERS (Not yet In Progress) -->
+      <section id="viewChiefOpenOrders" class="hidden space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">Open Work Orders</h3>
+              <p class="text-xs text-slate-400">Tickets not yet moved into In Progress by a technician</p>
+            </div>
+            <button type="button" onclick="backToManagerDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back to Chief Dashboard</span>
+            </button>
+          </div>
+
+          <div id="chiefOpenOrdersList" class="space-y-3">
+            <!-- Dynamic Unstarted Work Orders -->
+          </div>
+        </div>
+      </section>
+
+      <!-- CHIEF SUB-PAGE 2: TECHS WORK ORDER SUMMARY PAGE -->
+      <section id="viewTechsPage" class="hidden space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">Technician Profiles & Work Orders</h3>
+              <p class="text-xs text-slate-400">Select In Progress, On Hold, or Completed under any tech to view details</p>
+            </div>
+            <button type="button" onclick="backToManagerDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back to Chief Dashboard</span>
+            </button>
+          </div>
+
+          <div id="techsDirectoryList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Dynamic Tech Profiles & Counts -->
+          </div>
+        </div>
+      </section>
+
+      <!-- CHIEF SUB-PAGE 2B: TECH FILTERED WORK ORDERS DETAIL PAGE -->
+      <section id="viewTechFilteredOrders" class="hidden space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-4 gap-3">
+            <div>
+              <h3 id="techFilteredTitle" class="text-base font-bold text-white">Technician Work Orders</h3>
+              <p id="techFilteredSubtitle" class="text-xs text-slate-400">Detailed work order records</p>
+            </div>
+            <button type="button" onclick="openTechsPage()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shrink-0">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back to Tech Profiles</span>
+            </button>
+          </div>
+
+          <div id="techFilteredOrdersList" class="space-y-3">
+            <!-- Dynamic Detailed Work Orders -->
+          </div>
+        </div>
+      </section>
+
+      <!-- CHIEF SUB-PAGE 3: PM CREATE & COMPLETION TRACKING -->
+      <section id="viewChiefPMPage" class="hidden space-y-6">
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
+          <div class="flex items-center justify-between border-b border-slate-700 pb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">PM Checklists & Completion Tracking</h3>
+              <p class="text-xs text-slate-400">Create PM checklists and track item & completion status</p>
+            </div>
+            <div class="flex items-center space-x-2">
+              <button type="button" onclick="openNewPMModal()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-md shadow-emerald-600/20">
+                <i class="fa-solid fa-plus"></i>
+                <span>New PM Checklist</span>
+              </button>
+              <button type="button" onclick="backToManagerDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Chief Dashboard</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="chiefPMTrackingList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Dynamic PM Checklists with Completion Tracking -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL 1: NEW WORK ORDER -->
+  <div id="newWorkOrderModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="text-base font-bold text-white">Submit New Work Order</h3>
+        <button type="button" onclick="closeNewWorkOrderModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form onsubmit="handleCreateWorkOrder(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Room Number / Location *</label>
+          <input type="text" id="woLocation" required placeholder="e.g. Room 402, Main Lobby, Boiler Room" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Issue *</label>
+          <input type="text" id="woTitle" required placeholder="e.g. Leaking faucet under sink" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Priority</label>
+            <select id="woPriority" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              <option value="Normal">Normal</option>
+              <option value="Urgent">Urgent</option>
+              <option value="Emergency">Emergency</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Initial Status</label>
+            <input type="text" value="Open (Unassigned)" disabled class="w-full px-3 py-2 bg-slate-900/50 border border-slate-800 rounded-xl text-sm text-slate-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Detailed Description</label>
+          <textarea id="woDescription" rows="3" placeholder="Provide extra details for the maintenance tech..." class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end space-x-3 pt-2">
+          <button type="button" onclick="closeNewWorkOrderModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold shadow-md shadow-blue-600/20">Submit Work Order</button>
+        </div>
+      </form>
+    </div>
   </div>
 
-  <!-- JavaScript Logic -->
-  <script>
-    // Initial Seed Data if localStorage is empty
-    const defaultTickets = [
-      {
-        id: "489",
-        issue: "No ac",
-        location: "990",
-        status: "IN PROGRESS",
-        assignedTo: "Phil",
-        createdBy: "Front Desk",
-        createdAt: "2026-12-06 10:15",
-        completedAt: null
-      },
-      {
-        id: "472",
-        issue: "PTAC making loud rattling sound",
-        location: "990",
-        status: "COMPLETED",
-        assignedTo: "Phil",
-        createdBy: "Housekeeping",
-        createdAt: "2026-11-20 14:30",
-        completedAt: "2026-11-20 15:10",
-        notes: "Tightened fan shroud bracket"
-      },
-      {
-        id: "410",
-        issue: "Thermostat screen dead",
-        location: "990",
-        status: "COMPLETED",
-        assignedTo: "Lee",
-        createdBy: "Front Desk",
-        createdAt: "2026-10-05 09:12",
-        completedAt: "2026-10-05 09:40",
-        notes: "Replaced 2x AA batteries in control unit"
-      }
-    ];
+  <!-- MODAL 2: HOLD REASON MODAL -->
+  <div id="holdReasonModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-base font-bold text-rose-400">Place Work Order On Hold</h3>
+      <p class="text-xs text-slate-400">Specify why this ticket is paused (e.g., waiting for parts, vendor escort required):</p>
+      
+      <input type="hidden" id="holdTicketId">
+      <textarea id="holdReasonText" rows="3" required placeholder="Enter hold reason..." class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
+      
+      <div class="flex justify-end space-x-2 pt-2">
+        <button type="button" onclick="closeHoldModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold">Cancel</button>
+        <button type="button" onclick="confirmHoldAction()" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold shadow-md shadow-rose-600/20">Confirm Hold</button>
+      </div>
+    </div>
+  </div>
 
-    let currentFilter = 'IN PROGRESS';
-    let currentTech = localStorage.getItem('cmms_current_tech') || 'Phil';
+  <!-- MODAL 3: NEW PM CHECKLIST -->
+  <div id="newPMModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="text-base font-bold text-emerald-400">+ New PM Checklist</h3>
+        <button type="button" onclick="closeNewPMModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
 
-    // App Initialization
-    document.addEventListener('DOMContentLoaded', () => {
-      if (!localStorage.getItem('cmms_tickets')) {
-        localStorage.setItem('cmms_tickets', JSON.stringify(defaultTickets));
-      }
-      updateTechUI();
-      renderApp();
-    });
+      <form onsubmit="handleCreatePM(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Checklist Title *</label>
+          <input type="text" id="pmTitle" required placeholder="e.g. Monthly HVAC Filter Replacement" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
 
-    function updateTechUI() {
-      document.getElementById('currentTechName').innerText = currentTech;
-      document.getElementById('techDisplay').innerText = currentTech;
-    }
-
-    function switchTechPrompt() {
-      const name = prompt("Enter tech name:", currentTech);
-      if (name) {
-        currentTech = name;
-        localStorage.setItem('cmms_current_tech', name);
-        updateTechUI();
-        renderApp();
-      }
-    }
-
-    function deleteProfile() {
-      if (confirm("Reset current tech session?")) {
-        localStorage.removeItem('cmms_current_tech');
-        currentTech = 'Phil';
-        updateTechUI();
-        renderApp();
-      }
-    }
-
-    function getTickets() {
-      return JSON.parse(localStorage.getItem('cmms_tickets') || '[]');
-    }
-
-    function saveTickets(tickets) {
-      localStorage.setItem('cmms_tickets', JSON.stringify(tickets));
-    }
-
-    function filterByStatus(status) {
-      currentFilter = status;
-      renderApp();
-    }
-
-    function renderApp() {
-      const tickets = getTickets();
-
-      // Update Counts
-      const openCount = tickets.filter(t => t.status === 'OPEN').length;
-      const inProgCount = tickets.filter(t => t.status === 'IN PROGRESS').length;
-      const holdCount = tickets.filter(t => t.status === 'ON HOLD').length;
-      const compCount = tickets.filter(t => t.status === 'COMPLETED').length;
-
-      document.getElementById('countOpen').innerText = openCount;
-      document.getElementById('countInProgress').innerText = inProgCount;
-      document.getElementById('countOnHold').innerText = holdCount;
-      document.getElementById('countCompleted').innerText = compCount;
-
-      // Filter feed
-      let filtered = tickets;
-      if (currentFilter !== 'ALL') {
-        filtered = tickets.filter(t => t.status === currentFilter);
-      }
-
-      // Title update
-      document.getElementById('feedTitle').innerText = 
-        currentFilter === 'ALL' ? 'ALL WORK ORDERS' : `${currentFilter} WORK ORDERS`;
-
-      // Render Cards
-      const container = document.getElementById('workOrdersList');
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="p-8 text-center bg-slate-800/40 rounded-xl border border-slate-800 text-slate-500">
-            <i class="fa-solid fa-clipboard-check text-2xl mb-2 block"></i>
-            <p class="text-sm">No ${currentFilter.toLowerCase()} work orders found.</p>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Category</label>
+            <select id="pmCategory" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="HVAC">HVAC</option>
+              <option value="Plumbing">Plumbing</option>
+              <option value="Electrical">Electrical</option>
+              <option value="Safety / Fire">Safety / Fire</option>
+              <option value="General Facility">General Facility</option>
+            </select>
           </div>
-        `;
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Frequency</label>
+            <select id="pmFrequency" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="Daily">Daily</option>
+              <option value="Weekly">Weekly</option>
+              <option value="Monthly">Monthly</option>
+              <option value="Quarterly">Quarterly</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Location / Target Equipment</label>
+          <input type="text" id="pmLocation" placeholder="e.g. 3rd Floor Guest Rooms & Mechanical Room" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Checklist Items (one per line)</label>
+          <textarea id="pmInstructions" rows="4" required placeholder="Check belt tension&#10;Swap filters&#10;Verify drain line" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex justify-end space-x-3 pt-2">
+          <button type="button" onclick="closeNewPMModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-md shadow-emerald-600/20">Save PM Checklist</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    const STORAGE_KEY = "v1_clean_v1";
+
+    function cloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    let currentProfileId = null;
+    let activeFilter = 'ALL';
+    let selectedTechName = null;
+    let selectedTechSection = null;
+    let selectedCompletedOrderId = null;
+
+    const defaultData = {
+      profiles: [],
+      workOrders: [],
+      completedWorkOrders: [],
+      weeklyCompletions: {},
+      pmSchedules: []
+    };
+
+    function loadAppData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : cloneData(defaultData);
+        return {
+          profiles: Array.isArray(parsed.profiles) ? parsed.profiles : [],
+          workOrders: Array.isArray(parsed.workOrders) ? parsed.workOrders : [],
+          completedWorkOrders: Array.isArray(parsed.completedWorkOrders) ? parsed.completedWorkOrders : [],
+          weeklyCompletions: parsed.weeklyCompletions && typeof parsed.weeklyCompletions === 'object' ? parsed.weeklyCompletions : {},
+          pmSchedules: Array.isArray(parsed.pmSchedules) ? parsed.pmSchedules : []
+        };
+      } catch (e) {
+        return cloneData(defaultData);
+      }
+    }
+
+    let appData = loadAppData();
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        console.error("Failed to save to localStorage:", e);
+      }
+    }
+
+    function getActiveProfile() {
+      return appData.profiles.find(p => p.id === currentProfileId) || null;
+    }
+
+    function isTechProfile(profile) {
+      if (!profile) return false;
+      const pos = profile.position || "Maintenance Technician";
+      if (profile.isIntakeProfile || profile.isChiefProfile) return false;
+      return pos === "Maintenance Technician";
+    }
+
+    function isTechOnDuty(profile) {
+      if (!isTechProfile(profile)) return false;
+      return profile.onDuty !== false;
+    }
+
+    function toggleTechDuty() {
+      const profile = getActiveProfile();
+      if (!profile || !isTechProfile(profile)) return;
+
+      const nextDuty = !isTechOnDuty(profile);
+      profile.onDuty = nextDuty;
+
+      saveData();
+      renderTechDutyToggle();
+      updateHeaderBadge();
+      renderTechsPage();
+    }
+
+    function renderTechDutyToggle() {
+      const profile = getActiveProfile();
+      const dutyBar = document.getElementById("techDutyBar");
+      const label = document.getElementById("dutyStatusLabel");
+      const subtext = document.getElementById("techDutySubtext");
+      const btn = document.getElementById("dutyToggleBtn");
+      const dot = document.getElementById("dutyToggleDot");
+
+      if (!dutyBar) return;
+
+      if (!profile || !isTechProfile(profile)) {
+        dutyBar.classList.add("hidden");
         return;
       }
 
-      container.innerHTML = filtered.map(t => createWorkOrderCard(t, tickets)).join('');
+      dutyBar.classList.remove("hidden");
+      const onDuty = isTechOnDuty(profile);
+
+      if (onDuty) {
+        label.textContent = "On Duty";
+        label.className = "text-xs font-bold uppercase tracking-wider text-emerald-400";
+        subtext.textContent = "You are marked active for shift work";
+        btn.className = "relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-emerald-500 transition-colors duration-200 ease-in-out focus:outline-none";
+        dot.className = "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-5";
+        btn.setAttribute("aria-checked", "true");
+      } else {
+        label.textContent = "Off Duty";
+        label.className = "text-xs font-bold uppercase tracking-wider text-slate-400";
+        subtext.textContent = "You are marked off shift";
+        btn.className = "relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-600 transition-colors duration-200 ease-in-out focus:outline-none";
+        dot.className = "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-0";
+        btn.setAttribute("aria-checked", "false");
+      }
     }
 
-    // Card Renderer with Conditional History Button
-    function createWorkOrderCard(ticket, allTickets) {
-      // Find past tickets for the exact same location (excluding current ticket)
-      const pastTickets = allTickets.filter(t => 
-        t.id !== ticket.id && 
-        t.location.trim().toLowerCase() === ticket.location.trim().toLowerCase()
+    function getUnstartedWorkOrders() {
+      return appData.workOrders.filter(w => w.status !== 'In Progress' && !w.assignedTech);
+    }
+
+    function getCompletedCountForTech(techName) {
+      const nameLower = String(techName || "").toLowerCase();
+      const recordedCompleted = appData.completedWorkOrders.filter(
+        w => (w.assignedTech || "").toLowerCase() === nameLower
+      ).length;
+      const counterVal = appData.weeklyCompletions[techName] || 0;
+      return Math.max(recordedCompleted, counterVal);
+    }
+
+    // Normalize location strings for reliable matching across formats like "990", "Room 990", "rm 990", etc.
+    function normalizeLocationKey(loc) {
+      return String(loc || "")
+        .trim()
+        .toLowerCase()
+        .replace(/^(room|rm\.?|suite|ste\.?|fl\.?|floor)\s*/i, "")
+        .replace(/\s+/g, " ");
+    }
+
+    // Collect past work orders (active or completed) for the same location, excluding the current order
+    function getLocationHistory(wo) {
+      const targetKey = normalizeLocationKey(wo.location);
+      if (!targetKey) return [];
+
+      const activeMatches = (appData.workOrders || [])
+        .filter(item => item.id !== wo.id && normalizeLocationKey(item.location) === targetKey)
+        .map(item => ({
+          ...item,
+          _source: "active",
+          _sortDate: item.createdAt || ""
+        }));
+
+      const completedMatches = (appData.completedWorkOrders || [])
+        .filter(item => item.id !== wo.id && normalizeLocationKey(item.location) === targetKey)
+        .map(item => ({
+          ...item,
+          status: "Completed",
+          _source: "completed",
+          _sortDate: item.completedAt || item.createdAt || ""
+        }));
+
+      return [...activeMatches, ...completedMatches].sort((a, b) =>
+        String(b._sortDate).localeCompare(String(a._sortDate))
       );
+    }
 
-      const hasHistory = pastTickets.length > 0;
+    function renderConditionalHistoryBlock(wo, panelPrefix = "wo-history") {
+      const history = getLocationHistory(wo);
+      if (!history.length) return "";
 
-      // Status pill styling
-      let statusStyle = "bg-blue-500/20 text-blue-400 border-blue-500/30";
-      if (ticket.status === 'OPEN') statusStyle = "bg-amber-500/20 text-amber-400 border-amber-500/30";
-      if (ticket.status === 'ON HOLD') statusStyle = "bg-rose-500/20 text-rose-400 border-rose-500/30";
-      if (ticket.status === 'COMPLETED') statusStyle = "bg-emerald-500/20 text-emerald-400 border-emerald-500/30";
+      const panelId = `${panelPrefix}-${wo.id}`;
+      const safeLoc = String(wo.location || "Location")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
 
       return `
-        <div class="bg-slate-800/80 rounded-xl p-4 border border-slate-700/50 shadow-md space-y-3">
-          
-          <!-- Top Row: ID + Title & Status Badge -->
-          <div class="flex justify-between items-start gap-2">
-            <h4 class="font-bold text-white text-base leading-snug">
-              #${ticket.id} ${ticket.issue}
-            </h4>
-            <span class="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-md font-extrabold border ${statusStyle} shrink-0">
-              ${ticket.status}
-            </span>
-          </div>
+        <div class="pt-1">
+          <button type="button" onclick="toggleOrderHistoryPanel('${panelId}')" class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition-colors">
+            <i class="fa-solid fa-clock-rotate-left text-[10px]"></i>
+            <span>History (${history.length})</span>
+          </button>
 
-          <!-- Location Pin & Conditional History Button -->
-          <div class="flex items-center gap-2.5 text-slate-400 text-sm">
-            <span class="flex items-center gap-1 font-medium text-slate-300">
-              <i class="fa-solid fa-location-dot text-rose-500 text-xs"></i> ${ticket.location}
-            </span>
-            
-            ${hasHistory ? `
-              <button onclick="toggleCardHistory('${ticket.id}')" 
-                      class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition flex items-center gap-1">
-                <i class="fa-solid fa-clock-rotate-left text-[10px]"></i> History (${pastTickets.length})
-              </button>
-            ` : ''}
-          </div>
+          <div id="${panelId}" class="hidden mt-2.5 p-3 rounded-xl bg-slate-900/95 border border-slate-700/80 space-y-2 text-xs">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-1.5 text-[11px] text-slate-400">
+              <span class="font-bold text-amber-300"><i class="fa-solid fa-history mr-1"></i>Past Logs for ${safeLoc}</span>
+              <span>${history.length} previous record${history.length === 1 ? "" : "s"}</span>
+            </div>
+            <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+              ${history.map(item => {
+                const badgeClass = item._source === "completed"
+                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+                  : item.status === "On Hold"
+                    ? "bg-rose-500/20 text-rose-300 border-rose-500/30"
+                    : item.status === "In Progress"
+                      ? "bg-blue-500/20 text-blue-300 border-blue-500/30"
+                      : "bg-amber-500/20 text-amber-300 border-amber-500/30";
 
-          <!-- Inline Expandable History Panel -->
-          ${hasHistory ? `
-            <div id="history-panel-${ticket.id}" class="hidden p-3 rounded-lg bg-slate-950/80 border border-slate-800 text-xs space-y-2">
-              <div class="font-bold text-slate-300 flex items-center justify-between border-b border-slate-800 pb-1.5">
-                <span><i class="fa-solid fa-history text-amber-400 me-1"></i> Past Orders for ${ticket.location}</span>
-                <span class="text-[10px] text-slate-500 font-normal">${pastTickets.length} previous log(s)</span>
-              </div>
-              <div class="space-y-2 max-h-40 overflow-y-auto pr-1">
-                ${pastTickets.map(prev => `
-                  <div class="p-2 rounded bg-slate-900 border border-slate-800/60 space-y-1">
-                    <div class="flex justify-between font-semibold text-slate-200">
-                      <span>#${prev.id} ${prev.issue}</span>
-                      <span class="text-[10px] font-normal px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">${prev.status}</span>
+                const dateLabel = item.completedAt || item.createdAt || "";
+
+                return `
+                  <div class="p-2.5 rounded-lg bg-slate-800/80 border border-slate-700/60 space-y-1">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="font-semibold text-slate-100">
+                        <span class="text-slate-400 font-mono mr-1">#${item.id}</span>${item.title}
+                      </div>
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border shrink-0 ${badgeClass}">${item.status}</span>
                     </div>
-                    <div class="flex justify-between text-[11px] text-slate-500">
-                      <span>Tech: ${prev.assignedTo || 'Unassigned'}</span>
-                      <span>${prev.completedAt || prev.createdAt || ''}</span>
+                    ${item.description ? `<p class="text-[11px] text-slate-300">${item.description}</p>` : ""}
+                    ${item.holdReason ? `<p class="text-[11px] text-rose-300"><strong class="text-rose-400">Hold:</strong> ${item.holdReason}</p>` : ""}
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400 pt-0.5">
+                      <span>Tech: <strong class="text-slate-300">${item.assignedTech || "Unassigned"}</strong></span>
+                      <span>${dateLabel}</span>
                     </div>
-                    ${prev.notes ? `<div class="text-[11px] text-amber-200/80 italic">"${prev.notes}"</div>` : ''}
                   </div>
-                `).join('')}
-              </div>
-            </div>
-          ` : ''}
-
-          <!-- Card Footer: Assigned Tech & Action Buttons -->
-          <div class="flex items-center justify-between pt-2 border-t border-slate-700/40">
-            <span class="text-xs text-slate-400">
-              Assigned: <strong class="text-slate-200">${ticket.assignedTo || 'Unassigned'}</strong>
-            </span>
-            <div class="flex gap-2">
-              ${ticket.status !== 'ON HOLD' ? `
-                <button onclick="updateStatus('${ticket.id}', 'ON HOLD')" 
-                        class="px-3 py-1.5 bg-rose-950/40 text-rose-300 border border-rose-800/40 rounded-lg text-xs font-semibold hover:bg-rose-900/50 transition">
-                  Hold
-                </button>
-              ` : ''}
-              
-              ${ticket.status !== 'IN PROGRESS' && ticket.status !== 'COMPLETED' ? `
-                <button onclick="updateStatus('${ticket.id}', 'IN PROGRESS')" 
-                        class="px-3 py-1.5 bg-blue-950/40 text-blue-300 border border-blue-800/40 rounded-lg text-xs font-semibold hover:bg-blue-900/50 transition">
-                  Start
-                </button>
-              ` : ''}
-
-              ${ticket.status !== 'COMPLETED' ? `
-                <button onclick="updateStatus('${ticket.id}', 'COMPLETED')" 
-                        class="px-3 py-1.5 bg-emerald-950/40 text-emerald-300 border border-emerald-800/40 rounded-lg text-xs font-semibold hover:bg-emerald-900/50 transition">
-                  Complete
-                </button>
-              ` : ''}
+                `;
+              }).join("")}
             </div>
           </div>
-
         </div>
       `;
     }
 
-    // Toggle Inline History Drawer
-    function toggleCardHistory(ticketId) {
-      const panel = document.getElementById(`history-panel-${ticketId}`);
+    function toggleOrderHistoryPanel(panelId) {
+      const panel = document.getElementById(panelId);
       if (panel) {
-        panel.classList.toggle('hidden');
+        panel.classList.toggle("hidden");
       }
     }
 
-    // Update Status Handler
-    function updateStatus(ticketId, newStatus) {
-      const tickets = getTickets();
-      const ticket = tickets.find(t => t.id === ticketId);
-      if (ticket) {
-        ticket.status = newStatus;
-        ticket.assignedTo = currentTech;
-        if (newStatus === 'COMPLETED') {
-          ticket.completedAt = new Date().toISOString().replace('T', ' ').substring(0, 16);
-        }
-        saveTickets(tickets);
-        renderApp();
+    document.addEventListener("DOMContentLoaded", () => {
+      updateCounts();
+      renderWorkOrders();
+      renderCompletedWorkOrders();
+      renderPMs();
+      renderTechDashboard();
+      renderChiefDashboard();
+      renderChiefOpenOrdersPage();
+      renderTechsPage();
+      renderChiefPMPage();
+      renderIntakeStatusTracker();
+    });
+
+    function setLoginStatus(msg, isError = true) {
+      const el = document.getElementById("loginStatus");
+      if (!msg) {
+        el.textContent = "";
+        el.classList.add("hidden");
+      } else {
+        el.textContent = msg;
+        el.className = `text-xs font-medium ${isError ? "text-rose-400" : "text-emerald-400"}`;
+        el.classList.remove("hidden");
       }
     }
 
-    // Modal Helpers
-    function openNewTicketModal() {
-      document.getElementById('newTicketModal').classList.remove('hidden');
+    function setCreateProfileStatus(msg, isError = true) {
+      const el = document.getElementById("createProfileStatus");
+      if (!msg) {
+        el.textContent = "";
+        el.classList.add("hidden");
+      } else {
+        el.textContent = msg;
+        el.className = `text-xs font-medium ${isError ? "text-rose-400" : "text-emerald-400"}`;
+        el.classList.remove("hidden");
+      }
     }
 
-    function closeNewTicketModal() {
-      document.getElementById('newTicketModal').classList.add('hidden');
-      document.getElementById('newTicketForm').reset();
+    function openCreateProfilePage() {
+      setLoginStatus("", false);
+      setCreateProfileStatus("", false);
+      document.getElementById("newProfileUsername").value = "";
+      document.getElementById("newProfilePassword").value = "";
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("createProfileScreen").classList.remove("hidden");
     }
 
-    function handleCreateTicket(e) {
+    function backToLogin(statusMsg = "", isError = false) {
+      document.getElementById("createProfileScreen").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      setLoginStatus(statusMsg, isError);
+    }
+
+    function handleLogin(e) {
       e.preventDefault();
-      const location = document.getElementById('inputLocation').value.trim();
-      const issue = document.getElementById('inputIssue').value.trim();
-      const createdBy = document.getElementById('inputCreatedBy').value.trim() || 'Front Desk';
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      if (!username || !password) return;
 
-      const tickets = getTickets();
-      const newId = (Math.floor(Math.random() * 800) + 100).toString();
+      const match = appData.profiles.find(
+        p => p.name.toLowerCase() === username.toLowerCase() && p.password === password
+      );
 
-      const newTicket = {
-        id: newId,
-        issue: issue,
-        location: location,
-        status: 'IN PROGRESS',
-        assignedTo: currentTech,
-        createdBy: createdBy,
-        createdAt: new Date().toISOString().replace('T', ' ').substring(0, 16),
-        completedAt: null
+      if (!match) {
+        setLoginStatus("Username or password does not match a saved profile.", true);
+        return;
+      }
+
+      setLoginStatus("", false);
+      selectProfile(match.id);
+    }
+
+    function handleCreateProfileSubmit(e) {
+      e.preventDefault();
+      const userInput = document.getElementById("newProfileUsername");
+      const passInput = document.getElementById("newProfilePassword");
+      const posSelect = document.getElementById("profilePosition");
+
+      const username = userInput.value.trim();
+      const password = passInput.value.trim();
+      const position = posSelect ? posSelect.value : "Maintenance Technician";
+
+      if (!username || !password) {
+        setCreateProfileStatus("Enter both a username and a password.", true);
+        return;
+      }
+
+      const duplicate = appData.profiles.some(
+        p => p.name.toLowerCase() === username.toLowerCase()
+      );
+
+      if (duplicate) {
+        setCreateProfileStatus("That username is already in use.", true);
+        return;
+      }
+
+      const isIntake = position === "Intake" || position === "Front Desk" || position === "Housekeeping";
+      const isChief = position === "Chief Engineer";
+      const isTech = position === "Maintenance Technician";
+
+      const newProfile = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        name: username,
+        password,
+        position,
+        onDuty: isTech ? true : undefined,
+        isIntakeProfile: isIntake,
+        isChiefProfile: isChief
       };
 
-      tickets.unshift(newTicket);
-      saveTickets(tickets);
-      closeNewTicketModal();
-      renderApp();
+      appData.profiles.push(newProfile);
+      if (isTech && appData.weeklyCompletions[newProfile.name] === undefined) {
+        appData.weeklyCompletions[newProfile.name] = 0;
+      }
+
+      saveData();
+      renderTechDashboard();
+      renderChiefDashboard();
+      renderTechsPage();
+
+      document.getElementById("loginUsername").value = username;
+      document.getElementById("loginPassword").value = "";
+      backToLogin(`Profile "${newProfile.name}" (${position}) created. Enter password to sign in.`, false);
+    }
+
+    function selectProfile(id) {
+      const profile = appData.profiles.find(p => p.id === id);
+      if (!profile) return;
+      currentProfileId = profile.id;
+
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("createProfileScreen").classList.add("hidden");
+      document.getElementById("dashboardContainer").classList.remove("hidden");
+      document.getElementById("headerActions").classList.remove("hidden");
+
+      const pos = profile.position || "Maintenance Technician";
+      document.getElementById("dashProfileName").innerText = profile.name;
+      document.getElementById("dashProfilePosition").innerText = pos;
+
+      updateHeaderBadge();
+
+      const isIntake = pos === "Intake" || pos === "Front Desk" || pos === "Housekeeping" || profile.isIntakeProfile;
+      const isChief = pos === "Chief Engineer" || profile.isChiefProfile;
+
+      if (isIntake) {
+        switchTab("intake");
+      } else if (isChief) {
+        switchTab("manager");
+      } else {
+        switchTab("techDashboard");
+      }
+
+      renderWorkOrders();
+      renderCompletedWorkOrders();
+      renderPMs();
+      renderTechDashboard();
+      renderChiefDashboard();
+      renderChiefOpenOrdersPage();
+      renderTechsPage();
+      renderChiefPMPage();
+      renderIntakeStatusTracker();
+    }
+
+    function deleteActiveProfile() {
+      const profile = getActiveProfile();
+      if (!profile) return;
+      
+      if (confirm(`Are you sure you want to delete the profile "${profile.name}"?`)) {
+        appData.profiles = appData.profiles.filter(p => p.id !== profile.id);
+        saveData();
+        logout();
+      }
+    }
+
+    function updateHeaderBadge() {
+      const profile = getActiveProfile();
+      if (!profile) {
+        document.getElementById("activeUserBadge").innerText = "Not Logged In";
+        document.getElementById("activeDutyBadge").innerText = "Shift Portal";
+        return;
+      }
+      document.getElementById("activeUserBadge").innerText = profile.name;
+      if (isTechProfile(profile)) {
+        document.getElementById("activeDutyBadge").innerText = isTechOnDuty(profile) ? "On Duty" : "Off Duty";
+      } else {
+        document.getElementById("activeDutyBadge").innerText = profile.position || "Staff";
+      }
+    }
+
+    function logout() {
+      currentProfileId = null;
+      selectedTechName = null;
+      selectedTechSection = null;
+      selectedCompletedOrderId = null;
+      document.getElementById("loginPassword").value = "";
+      setLoginStatus("", false);
+      document.getElementById("createProfileScreen").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      document.getElementById("dashboardContainer").classList.add("hidden");
+      document.getElementById("headerActions").classList.add("hidden");
+      updateHeaderBadge();
+    }
+
+    function hideAllMainViews() {
+      document.getElementById("viewTechDashboard").classList.add("hidden");
+      document.getElementById("viewWorkOrders").classList.add("hidden");
+      document.getElementById("viewCompletedWorkOrders").classList.add("hidden");
+      document.getElementById("viewCompletedOrderDetail").classList.add("hidden");
+      document.getElementById("viewPM").classList.add("hidden");
+      document.getElementById("viewIntake").classList.add("hidden");
+      document.getElementById("viewManager").classList.add("hidden");
+      document.getElementById("viewChiefOpenOrders").classList.add("hidden");
+      document.getElementById("viewTechsPage").classList.add("hidden");
+      document.getElementById("viewTechFilteredOrders").classList.add("hidden");
+      document.getElementById("viewChiefPMPage").classList.add("hidden");
+    }
+
+    function switchTab(tabName) {
+      hideAllMainViews();
+
+      if (tabName === 'techDashboard') {
+        document.getElementById("viewTechDashboard").classList.remove("hidden");
+        renderTechDashboard();
+      } else if (tabName === 'workOrders') {
+        document.getElementById("viewWorkOrders").classList.remove("hidden");
+      } else if (tabName === 'pm') {
+        document.getElementById("viewPM").classList.remove("hidden");
+        renderPMs();
+      } else if (tabName === 'intake') {
+        document.getElementById("viewIntake").classList.remove("hidden");
+        renderIntakeStatusTracker();
+      } else if (tabName === 'manager') {
+        document.getElementById("viewManager").classList.remove("hidden");
+        renderChiefDashboard();
+      }
+    }
+
+    function backToTechDashboard() {
+      switchTab("techDashboard");
+    }
+
+    function backToManagerDashboard() {
+      switchTab("manager");
+    }
+
+    function openTechWorkOrdersPage() {
+      hideAllMainViews();
+      document.getElementById("viewWorkOrders").classList.remove("hidden");
+      renderWorkOrders();
+    }
+
+    function openCompletedWorkOrdersPage() {
+      hideAllMainViews();
+      document.getElementById("viewCompletedWorkOrders").classList.remove("hidden");
+      renderCompletedWorkOrders();
+    }
+
+    function openCompletedOrderDetailPage(orderId) {
+      selectedCompletedOrderId = orderId;
+      hideAllMainViews();
+      document.getElementById("viewCompletedOrderDetail").classList.remove("hidden");
+      renderCompletedOrderDetailPage();
+    }
+
+    function openTechPMPage() {
+      hideAllMainViews();
+      document.getElementById("viewPM").classList.remove("hidden");
+      renderPMs();
+    }
+
+    function openChiefOpenOrdersPage() {
+      hideAllMainViews();
+      document.getElementById("viewChiefOpenOrders").classList.remove("hidden");
+      renderChiefOpenOrdersPage();
+    }
+
+    function openTechsPage() {
+      hideAllMainViews();
+      document.getElementById("viewTechsPage").classList.remove("hidden");
+      renderTechsPage();
+    }
+
+    function openTechSectionDetailsPage(techName, section) {
+      selectedTechName = techName;
+      selectedTechSection = section;
+      hideAllMainViews();
+      document.getElementById("viewTechFilteredOrders").classList.remove("hidden");
+      renderTechFilteredOrdersPage();
+    }
+
+    function openChiefPMPage() {
+      hideAllMainViews();
+      document.getElementById("viewChiefPMPage").classList.remove("hidden");
+      renderChiefPMPage();
+    }
+
+    function renderTechDashboard() {
+      renderTechDutyToggle();
+      const woCountEl = document.getElementById("techActiveOrdersCount");
+      const pmCountEl = document.getElementById("techPMCount");
+
+      if (woCountEl) woCountEl.innerText = appData.workOrders.length;
+      if (pmCountEl) pmCountEl.innerText = appData.pmSchedules.length;
+    }
+
+    function renderChiefDashboard() {
+      const openUnstarted = getUnstartedWorkOrders();
+      const techs = appData.profiles.filter(isTechProfile);
+      const totalPMs = appData.pmSchedules.length;
+      const completedPMs = appData.pmSchedules.filter(pm => {
+        const items = getPMItems(pm);
+        if (!items.length) return Boolean(pm.completed);
+        const checkedMap = pm.checkedItems || {};
+        return items.every((_, idx) => Boolean(checkedMap[idx]));
+      }).length;
+
+      const openCountEl = document.getElementById("chiefOpenOrdersCount");
+      const techsCountEl = document.getElementById("chiefTechsCount");
+      const pmRatioEl = document.getElementById("chiefPMCompletionRatio");
+
+      if (openCountEl) openCountEl.innerText = openUnstarted.length;
+      if (techsCountEl) techsCountEl.innerText = techs.length;
+      if (pmRatioEl) pmRatioEl.innerText = `${completedPMs}/${totalPMs}`;
+    }
+
+    function renderChiefOpenOrdersPage() {
+      const listEl = document.getElementById("chiefOpenOrdersList");
+      if (!listEl) return;
+
+      const openUnstarted = getUnstartedWorkOrders();
+      if (!openUnstarted.length) {
+        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No open work orders awaiting technician start.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = openUnstarted.map(wo => `
+        <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="text-xs font-black text-slate-400">#${wo.id}</span>
+                <h4 class="text-sm font-bold text-white">${wo.title}</h4>
+              </div>
+              <div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
+              <div class="text-[11px] text-slate-500 mt-1">Submitted by: ${wo.requestedBy || 'Intake'} • Status: ${wo.status}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 shrink-0">NOT STARTED</span>
+          </div>
+          ${renderConditionalHistoryBlock(wo, "chief-open-history")}
+        </div>
+      `).join('');
+    }
+
+    function renderTechsPage() {
+      const techs = appData.profiles.filter(isTechProfile);
+      const listEl = document.getElementById("techsDirectoryList");
+      if (!listEl) return;
+
+      if (!techs.length) {
+        listEl.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No technician profiles created yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = techs.map(tech => {
+        const nameLower = tech.name.toLowerCase();
+        const safeName = JSON.stringify(tech.name);
+        const onDuty = isTechOnDuty(tech);
+        const dutyBadge = onDuty
+          ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ON DUTY</span>`
+          : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-700/80 text-slate-400 border border-slate-600/50">OFF DUTY</span>`;
+        const inProgressCount = appData.workOrders.filter(
+          w => w.status === 'In Progress' && (w.assignedTech || '').toLowerCase() === nameLower
+        ).length;
+        const onHoldCount = appData.workOrders.filter(
+          w => w.status === 'On Hold' && (w.assignedTech || '').toLowerCase() === nameLower
+        ).length;
+        const completedCount = getCompletedCountForTech(tech.name);
+
+        return `
+          <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-4">
+            <div class="border-b border-slate-800 pb-3 flex items-start justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-bold text-white">${tech.name}</h4>
+                <div class="text-xs text-slate-400">Maintenance Technician</div>
+              </div>
+              <div>${dutyBadge}</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <button type="button" onclick='openTechSectionDetailsPage(${safeName}, "In Progress")' class="bg-slate-800/90 hover:bg-blue-950/50 border border-slate-700/70 hover:border-blue-500/60 rounded-xl p-2.5 transition-all cursor-pointer text-center group">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-blue-400">In Progress</div>
+                <div class="text-lg font-black text-white mt-0.5">${inProgressCount}</div>
+                <div class="text-[10px] text-slate-400 group-hover:text-blue-300 mt-1">View Details →</div>
+              </button>
+              <button type="button" onclick='openTechSectionDetailsPage(${safeName}, "On Hold")' class="bg-slate-800/90 hover:bg-rose-950/50 border border-slate-700/70 hover:border-rose-500/60 rounded-xl p-2.5 transition-all cursor-pointer text-center group">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-rose-400">On Hold</div>
+                <div class="text-lg font-black text-white mt-0.5">${onHoldCount}</div>
+                <div class="text-[10px] text-slate-400 group-hover:text-rose-300 mt-1">View Details →</div>
+              </button>
+              <button type="button" onclick='openTechSectionDetailsPage(${safeName}, "Completed")' class="bg-slate-800/90 hover:bg-emerald-950/50 border border-slate-700/70 hover:border-emerald-500/60 rounded-xl p-2.5 transition-all cursor-pointer text-center group">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Completed</div>
+                <div class="text-lg font-black text-white mt-0.5">${completedCount}</div>
+                <div class="text-[10px] text-slate-400 group-hover:text-emerald-300 mt-1">View Details →</div>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTechFilteredOrdersPage() {
+      const titleEl = document.getElementById("techFilteredTitle");
+      const subEl = document.getElementById("techFilteredSubtitle");
+      const listEl = document.getElementById("techFilteredOrdersList");
+      if (!listEl || !selectedTechName || !selectedTechSection) return;
+
+      titleEl.innerText = `${selectedTechName} — ${selectedTechSection} Work Orders`;
+      subEl.innerText = `Full details for ${selectedTechSection.toLowerCase()} work orders under ${selectedTechName}`;
+
+      const nameLower = selectedTechName.toLowerCase();
+      let items = [];
+
+      if (selectedTechSection === "Completed") {
+        items = appData.completedWorkOrders.filter(
+          w => (w.assignedTech || "").toLowerCase() === nameLower
+        );
+      } else {
+        items = appData.workOrders.filter(
+          w => w.status === selectedTechSection && (w.assignedTech || "").toLowerCase() === nameLower
+        );
+      }
+
+      if (!items.length) {
+        const extraNote = selectedTechSection === "Completed" && (appData.weeklyCompletions[selectedTechName] || 0) > 0
+          ? ` (${appData.weeklyCompletions[selectedTechName]} prior completion(s) recorded without archived ticket details)`
+          : "";
+        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No ${selectedTechSection.toLowerCase()} work orders for ${selectedTechName}${extraNote}.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(wo => {
+        let badgeClass = "bg-blue-500/20 text-blue-400 border-blue-500/30";
+        let badgeText = wo.status || selectedTechSection.toUpperCase();
+        if (selectedTechSection === "On Hold") {
+          badgeClass = "bg-rose-500/20 text-rose-400 border-rose-500/30";
+        } else if (selectedTechSection === "Completed") {
+          badgeClass = "bg-emerald-500/20 text-emerald-400 border-emerald-500/30";
+          badgeText = "COMPLETED";
+        }
+
+        return `
+          <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-xs font-black text-slate-400">#${wo.id}</span>
+                  <h4 class="text-sm font-bold text-white">${wo.title}</h4>
+                </div>
+                <div class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded text-[10px] font-bold border shrink-0 ${badgeClass}">${badgeText}</span>
+            </div>
+
+            ${wo.description ? `<div class="p-2.5 bg-slate-800/80 border border-slate-700/60 rounded-lg text-xs text-slate-200"><strong class="uppercase text-[10px] tracking-wider block text-slate-400 mb-0.5">Description</strong>${wo.description}</div>` : ''}
+
+            ${wo.holdReason ? `<div class="p-2.5 bg-rose-950/40 border border-rose-800/50 rounded-lg text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400 mb-0.5">Hold Reason</strong>${wo.holdReason}</div>` : ''}
+
+            ${renderConditionalHistoryBlock(wo, "tech-filtered-history")}
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+              <div><span class="text-slate-500 block">Priority</span><span class="text-slate-200 font-semibold">${wo.priority || 'Normal'}</span></div>
+              <div><span class="text-slate-500 block">Assigned Tech</span><span class="text-slate-200 font-semibold">${wo.assignedTech || selectedTechName}</span></div>
+              <div><span class="text-slate-500 block">Submitted By</span><span class="text-slate-200 font-semibold">${wo.requestedBy || 'Intake'}</span></div>
+              <div><span class="text-slate-500 block">${wo.completedAt ? 'Completed At' : 'Created At'}</span><span class="text-slate-200 font-semibold">${wo.completedAt || wo.createdAt || '—'}</span></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderIntakeStatusTracker() {
+      const feedEl = document.getElementById("intakeStatusTrackerFeed");
+      if (!feedEl) return;
+
+      if (!appData.workOrders.length) {
+        feedEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No active work orders currently logged.</div>`;
+        return;
+      }
+
+      feedEl.innerHTML = appData.workOrders.map(wo => {
+        let statusBadge = "";
+        if (wo.status === 'Open') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">OPEN</span>`;
+        else if (wo.status === 'In Progress') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">IN PROGRESS</span>`;
+        else if (wo.status === 'On Hold') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">ON HOLD</span>`;
+
+        const techLabel = wo.assignedTech ? `<span class="text-blue-400 font-semibold">${wo.assignedTech}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
+
+        return `
+          <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <span class="font-bold text-white text-sm">${wo.location}</span>
+                <span class="text-slate-400 font-normal">— ${wo.title}</span>
+              </div>
+              <div>${statusBadge}</div>
+            </div>
+            ${wo.holdReason ? `<div class="p-2 bg-rose-950/40 border border-rose-900/40 rounded text-rose-300"><strong>Hold Reason:</strong> ${wo.holdReason}</div>` : ''}
+            ${renderConditionalHistoryBlock(wo, "intake-history")}
+            <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800">
+              <span>Assigned Tech: ${techLabel}</span>
+              <span>Logged by: ${wo.requestedBy || 'Intake'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateCounts() {
+      const openCount = appData.workOrders.filter(w => w.status === 'Open').length;
+      const inProgCount = appData.workOrders.filter(w => w.status === 'In Progress').length;
+      const holdCount = appData.workOrders.filter(w => w.status === 'On Hold').length;
+      const completedCount = Array.isArray(appData.completedWorkOrders) ? appData.completedWorkOrders.length : 0;
+
+      document.getElementById("countOpen").innerText = openCount;
+      document.getElementById("countInProgress").innerText = inProgCount;
+      document.getElementById("countOnHold").innerText = holdCount;
+      const completedTileEl = document.getElementById("countCompletedTile");
+      if (completedTileEl) completedTileEl.innerText = completedCount;
+    }
+
+    function filterWorkOrders(status) {
+      activeFilter = status;
+      document.getElementById("currentFilterLabel").innerText = status === 'ALL' ? 'All Active Work Orders' : `${status} Work Orders`;
+      renderWorkOrders();
+    }
+
+    function renderWorkOrders() {
+      updateCounts();
+      const listEl = document.getElementById("workOrdersList");
+
+      let filtered = appData.workOrders;
+      if (activeFilter !== 'ALL') {
+        filtered = filtered.filter(w => w.status === activeFilter);
+      }
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-800/40 rounded-xl border border-slate-800">No work orders found.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(wo => {
+        let statusBadge = "";
+        if (wo.status === 'Open') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">OPEN</span>`;
+        else if (wo.status === 'In Progress') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">IN PROGRESS</span>`;
+        else if (wo.status === 'On Hold') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">ON HOLD</span>`;
+
+        const techLabel = wo.assignedTech ? `<span class="text-blue-400 font-semibold">${wo.assignedTech}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
+
+        return `
+          <div class="bg-slate-800 border border-slate-700/70 rounded-xl p-4 space-y-3 shadow-sm">
+            <div class="flex items-start justify-between">
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-xs font-black text-slate-400">#${wo.id}</span>
+                  <h4 class="text-sm font-bold text-white">${wo.title}</h4>
+                </div>
+                <div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
+              </div>
+              <div>${statusBadge}</div>
+            </div>
+
+            ${wo.holdReason ? `<div class="p-2 bg-rose-950/40 border border-rose-800/40 rounded-lg text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400">Hold Reason:</strong> ${wo.holdReason}</div>` : ''}
+
+            ${renderConditionalHistoryBlock(wo, "wo-history")}
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-700/50 text-xs text-slate-400">
+              <div>Assigned: ${techLabel}</div>
+              <div class="flex items-center space-x-2">
+                ${wo.status !== 'In Progress' ? `<button type="button" onclick="updateWorkOrderStatus(${wo.id}, 'In Progress')" class="px-2.5 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 rounded-lg text-[11px] font-semibold border border-blue-500/30">Start Work</button>` : ''}
+                ${wo.status !== 'On Hold' ? `<button type="button" onclick="triggerHoldModal(${wo.id})" class="px-2.5 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 rounded-lg text-[11px] font-semibold border border-rose-500/30">Hold</button>` : ''}
+                <button type="button" onclick="completeWorkOrder(${wo.id})" class="px-2.5 py-1 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 rounded-lg text-[11px] font-semibold border border-emerald-500/30">Complete</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCompletedWorkOrders() {
+      updateCounts();
+      const listEl = document.getElementById("completedWorkOrdersList");
+      if (!listEl) return;
+
+      const completed = Array.isArray(appData.completedWorkOrders) ? appData.completedWorkOrders : [];
+      if (!completed.length) {
+        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No completed work orders yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = completed.map(wo => {
+        const techLabel = wo.assignedTech
+          ? `<span class="text-emerald-300 font-semibold">${wo.assignedTech}</span>`
+          : `<span class="text-slate-500 italic">Unassigned</span>`;
+
+        return `
+          <div onclick="openCompletedOrderDetailPage(${wo.id})" class="bg-slate-900/90 hover:bg-slate-900 border border-slate-700/80 hover:border-emerald-500/60 rounded-xl p-4 space-y-2.5 cursor-pointer transition-all group">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-xs font-black text-slate-400">#${wo.id}</span>
+                  <h4 class="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">${wo.title}</h4>
+                </div>
+                <div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">COMPLETED</span>
+            </div>
+
+            <div onclick="event.stopPropagation()">
+              ${renderConditionalHistoryBlock(wo, "completed-history")}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 text-xs text-slate-400">
+              <div>Completed by: ${techLabel}</div>
+              <div class="flex items-center space-x-2 text-[11px]">
+                <span>${wo.completedAt ? `Completed: ${wo.completedAt}` : ''}</span>
+                <span class="text-emerald-400 font-semibold">View Details →</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCompletedOrderDetailPage() {
+      const titleEl = document.getElementById("completedDetailTitle");
+      const subEl = document.getElementById("completedDetailSubtitle");
+      const bodyEl = document.getElementById("completedOrderDetailBody");
+      if (!bodyEl) return;
+
+      const wo = (appData.completedWorkOrders || []).find(w => w.id === selectedCompletedOrderId);
+      if (!wo) {
+        titleEl.innerText = "Completed Work Order Details";
+        subEl.innerText = "Work order not found";
+        bodyEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">Selected completed work order could not be found.</div>`;
+        return;
+      }
+
+      titleEl.innerText = `Work Order #${wo.id} — ${wo.title}`;
+      subEl.innerText = `Completed ${wo.completedAt || ''}`.trim();
+
+      bodyEl.innerHTML = `
+        <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-4">
+          <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <h4 class="text-base font-bold text-white">${wo.title}</h4>
+              <div class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-location-dot mr-1"></i>${wo.location}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">COMPLETED</span>
+          </div>
+
+          ${wo.description ? `<div class="p-3 bg-slate-800/80 border border-slate-700/60 rounded-xl text-xs text-slate-200"><strong class="uppercase text-[10px] tracking-wider block text-slate-400 mb-1">Description</strong>${wo.description}</div>` : ''}
+
+          ${wo.holdReason ? `<div class="p-3 bg-rose-950/40 border border-rose-800/50 rounded-xl text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400 mb-1">Hold Reason</strong>${wo.holdReason}</div>` : ''}
+
+          ${renderConditionalHistoryBlock(wo, "completed-detail-history")}
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs">
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Priority</span>
+              <span class="text-slate-100 font-semibold mt-0.5 block">${wo.priority || 'Normal'}</span>
+            </div>
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Completed By</span>
+              <span class="text-emerald-300 font-semibold mt-0.5 block">${wo.assignedTech || 'Unassigned'}</span>
+            </div>
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Submitted By</span>
+              <span class="text-slate-100 font-semibold mt-0.5 block">${wo.requestedBy || 'Intake'}</span>
+            </div>
+            <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Timestamps</span>
+              <span class="text-slate-100 font-semibold mt-0.5 block">Created: ${wo.createdAt || '—'}</span>
+              <span class="text-emerald-300 font-semibold mt-0.5 block">Done: ${wo.completedAt || '—'}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getPMItems(pm) {
+      return Array.isArray(pm.items) && pm.items.length
+        ? pm.items
+        : String(pm.instructions || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function togglePMItem(pmId, idx) {
+      const pm = appData.pmSchedules.find(p => p.id === pmId);
+      if (!pm) return;
+      if (!pm.checkedItems || typeof pm.checkedItems !== 'object') {
+        pm.checkedItems = {};
+      }
+      pm.checkedItems[idx] = !pm.checkedItems[idx];
+      saveData();
+      renderPMs();
+      renderChiefPMPage();
+      renderChiefDashboard();
+    }
+
+    function formatChecklistItems(pm, interactive = false) {
+      const rawItems = getPMItems(pm);
+      if (!rawItems.length) {
+        return `<p class="text-xs text-slate-500 italic">No checklist items listed.</p>`;
+      }
+
+      const checkedMap = pm.checkedItems || {};
+      return `<ul class="space-y-1.5 text-xs text-slate-200">${rawItems.map((item, idx) => {
+        const isChecked = Boolean(checkedMap[idx]);
+        const inputId = `pm-${interactive ? 'mgr' : 'tech'}-${pm.id}-${idx}`;
+        return `
+          <li class="flex items-start space-x-2">
+            <input type="checkbox" id="${inputId}" ${isChecked ? 'checked' : ''} onchange="togglePMItem(${pm.id}, ${idx})" class="mt-0.5 rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500 cursor-pointer">
+            <label for="${inputId}" class="leading-snug cursor-pointer ${isChecked ? 'line-through text-slate-400' : ''}">${item}</label>
+          </li>
+        `;
+      }).join('')}</ul>`;
+    }
+
+    function renderPMs() {
+      const listEl = document.getElementById("pmScheduleList");
+      if (!listEl) return;
+
+      if (!appData.pmSchedules.length) {
+        listEl.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-800/40 rounded-xl border border-slate-800">No PM checklists created yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = appData.pmSchedules.map(pm => `
+        <div class="bg-slate-800 border border-slate-700/70 rounded-xl p-4 space-y-3">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/50">${pm.frequency}</span>
+              <h4 class="text-sm font-bold text-white mt-1.5">${pm.title}</h4>
+            </div>
+            <span class="text-xs text-slate-400">${pm.category}</span>
+          </div>
+          ${formatChecklistItems(pm, false)}
+          <div class="pt-2 border-t border-slate-700/50 text-xs text-slate-400">
+            <span>Location: ${pm.location || 'General'}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderChiefPMPage() {
+      const listEl = document.getElementById("chiefPMTrackingList");
+      if (!listEl) return;
+
+      if (!appData.pmSchedules.length) {
+        listEl.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No PM checklists created yet. Click "New PM Checklist" to add one.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = appData.pmSchedules.map(pm => {
+        const items = getPMItems(pm);
+        const checkedMap = pm.checkedItems || {};
+        const doneCount = items.filter((_, idx) => Boolean(checkedMap[idx])).length;
+        const isComplete = items.length > 0 && doneCount === items.length;
+
+        const statusBadge = isComplete
+          ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">COMPLETED (${doneCount}/${items.length})</span>`
+          : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">IN TRACKING (${doneCount}/${items.length})</span>`;
+
+        return `
+          <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/50">${pm.frequency}</span>
+                  <span class="text-xs text-slate-400">${pm.category}</span>
+                </div>
+                <h4 class="text-sm font-bold text-white mt-1.5">${pm.title}</h4>
+              </div>
+              <div class="shrink-0">${statusBadge}</div>
+            </div>
+            ${formatChecklistItems(pm, true)}
+            <div class="pt-2 border-t border-slate-800 text-xs text-slate-400">
+              <span>Location: ${pm.location || 'General'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateWorkOrderStatus(id, newStatus) {
+      const profile = getActiveProfile();
+      const ticket = appData.workOrders.find(w => w.id === id);
+      if (ticket) {
+        ticket.status = newStatus;
+        if (profile && !ticket.assignedTech) {
+          ticket.assignedTech = profile.name;
+        }
+        saveData();
+        renderWorkOrders();
+        renderTechDashboard();
+        renderChiefDashboard();
+        renderChiefOpenOrdersPage();
+        renderTechsPage();
+        renderIntakeStatusTracker();
+      }
+    }
+
+    function triggerHoldModal(id) {
+      document.getElementById("holdTicketId").value = id;
+      document.getElementById("holdReasonText").value = "";
+      document.getElementById("holdReasonModal").classList.remove("hidden");
+    }
+
+    function closeHoldModal() {
+      document.getElementById("holdReasonModal").classList.add("hidden");
+    }
+
+    function confirmHoldAction() {
+      const id = parseInt(document.getElementById("holdTicketId").value);
+      const reason = document.getElementById("holdReasonText").value.trim();
+      if (!reason) {
+        alert("Please provide a reason for placing this work order on hold.");
+        return;
+      }
+
+      const ticket = appData.workOrders.find(w => w.id === id);
+      if (ticket) {
+        ticket.status = "On Hold";
+        ticket.holdReason = reason;
+        saveData();
+        closeHoldModal();
+        renderWorkOrders();
+        renderTechDashboard();
+        renderChiefDashboard();
+        renderChiefOpenOrdersPage();
+        renderTechsPage();
+        renderIntakeStatusTracker();
+      }
+    }
+
+    function completeWorkOrder(id) {
+      const profile = getActiveProfile();
+      const index = appData.workOrders.findIndex(w => w.id === id);
+      if (index !== -1) {
+        const ticket = appData.workOrders[index];
+        const tech = ticket.assignedTech || (profile ? profile.name : "Unassigned");
+
+        appData.completedWorkOrders.unshift({
+          ...ticket,
+          assignedTech: tech,
+          status: "Completed",
+          completedAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+        });
+
+        if (appData.weeklyCompletions[tech] !== undefined) {
+          appData.weeklyCompletions[tech]++;
+        } else {
+          appData.weeklyCompletions[tech] = 1;
+        }
+
+        appData.workOrders.splice(index, 1);
+        saveData();
+        renderWorkOrders();
+        renderCompletedWorkOrders();
+        renderTechDashboard();
+        renderChiefDashboard();
+        renderChiefOpenOrdersPage();
+        renderTechsPage();
+        renderIntakeStatusTracker();
+      }
+    }
+
+    function openNewWorkOrderModal() { document.getElementById("newWorkOrderModal").classList.remove("hidden"); }
+    function closeNewWorkOrderModal() { document.getElementById("newWorkOrderModal").classList.add("hidden"); }
+    function openNewPMModal() { document.getElementById("newPMModal").classList.remove("hidden"); }
+    function closeNewPMModal() { document.getElementById("newPMModal").classList.add("hidden"); }
+
+    function handleCreateWorkOrder(e) {
+      e.preventDefault();
+      const profile = getActiveProfile();
+      const newTicket = {
+        id: Math.floor(100 + Math.random() * 900),
+        location: document.getElementById("woLocation").value.trim(),
+        title: document.getElementById("woTitle").value.trim(),
+        priority: document.getElementById("woPriority").value,
+        description: document.getElementById("woDescription").value.trim(),
+        status: "Open",
+        assignedTech: "",
+        requestedBy: profile ? profile.name : "Intake",
+        holdReason: "",
+        createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+      };
+
+      appData.workOrders.unshift(newTicket);
+      saveData();
+      closeNewWorkOrderModal();
+      renderWorkOrders();
+      renderTechDashboard();
+      renderChiefDashboard();
+      renderChiefOpenOrdersPage();
+      renderTechsPage();
+      renderIntakeStatusTracker();
+    }
+
+    function handleIntakeCreateWorkOrder(e) {
+      e.preventDefault();
+      const profile = getActiveProfile();
+      const loc = document.getElementById("intakeLocation").value.trim();
+      const issue = document.getElementById("intakeTitle").value.trim();
+      if (!loc || !issue) return;
+
+      const newTicket = {
+        id: Math.floor(100 + Math.random() * 900),
+        location: loc,
+        title: issue,
+        priority: "Normal",
+        description: "",
+        status: "Open",
+        assignedTech: "",
+        requestedBy: profile ? profile.name : "Intake",
+        holdReason: "",
+        createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+      };
+
+      appData.workOrders.unshift(newTicket);
+      saveData();
+
+      document.getElementById("intakeLocation").value = "";
+      document.getElementById("intakeTitle").value = "";
+
+      const statusEl = document.getElementById("intakeStatus");
+      statusEl.textContent = `Work order submitted for ${loc}.`;
+      statusEl.classList.remove("hidden");
+
+      renderWorkOrders();
+      renderTechDashboard();
+      renderChiefDashboard();
+      renderChiefOpenOrdersPage();
+      renderTechsPage();
+      renderIntakeStatusTracker();
+    }
+
+    function handleCreatePM(e) {
+      e.preventDefault();
+      const rawInstructions = document.getElementById("pmInstructions").value.trim();
+      const items = rawInstructions.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+
+      const newPM = {
+        id: Date.now(),
+        title: document.getElementById("pmTitle").value.trim(),
+        category: document.getElementById("pmCategory").value,
+        frequency: document.getElementById("pmFrequency").value,
+        location: document.getElementById("pmLocation").value.trim(),
+        instructions: rawInstructions,
+        items,
+        checkedItems: {}
+      };
+
+      appData.pmSchedules.unshift(newPM);
+      saveData();
+      closeNewPMModal();
+      renderPMs();
+      renderTechDashboard();
+      renderChiefPMPage();
+      renderChiefDashboard();
     }
   </script>
 </body>
