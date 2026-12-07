@@ -665,6 +665,7 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     const STORAGE_KEY = "v1_clean_v1";
+    const SESSION_KEY = "cmms_active_profile_id";
 
     function cloneData(obj) {
       return JSON.parse(JSON.stringify(obj));
@@ -710,6 +711,26 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
       } catch (e) {
         console.error("Failed to save to localStorage:", e);
+      }
+    }
+
+    function saveSession(id) {
+      try {
+        if (id === null || id === undefined) {
+          localStorage.removeItem(SESSION_KEY);
+        } else {
+          localStorage.setItem(SESSION_KEY, String(id));
+        }
+      } catch (e) {
+        console.error("Failed to save session:", e);
+      }
+    }
+
+    function getSavedSession() {
+      try {
+        return localStorage.getItem(SESSION_KEY);
+      } catch (e) {
+        return null;
       }
     }
 
@@ -781,6 +802,24 @@
         }
         
         saveData();
+
+        const savedId = getSavedSession();
+        if (savedId && !currentProfileId) {
+          const match = appData.profiles.find(p => String(p.id) === String(savedId));
+          if (match) {
+            selectProfile(match.id);
+          } else {
+            saveSession(null);
+          }
+        } else if (currentProfileId) {
+          const activeProfile = getActiveProfile();
+          if (activeProfile) {
+            document.getElementById("dashProfileName").innerText = activeProfile.name;
+            document.getElementById("dashProfilePosition").innerText = activeProfile.position || "Maintenance Technician";
+            updateHeaderBadge();
+          }
+        }
+
         refreshCurrentViews();
         updateSyncStatusBadge("Live Sync Active");
       } catch (err) {
@@ -827,7 +866,7 @@
     }
 
     function getActiveProfile() {
-      return appData.profiles.find(p => p.id === currentProfileId) || null;
+      return appData.profiles.find(p => String(p.id) === String(currentProfileId)) || null;
     }
 
     function getTicketOwnerName(wo) {
@@ -1132,6 +1171,13 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      const savedId = getSavedSession();
+      if (savedId) {
+        const cached = appData.profiles.find(p => String(p.id) === String(savedId));
+        if (cached) {
+          selectProfile(cached.id);
+        }
+      }
       fetchSupabaseData();
       initRealtimeSync();
     });
@@ -1266,9 +1312,10 @@
     }
 
     function selectProfile(id) {
-      const profile = appData.profiles.find(p => p.id === id);
+      const profile = appData.profiles.find(p => String(p.id) === String(id));
       if (!profile) return;
       currentProfileId = profile.id;
+      saveSession(profile.id);
 
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("createProfileScreen").classList.add("hidden");
@@ -1301,7 +1348,7 @@
       
       if (confirm(`Are you sure you want to delete the profile "${profile.name}"?`)) {
         await sb.from('profiles').delete().eq('id', profile.id);
-        appData.profiles = appData.profiles.filter(p => p.id !== profile.id);
+        appData.profiles = appData.profiles.filter(p => String(p.id) !== String(profile.id));
         saveData();
         logout();
       }
@@ -1324,6 +1371,7 @@
 
     function logout() {
       currentProfileId = null;
+      saveSession(null);
       selectedTechName = null;
       selectedTechSection = null;
       selectedCompletedOrderId = null;
