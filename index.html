@@ -723,15 +723,28 @@
     // SUPABASE DATA SYNC HELPERS
     async function fetchSupabaseData() {
       try {
-        const { data: tickets, error: ticketError } = await sb
-          .from('tickets')
-          .select('*')
-          .order('created_at', { ascending: false });
+        const [ticketsRes, profilesRes] = await Promise.all([
+          sb.from('tickets').select('*').order('created_at', { ascending: false }),
+          sb.from('profiles').select('*').order('created_at', { ascending: true })
+        ]);
 
-        if (ticketError) throw ticketError;
+        if (ticketsRes.error) throw ticketsRes.error;
+        if (profilesRes.error) console.warn("Profiles fetch warning:", profilesRes.error.message);
 
-        if (tickets) {
-          appData.workOrders = tickets
+        if (profilesRes.data && profilesRes.data.length > 0) {
+          appData.profiles = profilesRes.data.map(p => ({
+            id: p.id,
+            name: p.username,
+            password: p.password,
+            position: p.position,
+            onDuty: p.on_duty,
+            isIntakeProfile: p.position === 'Intake',
+            isChiefProfile: p.position === 'Chief Engineer'
+          }));
+        }
+
+        if (ticketsRes.data) {
+          appData.workOrders = ticketsRes.data
             .filter(t => t.status !== 'Completed')
             .map(t => ({
               id: t.id,
@@ -748,7 +761,7 @@
               createdAt: t.created_at ? t.created_at.slice(0, 16).replace('T', ' ') : ''
             }));
 
-          appData.completedWorkOrders = tickets
+          appData.completedWorkOrders = ticketsRes.data
             .filter(t => t.status === 'Completed')
             .map(t => ({
               id: t.id,
@@ -780,6 +793,9 @@
       sb
         .channel('db-tickets-changes')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'tickets' }, () => {
+          fetchSupabaseData();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
           fetchSupabaseData();
         })
         .subscribe((status) => {
@@ -830,7 +846,7 @@
       return profile.onDuty !== false;
     }
 
-    function toggleTechDuty() {
+    async function toggleTechDuty() {
       const profile = getActiveProfile();
       if (!profile || !isTechProfile(profile)) return;
 
@@ -841,6 +857,11 @@
       renderTechDutyToggle();
       updateHeaderBadge();
       renderTechsPage();
+
+      await sb
+        .from('profiles')
+        .update({ on_duty: nextDuty })
+        .eq('id', profile.id);
     }
 
     function renderTechDutyToggle() {
@@ -1173,7 +1194,7 @@
       selectProfile(match.id);
     }
 
-    function handleCreateProfileSubmit(e) {
+    async function handleCreateProfileSubmit(e) {
       e.preventDefault();
       const userInput = document.getElementById("newProfileUsername");
       const passInput = document.getElementById("newProfilePassword");
@@ -1201,8 +1222,26 @@
       const isChief = position === "Chief Engineer";
       const isTech = position === "Maintenance Technician";
 
+      const { data, error } = await sb
+        .from('profiles')
+        .insert([
+          {
+            username: username,
+            password: password,
+            position: position,
+            on_duty: isTech ? true : false
+          }
+        ])
+        .select();
+
+      if (error) {
+        console.error("Supabase profile save error:", error);
+      }
+
+      const assignedId = (data && data[0]) ? data[0].id : Date.now() + Math.floor(Math.random() * 1000);
+
       const newProfile = {
-        id: Date.now() + Math.floor(Math.random() * 1000),
+        id: assignedId,
         name: username,
         password,
         position,
@@ -1256,11 +1295,12 @@
       refreshCurrentViews();
     }
 
-    function deleteActiveProfile() {
+    async function deleteActiveProfile() {
       const profile = getActiveProfile();
       if (!profile) return;
       
       if (confirm(`Are you sure you want to delete the profile "${profile.name}"?`)) {
+        await sb.from('profiles').delete().eq('id', profile.id);
         appData.profiles = appData.profiles.filter(p => p.id !== profile.id);
         saveData();
         logout();
