@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hotel CMMS Login</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <style>
     .hide-scrollbar::-webkit-scrollbar { display: none; }
@@ -25,6 +26,8 @@
           <span id="activeUserBadge" class="text-blue-400 font-semibold">Not Logged In</span>
           <span>•</span>
           <span id="activeDutyBadge">Shift Portal</span>
+          <span>•</span>
+          <span id="syncStatus" class="text-emerald-400 font-medium">Connecting...</span>
         </div>
       </div>
     </div>
@@ -100,7 +103,7 @@
       </form>
     </section>
 
-    <!-- 2. DASHBOARD CONTAINER (Hidden until login) -->
+    <!-- 2. DASHBOARD CONTAINER -->
     <div id="dashboardContainer" class="hidden space-y-6">
 
       <!-- PROFILE MANAGEMENT BAR -->
@@ -125,7 +128,6 @@
 
       <!-- MAINTENANCE TECH 2-TILE DASHBOARD -->
       <section id="viewTechDashboard" class="hidden space-y-6">
-        <!-- TECH-ONLY DUTY TOGGLE BAR -->
         <div id="techDutyBar" class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 flex items-center justify-between shadow-sm">
           <div>
             <div class="text-xs font-semibold text-slate-300">Shift Status</div>
@@ -151,8 +153,6 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          
-          <!-- TILE 1: WORK ORDERS -->
           <div onclick="openTechWorkOrdersPage()" class="bg-slate-800 border border-slate-700/80 hover:border-blue-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
             <div class="flex items-start justify-between">
               <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-base">
@@ -170,7 +170,6 @@
             </div>
           </div>
 
-          <!-- TILE 2: PM CHECKLISTS -->
           <div onclick="openTechPMPage()" class="bg-slate-800 border border-slate-700/80 hover:border-emerald-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
             <div class="flex items-start justify-between">
               <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-base">
@@ -187,11 +186,10 @@
               <i class="fa-solid fa-arrow-right"></i>
             </div>
           </div>
-
         </div>
       </section>
 
-      <!-- TECH SUB-PAGE A: WORK ORDERS OVERVIEW (4 STATUS TILES) -->
+      <!-- TECH SUB-PAGE A: WORK ORDERS OVERVIEW -->
       <section id="viewWorkOrders" class="hidden space-y-6">
         <div class="flex items-center justify-between bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4">
           <div>
@@ -204,7 +202,6 @@
           </button>
         </div>
 
-        <!-- 4 STATUS TILES (Each opens its own page) -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <button type="button" onclick="openStatusWorkOrdersPage('Open')" class="text-left bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-amber-500/50 transition-all group">
             <div class="flex items-center justify-between text-amber-400 mb-2">
@@ -270,17 +267,13 @@
             </button>
           </div>
 
-          <div id="statusOrdersList" class="space-y-3">
-            <!-- Dynamic Status Ticket Cards -->
-          </div>
+          <div id="statusOrdersList" class="space-y-3"></div>
         </div>
       </section>
 
       <!-- DEDICATED ROOM HISTORY PAGE SHEET -->
       <section id="viewRoomHistoryPage" class="hidden space-y-6">
         <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
-          
-          <!-- Banner Header Across Top -->
           <div class="flex items-center justify-between bg-gradient-to-r from-amber-950/60 via-slate-800 to-slate-800 border border-amber-500/30 rounded-xl p-4">
             <div class="flex items-center space-x-3">
               <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 font-bold text-lg">
@@ -298,7 +291,6 @@
             </button>
           </div>
 
-          <!-- Clean 4-Column History Log Table -->
           <div class="overflow-x-auto rounded-xl border border-slate-700/80 bg-slate-900/90 shadow-sm">
             <table class="w-full text-left border-collapse">
               <thead>
@@ -309,12 +301,9 @@
                   <th class="py-3 px-4 w-1/6">Tech</th>
                 </tr>
               </thead>
-              <tbody id="roomHistoryTableBody" class="divide-y divide-slate-800 text-xs text-slate-200">
-                <!-- Dynamic Room Log Rows -->
-              </tbody>
+              <tbody id="roomHistoryTableBody" class="divide-y divide-slate-800 text-xs text-slate-200"></tbody>
             </table>
           </div>
-
         </div>
       </section>
 
@@ -332,9 +321,7 @@
             </button>
           </div>
 
-          <div id="completedWorkOrdersList" class="space-y-3">
-            <!-- Dynamic Completed Ticket Cards -->
-          </div>
+          <div id="completedWorkOrdersList" class="space-y-3"></div>
         </div>
       </section>
 
@@ -352,9 +339,7 @@
             </button>
           </div>
 
-          <div id="completedOrderDetailBody" class="space-y-3">
-            <!-- Dynamic Detail Card -->
-          </div>
+          <div id="completedOrderDetailBody" class="space-y-3"></div>
         </div>
       </section>
 
@@ -371,15 +356,12 @@
           </button>
         </div>
 
-        <div id="pmScheduleList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Dynamic PM Checklist Cards -->
-        </div>
+        <div id="pmScheduleList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
-      <!-- TAB C: INTAKE PORTAL (ENTRY & ACTIVE STATUS TRACKING) -->
+      <!-- TAB C: INTAKE PORTAL -->
       <section id="viewIntake" class="hidden space-y-6">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Left Column: Simple Ticket Submission Form -->
           <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-6 space-y-4 shadow-xl">
             <div>
               <h3 class="text-base font-bold text-white">Submit Work Order</h3>
@@ -405,7 +387,6 @@
             </form>
           </div>
 
-          <!-- Right Column: Live Work Order Status Tracking -->
           <div class="lg:col-span-2 bg-slate-800/80 border border-slate-700/70 rounded-2xl p-6 space-y-4 shadow-xl">
             <div class="flex items-center justify-between border-b border-slate-700 pb-3">
               <div>
@@ -414,17 +395,14 @@
               </div>
             </div>
 
-            <div id="intakeStatusTrackerFeed" class="space-y-3">
-              <!-- Dynamic Active Work Orders for Intake -->
-            </div>
+            <div id="intakeStatusTrackerFeed" class="space-y-3"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB D: CHIEF ENGINEER 3-TILE DASHBOARD -->
+      <!-- TAB D: CHIEF ENGINEER DASHBOARD -->
       <section id="viewManager" class="hidden space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- TILE 1: OPEN WORK ORDERS (Not put into In Progress by a tech) -->
           <div onclick="openChiefOpenOrdersPage()" class="bg-slate-800 border border-slate-700/80 hover:border-amber-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
             <div class="flex items-start justify-between">
               <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-base">
@@ -442,7 +420,6 @@
             </div>
           </div>
 
-          <!-- TILE 2: TECH PROFILES WITH WORK ORDER STATS -->
           <div onclick="openTechsPage()" class="bg-slate-800 border border-slate-700/80 hover:border-blue-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
             <div class="flex items-start justify-between">
               <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-base">
@@ -460,7 +437,6 @@
             </div>
           </div>
 
-          <!-- TILE 3: PM CREATE & TRACK COMPLETION -->
           <div onclick="openChiefPMPage()" class="bg-slate-800 border border-slate-700/80 hover:border-emerald-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
             <div class="flex items-start justify-between">
               <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-base">
@@ -480,7 +456,7 @@
         </div>
       </section>
 
-      <!-- CHIEF SUB-PAGE 1: OPEN WORK ORDERS (Not yet In Progress) -->
+      <!-- CHIEF SUB-PAGE 1: OPEN WORK ORDERS -->
       <section id="viewChiefOpenOrders" class="hidden space-y-6">
         <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
           <div class="flex items-center justify-between border-b border-slate-700 pb-4">
@@ -494,9 +470,7 @@
             </button>
           </div>
 
-          <div id="chiefOpenOrdersList" class="space-y-3">
-            <!-- Dynamic Unstarted Work Orders -->
-          </div>
+          <div id="chiefOpenOrdersList" class="space-y-3"></div>
         </div>
       </section>
 
@@ -514,9 +488,7 @@
             </button>
           </div>
 
-          <div id="techsDirectoryList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Dynamic Tech Profiles & Counts -->
-          </div>
+          <div id="techsDirectoryList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
       </section>
 
@@ -534,9 +506,7 @@
             </button>
           </div>
 
-          <div id="techFilteredOrdersList" class="space-y-3">
-            <!-- Dynamic Detailed Work Orders -->
-          </div>
+          <div id="techFilteredOrdersList" class="space-y-3"></div>
         </div>
       </section>
 
@@ -560,9 +530,7 @@
             </div>
           </div>
 
-          <div id="chiefPMTrackingList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Dynamic PM Checklists with Completion Tracking -->
-          </div>
+          <div id="chiefPMTrackingList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
       </section>
 
@@ -688,8 +656,14 @@
     </div>
   </div>
 
-  <!-- APPLICATION SCRIPT -->
+  <!-- APPLICATION SCRIPT & SUPABASE INTEGRATION -->
   <script>
+    // Supabase Credentials
+    const SUPABASE_URL = 'https://xgrovltfzxgykldqapld.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_SzDQ8-42eOS-6_dgH_Q4SA_BAt-1h2G';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
     const STORAGE_KEY = "v1_clean_v1";
 
     function cloneData(obj) {
@@ -702,7 +676,6 @@
     let selectedTechSection = null;
     let selectedCompletedOrderId = null;
 
-    // View Navigation History Stack
     let previousViewId = 'viewStatusOrdersPage';
     let selectedHistoryLocation = '';
 
@@ -738,6 +711,95 @@
       } catch (e) {
         console.error("Failed to save to localStorage:", e);
       }
+    }
+
+    function updateSyncStatusBadge(statusText, isError = false) {
+      const el = document.getElementById("syncStatus");
+      if (!el) return;
+      el.textContent = statusText;
+      el.className = isError ? "text-rose-400 font-medium" : "text-emerald-400 font-medium";
+    }
+
+    // SUPABASE DATA SYNC HELPERS
+    async function fetchSupabaseData() {
+      try {
+        const { data: tickets, error: ticketError } = await sb
+          .from('tickets')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (ticketError) throw ticketError;
+
+        if (tickets) {
+          appData.workOrders = tickets
+            .filter(t => t.status !== 'Completed')
+            .map(t => ({
+              id: t.id,
+              location: t.room_id || 'General Area',
+              title: t.title,
+              priority: 'Normal',
+              description: t.description || '',
+              notes: t.repair_note || '',
+              status: t.status,
+              assignedTech: t.assigned_to || '',
+              startedBy: t.assigned_to || '',
+              requestedBy: 'Intake',
+              holdReason: t.status === 'On Hold' ? (t.repair_note || '') : '',
+              createdAt: t.created_at ? t.created_at.slice(0, 16).replace('T', ' ') : ''
+            }));
+
+          appData.completedWorkOrders = tickets
+            .filter(t => t.status === 'Completed')
+            .map(t => ({
+              id: t.id,
+              location: t.room_id || 'General Area',
+              title: t.title,
+              priority: 'Normal',
+              description: t.description || '',
+              notes: t.repair_note || '',
+              status: 'Completed',
+              assignedTech: t.completed_by || t.assigned_to || '',
+              startedBy: t.assigned_to || '',
+              requestedBy: 'Intake',
+              holdReason: '',
+              createdAt: t.created_at ? t.created_at.slice(0, 16).replace('T', ' ') : '',
+              completedAt: t.completed_at ? t.completed_at.slice(0, 16).replace('T', ' ') : ''
+            }));
+        }
+        
+        saveData();
+        refreshCurrentViews();
+        updateSyncStatusBadge("Live Sync Active");
+      } catch (err) {
+        console.error("Supabase sync error:", err);
+        updateSyncStatusBadge("Local Mode (Offline)", true);
+      }
+    }
+
+    function initRealtimeSync() {
+      sb
+        .channel('db-tickets-changes')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tickets' }, () => {
+          fetchSupabaseData();
+        })
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            updateSyncStatusBadge("Live Sync Active");
+          }
+        });
+    }
+
+    function refreshCurrentViews() {
+      updateCounts();
+      renderStatusWorkOrdersPage();
+      renderCompletedWorkOrders();
+      renderPMs();
+      renderTechDashboard();
+      renderChiefDashboard();
+      renderChiefOpenOrdersPage();
+      renderTechsPage();
+      renderChiefPMPage();
+      renderIntakeStatusTracker();
     }
 
     function escapeHtml(str) {
@@ -820,7 +882,7 @@
       return appData.workOrders.filter(w => w.status !== 'In Progress' && !getTicketOwnerName(w));
     }
 
-    function assignOpenWorkOrder(orderId) {
+    async function assignOpenWorkOrder(orderId) {
       const selectEl = document.getElementById(`assign-tech-${orderId}`);
       if (!selectEl) return;
 
@@ -838,12 +900,17 @@
       ticket.status = "In Progress";
 
       saveData();
-      renderChiefOpenOrdersPage();
-      renderChiefDashboard();
-      renderTechsPage();
-      renderStatusWorkOrdersPage();
-      renderTechDashboard();
-      renderIntakeStatusTracker();
+
+      await sb
+        .from('tickets')
+        .update({
+          status: 'In Progress',
+          assigned_to: techName,
+          started_at: new Date().toISOString()
+        })
+        .eq('id', orderId);
+
+      refreshCurrentViews();
     }
 
     function getCompletedCountForTech(techName) {
@@ -1013,11 +1080,16 @@
       }).join('');
     }
 
-    function saveWorkOrderNote(id, value) {
+    async function saveWorkOrderNote(id, value) {
       const ticket = appData.workOrders.find(w => w.id === id);
       if (!ticket) return;
       ticket.notes = value;
       saveData();
+
+      await sb
+        .from('tickets')
+        .update({ repair_note: value })
+        .eq('id', id);
     }
 
     function renderTicketNoteBox(wo) {
@@ -1039,16 +1111,8 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      updateCounts();
-      renderStatusWorkOrdersPage();
-      renderCompletedWorkOrders();
-      renderPMs();
-      renderTechDashboard();
-      renderChiefDashboard();
-      renderChiefOpenOrdersPage();
-      renderTechsPage();
-      renderChiefPMPage();
-      renderIntakeStatusTracker();
+      fetchSupabaseData();
+      initRealtimeSync();
     });
 
     function setLoginStatus(msg, isError = true) {
@@ -1189,15 +1253,7 @@
         switchTab("techDashboard");
       }
 
-      renderStatusWorkOrdersPage();
-      renderCompletedWorkOrders();
-      renderPMs();
-      renderTechDashboard();
-      renderChiefDashboard();
-      renderChiefOpenOrdersPage();
-      renderTechsPage();
-      renderChiefPMPage();
-      renderIntakeStatusTracker();
+      refreshCurrentViews();
     }
 
     function deleteActiveProfile() {
@@ -1278,13 +1334,8 @@
       }
     }
 
-    function backToTechDashboard() {
-      switchTab("techDashboard");
-    }
-
-    function backToManagerDashboard() {
-      switchTab("manager");
-    }
+    function backToTechDashboard() { switchTab("techDashboard"); }
+    function backToManagerDashboard() { switchTab("manager"); }
 
     function openTechWorkOrdersPage() {
       hideAllMainViews();
@@ -1907,7 +1958,7 @@
       }).join('');
     }
 
-    function updateWorkOrderStatus(id, newStatus) {
+    async function updateWorkOrderStatus(id, newStatus) {
       const profile = getActiveProfile();
       const ticket = appData.workOrders.find(w => w.id === id);
       if (ticket) {
@@ -1921,12 +1972,18 @@
           ticket.assignedTech = profile.name;
         }
         saveData();
-        renderStatusWorkOrdersPage();
-        renderTechDashboard();
-        renderChiefDashboard();
-        renderChiefOpenOrdersPage();
-        renderTechsPage();
-        renderIntakeStatusTracker();
+
+        await sb
+          .from('tickets')
+          .update({
+            status: newStatus,
+            assigned_to: ticket.assignedTech,
+            repair_note: ticket.notes,
+            started_at: newStatus === 'In Progress' ? new Date().toISOString() : undefined
+          })
+          .eq('id', id);
+
+        refreshCurrentViews();
       }
     }
 
@@ -1946,7 +2003,7 @@
       document.getElementById("holdReasonModal").classList.add("hidden");
     }
 
-    function confirmHoldAction() {
+    async function confirmHoldAction() {
       const id = parseInt(document.getElementById("holdTicketId").value);
       const reason = document.getElementById("holdReasonText").value.trim();
       if (!reason) {
@@ -1960,16 +2017,20 @@
         ticket.holdReason = reason;
         saveData();
         closeHoldModal();
-        renderStatusWorkOrdersPage();
-        renderTechDashboard();
-        renderChiefDashboard();
-        renderChiefOpenOrdersPage();
-        renderTechsPage();
-        renderIntakeStatusTracker();
+
+        await sb
+          .from('tickets')
+          .update({
+            status: 'On Hold',
+            repair_note: reason
+          })
+          .eq('id', id);
+
+        refreshCurrentViews();
       }
     }
 
-    function completeWorkOrder(id) {
+    async function completeWorkOrder(id) {
       const profile = getActiveProfile();
       const index = appData.workOrders.findIndex(w => w.id === id);
       if (index !== -1) {
@@ -1977,13 +2038,14 @@
         const noteInput = document.getElementById(`wo-note-${id}`);
         const notesValue = noteInput ? noteInput.value : (ticket.notes || "");
         const tech = getTicketOwnerName(ticket) || (profile ? profile.name : "Unassigned");
+        const completedAtIso = new Date().toISOString();
 
         appData.completedWorkOrders.unshift({
           ...ticket,
           notes: notesValue,
           assignedTech: tech,
           status: "Completed",
-          completedAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+          completedAt: completedAtIso.slice(0, 16).replace('T', ' ')
         });
 
         if (appData.weeklyCompletions[tech] !== undefined) {
@@ -1994,13 +2056,18 @@
 
         appData.workOrders.splice(index, 1);
         saveData();
-        renderStatusWorkOrdersPage();
-        renderCompletedWorkOrders();
-        renderTechDashboard();
-        renderChiefDashboard();
-        renderChiefOpenOrdersPage();
-        renderTechsPage();
-        renderIntakeStatusTracker();
+
+        await sb
+          .from('tickets')
+          .update({
+            status: 'Completed',
+            completed_by: tech,
+            repair_note: notesValue,
+            completed_at: completedAtIso
+          })
+          .eq('id', id);
+
+        refreshCurrentViews();
       }
     }
 
@@ -2009,15 +2076,38 @@
     function openNewPMModal() { document.getElementById("newPMModal").classList.remove("hidden"); }
     function closeNewPMModal() { document.getElementById("newPMModal").classList.add("hidden"); }
 
-    function handleCreateWorkOrder(e) {
+    async function handleCreateWorkOrder(e) {
       e.preventDefault();
       const profile = getActiveProfile();
+      const loc = document.getElementById("woLocation").value.trim();
+      const title = document.getElementById("woTitle").value.trim();
+      const priority = document.getElementById("woPriority").value;
+      const desc = document.getElementById("woDescription").value.trim();
+
+      const { data, error } = await sb
+        .from('tickets')
+        .insert([
+          {
+            room_id: loc,
+            title: title,
+            description: desc,
+            status: 'Open'
+          }
+        ])
+        .select();
+
+      if (error) {
+        console.error("Supabase insert error:", error);
+      }
+
+      const generatedId = (data && data[0]) ? data[0].id : Math.floor(100 + Math.random() * 900);
+
       const newTicket = {
-        id: Math.floor(100 + Math.random() * 900),
-        location: document.getElementById("woLocation").value.trim(),
-        title: document.getElementById("woTitle").value.trim(),
-        priority: document.getElementById("woPriority").value,
-        description: document.getElementById("woDescription").value.trim(),
+        id: generatedId,
+        location: loc,
+        title: title,
+        priority: priority,
+        description: desc,
         notes: "",
         status: "Open",
         assignedTech: "",
@@ -2030,23 +2120,36 @@
       appData.workOrders.unshift(newTicket);
       saveData();
       closeNewWorkOrderModal();
-      renderStatusWorkOrdersPage();
-      renderTechDashboard();
-      renderChiefDashboard();
-      renderChiefOpenOrdersPage();
-      renderTechsPage();
-      renderIntakeStatusTracker();
+      refreshCurrentViews();
     }
 
-    function handleIntakeCreateWorkOrder(e) {
+    async function handleIntakeCreateWorkOrder(e) {
       e.preventDefault();
       const profile = getActiveProfile();
       const loc = document.getElementById("intakeLocation").value.trim();
       const issue = document.getElementById("intakeTitle").value.trim();
       if (!loc || !issue) return;
 
+      const { data, error } = await sb
+        .from('tickets')
+        .insert([
+          {
+            room_id: loc,
+            title: issue,
+            description: '',
+            status: 'Open'
+          }
+        ])
+        .select();
+
+      if (error) {
+        console.error("Supabase intake insert error:", error);
+      }
+
+      const generatedId = (data && data[0]) ? data[0].id : Math.floor(100 + Math.random() * 900);
+
       const newTicket = {
-        id: Math.floor(100 + Math.random() * 900),
+        id: generatedId,
         location: loc,
         title: issue,
         priority: "Normal",
@@ -2070,12 +2173,7 @@
       statusEl.textContent = `Work order submitted for ${loc}.`;
       statusEl.classList.remove("hidden");
 
-      renderStatusWorkOrdersPage();
-      renderTechDashboard();
-      renderChiefDashboard();
-      renderChiefOpenOrdersPage();
-      renderTechsPage();
-      renderIntakeStatusTracker();
+      refreshCurrentViews();
     }
 
     function handleCreatePM(e) {
