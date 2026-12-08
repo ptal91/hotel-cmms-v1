@@ -13,7 +13,6 @@
   </style>
 </head>
 <body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col antialiased">
-
   <!-- TOP HEADER / NAV -->
   <header class="bg-slate-800 border-b border-slate-700 px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
     <div class="flex items-center space-x-3">
@@ -31,7 +30,6 @@
         </div>
       </div>
     </div>
-    
     <div id="headerActions" class="hidden flex items-center space-x-2">
       <button type="button" onclick="openNewWorkOrderModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-sm">
         <i class="fa-solid fa-plus"></i>
@@ -45,13 +43,11 @@
 
   <!-- MAIN CONTAINER -->
   <main class="flex-1 max-w-5xl w-full mx-auto p-4 md:p-6 space-y-6">
-
     <!-- 1. LOGIN SCREEN -->
     <section id="loginScreen" class="max-w-md mx-auto my-8 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
       <div class="text-center">
         <h2 class="text-2xl font-extrabold text-white">Hotel CMMS Login</h2>
       </div>
-
       <form onsubmit="handleLogin(event)" class="space-y-3.5">
         <div>
           <input type="text" id="loginUsername" required autocomplete="username" placeholder="Username" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:outline-none">
@@ -78,7 +74,6 @@
           <span>Back to Login</span>
         </button>
       </div>
-
       <form onsubmit="handleCreateProfileSubmit(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Username</label>
@@ -105,7 +100,6 @@
 
     <!-- 2. DASHBOARD CONTAINER -->
     <div id="dashboardContainer" class="hidden space-y-6">
-
       <!-- PROFILE MANAGEMENT BAR -->
       <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 flex items-center justify-between shadow-sm">
         <div class="flex items-center space-x-3">
@@ -117,7 +111,6 @@
             <div id="dashProfileName" class="text-sm font-bold text-white">User</div>
           </div>
         </div>
-
         <div class="flex items-center space-x-2">
           <button type="button" onclick="deleteActiveProfile()" class="px-3 py-1.5 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 rounded-xl text-xs font-semibold border border-rose-500/30 transition-all flex items-center space-x-1.5">
             <i class="fa-solid fa-trash text-xs"></i>
@@ -133,25 +126,13 @@
             <div class="text-xs font-semibold text-slate-300">Shift Status</div>
             <div id="techDutySubtext" class="text-xs text-slate-400">Toggle whether you are currently on duty</div>
           </div>
-
           <div class="flex items-center space-x-3">
             <span id="dutyStatusLabel" class="text-xs font-bold uppercase tracking-wider text-emerald-400">On Duty</span>
-            <button
-              type="button"
-              id="dutyToggleBtn"
-              onclick="toggleTechDuty()"
-              role="switch"
-              aria-checked="true"
-              class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-emerald-500 transition-colors duration-200 ease-in-out focus:outline-none"
-            >
-              <span
-                id="dutyToggleDot"
-                class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-5"
-              ></span>
+            <button type="button" id="dutyToggleBtn" onclick="toggleTechDuty()" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-emerald-500 transition-colors duration-200 ease-in-out focus:outline-none">
+              <span id="dutyToggleDot" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-5"></span>
             </button>
           </div>
         </div>
-
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div onclick="openTechWorkOrdersPage()" class="bg-slate-800 border border-slate-700/80 hover:border-blue-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
             <div class="flex items-start justify-between">
@@ -169,7 +150,6 @@
               <i class="fa-solid fa-arrow-right"></i>
             </div>
           </div>
-
           <div onclick="openTechPMPage()" class="bg-slate-800 border border-slate-700/80 hover:border-emerald-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
             <div class="flex items-start justify-between">
               <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-base">
@@ -186,7 +166,6 @@
               <i class="fa-solid fa-arrow-right"></i>
             </div>
           </div>
-
           <div onclick="openInventoryPage()" class="bg-slate-800 border border-slate-700/80 hover:border-amber-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
             <div class="flex items-start justify-between">
               <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-base">
@@ -232,7 +211,6 @@
             </button>
           </div>
         </div>
-
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="lg:col-span-2 bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-4 shadow-xl">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
@@ -247,10 +225,8 @@
                 </button>
               </div>
             </div>
-
             <div id="inventoryStockList" class="divide-y divide-slate-700/60"></div>
           </div>
-
           <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-4 shadow-xl">
             <div class="flex items-center justify-between border-b border-slate-700 pb-3">
               <h4 class="text-sm font-bold text-white">Recent Audit Logs</h4>
@@ -279,7 +255,6 @@
             <span>Back to Dashboard</span>
           </button>
         </div>
-
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <button type="button" onclick="openStatusWorkOrdersPage('Open')" class="text-left bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-amber-500/50 transition-all group">
             <div class="flex items-center justify-between text-amber-400 mb-2">
@@ -292,7 +267,6 @@
               <span>→</span>
             </div>
           </button>
-
           <button type="button" onclick="openStatusWorkOrdersPage('In Progress')" class="text-left bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-blue-500/50 transition-all group">
             <div class="flex items-center justify-between text-blue-400 mb-2">
               <span class="text-xs font-bold uppercase tracking-wider">In Progress</span>
@@ -304,7 +278,6 @@
               <span>→</span>
             </div>
           </button>
-
           <button type="button" onclick="openStatusWorkOrdersPage('On Hold')" class="text-left bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-rose-400/50 transition-all group">
             <div class="flex items-center justify-between text-rose-400 mb-2">
               <span class="text-xs font-bold uppercase tracking-wider">On Hold</span>
@@ -316,7 +289,6 @@
               <span>→</span>
             </div>
           </button>
-
           <button type="button" onclick="openCompletedWorkOrdersPage()" class="text-left bg-slate-800 border border-slate-700/80 rounded-2xl p-4 cursor-pointer hover:border-emerald-500/50 transition-all group">
             <div class="flex items-center justify-between text-emerald-400 mb-2">
               <span class="text-xs font-bold uppercase tracking-wider">Completed</span>
@@ -344,7 +316,6 @@
               <span>Back to Work Orders</span>
             </button>
           </div>
-
           <div id="statusOrdersList" class="space-y-3"></div>
         </div>
       </section>
@@ -362,13 +333,11 @@
                 <h3 id="roomHistoryBannerTitle" class="text-xl font-extrabold text-white">Room ---</h3>
               </div>
             </div>
-            
             <button type="button" onclick="goBackFromRoomHistory()" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-sm">
               <i class="fa-solid fa-arrow-left"></i>
               <span>Back</span>
             </button>
           </div>
-
           <div class="overflow-x-auto rounded-xl border border-slate-700/80 bg-slate-900/90 shadow-sm">
             <table class="w-full text-left border-collapse">
               <thead>
@@ -398,7 +367,6 @@
               <span>Back to Work Orders</span>
             </button>
           </div>
-
           <div id="completedWorkOrdersList" class="space-y-3"></div>
         </div>
       </section>
@@ -416,7 +384,6 @@
               <span>Back to Completed</span>
             </button>
           </div>
-
           <div id="completedOrderDetailBody" class="space-y-3"></div>
         </div>
       </section>
@@ -433,7 +400,6 @@
             <span>Back to Dashboard</span>
           </button>
         </div>
-
         <div id="pmScheduleList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
@@ -445,26 +411,21 @@
               <h3 class="text-base font-bold text-white">Submit Work Order</h3>
               <p class="text-xs text-slate-400">Enter room number or area and issue summary</p>
             </div>
-
             <form onsubmit="handleIntakeCreateWorkOrder(event)" class="space-y-3.5">
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Room Number / Location *</label>
                 <input type="text" id="intakeLocation" required placeholder="e.g. Room 302, Lobby, 2nd Floor Hall" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none text-white">
               </div>
-
               <div>
                 <label class="block text-xs font-semibold text-slate-300 mb-1">Issue *</label>
                 <textarea id="intakeTitle" rows="3" required placeholder="Describe the issue..." class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none text-white"></textarea>
               </div>
-
               <p id="intakeStatus" class="hidden text-xs font-medium text-emerald-400"></p>
-
               <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-xs transition-all shadow-md shadow-blue-600/20">
                 Submit Work Order
               </button>
             </form>
           </div>
-
           <div class="lg:col-span-2 bg-slate-800/80 border border-slate-700/70 rounded-2xl p-6 space-y-4 shadow-xl">
             <div class="flex items-center justify-between border-b border-slate-700 pb-3">
               <div>
@@ -472,7 +433,6 @@
                 <p class="text-xs text-slate-400">Real-time status updates on submitted tickets</p>
               </div>
             </div>
-
             <div id="intakeStatusTrackerFeed" class="space-y-3"></div>
           </div>
         </div>
@@ -497,7 +457,6 @@
               <i class="fa-solid fa-arrow-right"></i>
             </div>
           </div>
-
           <div onclick="openTechsPage()" class="bg-slate-800 border border-slate-700/80 hover:border-blue-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
             <div class="flex items-start justify-between">
               <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-base">
@@ -514,7 +473,6 @@
               <i class="fa-solid fa-arrow-right"></i>
             </div>
           </div>
-
           <div onclick="openChiefPMPage()" class="bg-slate-800 border border-slate-700/80 hover:border-emerald-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4">
             <div class="flex items-start justify-between">
               <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-base">
@@ -547,7 +505,6 @@
               <span>Back to Chief Dashboard</span>
             </button>
           </div>
-
           <div id="chiefOpenOrdersList" class="space-y-3"></div>
         </div>
       </section>
@@ -565,7 +522,6 @@
               <span>Back to Chief Dashboard</span>
             </button>
           </div>
-
           <div id="techsDirectoryList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
       </section>
@@ -583,7 +539,6 @@
               <span>Back to Tech Profiles</span>
             </button>
           </div>
-
           <div id="techFilteredOrdersList" class="space-y-3"></div>
         </div>
       </section>
@@ -607,11 +562,9 @@
               </button>
             </div>
           </div>
-
           <div id="chiefPMTrackingList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
       </section>
-
     </div>
   </main>
 
@@ -622,18 +575,15 @@
         <h3 class="text-base font-bold text-white">Submit New Work Order</h3>
         <button type="button" onclick="closeNewWorkOrderModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-
       <form onsubmit="handleCreateWorkOrder(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Room Number / Location *</label>
           <input type="text" id="woLocation" required placeholder="e.g. Room 402, Main Lobby, Boiler Room" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
         </div>
-
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Issue *</label>
           <input type="text" id="woTitle" required placeholder="e.g. Leaking faucet under sink" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Priority</label>
@@ -643,18 +593,15 @@
               <option value="Emergency">Emergency</option>
             </select>
           </div>
-
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Initial Status</label>
             <input type="text" value="Open (Unassigned)" disabled class="w-full px-3 py-2 bg-slate-900/50 border border-slate-800 rounded-xl text-sm text-slate-500">
           </div>
         </div>
-
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Detailed Description</label>
           <textarea id="woDescription" rows="3" placeholder="Provide extra details for the maintenance tech..." class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
         </div>
-
         <div class="flex justify-end space-x-3 pt-2">
           <button type="button" onclick="closeNewWorkOrderModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold">Cancel</button>
           <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold shadow-md shadow-blue-600/20">Submit Work Order</button>
@@ -668,10 +615,8 @@
     <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
       <h3 class="text-base font-bold text-rose-400">Place Work Order On Hold</h3>
       <p class="text-xs text-slate-400">Specify why this ticket is paused (e.g., waiting for parts, vendor escort required):</p>
-      
       <input type="hidden" id="holdTicketId">
       <textarea id="holdReasonText" rows="3" required placeholder="Enter hold reason..." class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
-      
       <div class="flex justify-end space-x-2 pt-2">
         <button type="button" onclick="closeHoldModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold">Cancel</button>
         <button type="button" onclick="confirmHoldAction()" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-semibold shadow-md shadow-rose-600/20">Confirm Hold</button>
@@ -686,13 +631,11 @@
         <h3 class="text-base font-bold text-emerald-400">+ New PM Checklist</h3>
         <button type="button" onclick="closeNewPMModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-
       <form onsubmit="handleCreatePM(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Checklist Title *</label>
           <input type="text" id="pmTitle" required placeholder="e.g. Monthly HVAC Filter Replacement" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Category</label>
@@ -704,7 +647,6 @@
               <option value="General Facility">General Facility</option>
             </select>
           </div>
-
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Frequency</label>
             <select id="pmFrequency" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
@@ -715,17 +657,14 @@
             </select>
           </div>
         </div>
-
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Location / Target Equipment</label>
           <input type="text" id="pmLocation" placeholder="e.g. 3rd Floor Guest Rooms &amp; Mechanical Room" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
         </div>
-
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Checklist Items (one per line)</label>
           <textarea id="pmInstructions" rows="4" required placeholder="Check belt tension&#10;Swap filters&#10;Verify drain line" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
         </div>
-
         <div class="flex justify-end space-x-3 pt-2">
           <button type="button" onclick="closeNewPMModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold">Cancel</button>
           <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-md shadow-emerald-600/20">Save PM Checklist</button>
@@ -744,12 +683,10 @@
         </div>
         <button type="button" onclick="closePartsCompletionModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-
       <div class="space-y-2">
         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Likely Parts Checklist (1 each when checked)</label>
         <div id="likelyPartsChecklist" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
       </div>
-
       <div class="space-y-1.5 pt-2 border-t border-slate-700/60">
         <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Add Extra Part from Inventory</label>
         <div class="flex gap-2">
@@ -761,7 +698,6 @@
           </button>
         </div>
       </div>
-
       <div class="flex items-center justify-end space-x-2 pt-3 border-t border-slate-700">
         <button type="button" onclick="executeTicketCompletion(false)" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold">
           No Parts Used
@@ -780,7 +716,6 @@
         <h3 class="text-base font-bold text-emerald-400">+ Add Inventory Item</h3>
         <button type="button" onclick="closeAddInventoryModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-
       <form onsubmit="handleAddInventorySubmit(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Barcode / UPC / SKU</label>
@@ -792,12 +727,10 @@
           </div>
           <p id="upcLookupStatus" class="hidden text-[11px] text-indigo-300 mt-1"></p>
         </div>
-
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Part / Item Name *</label>
           <input type="text" id="newInvName" required placeholder="Type item name once to remember it" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
         </div>
-
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Category</label>
           <select id="newInvCategory" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
@@ -808,19 +741,16 @@
             <option value="General">General</option>
           </select>
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Initial Qty *</label>
             <input type="number" id="newInvQty" min="0" value="1" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
           </div>
-
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Low Stock Min *</label>
             <input type="number" id="newInvMinQty" min="0" value="2" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
           </div>
         </div>
-
         <div class="flex justify-end space-x-2 pt-2">
           <button type="button" onclick="closeAddInventoryModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold">Cancel</button>
           <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-md shadow-emerald-600/20">Save Item</button>
@@ -839,7 +769,6 @@
         </div>
         <button type="button" onclick="closeBarcodeScannerModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-
       <div class="space-y-3">
         <div class="relative bg-slate-950 border border-slate-700 rounded-xl overflow-hidden aspect-video flex items-center justify-center">
           <video id="barcodeVideo" class="w-full h-full object-cover hidden" playsinline muted></video>
@@ -848,14 +777,12 @@
             <span>Initializing camera or use manual/scanner input below...</span>
           </div>
         </div>
-
         <form onsubmit="handleManualBarcodeSubmit(event)" class="flex gap-2">
           <input type="text" id="manualBarcodeInput" autofocus placeholder="Enter or scan barcode digits..." class="flex-1 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
           <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold">
             Lookup
           </button>
         </form>
-
         <div id="barcodeMatchCard" class="hidden bg-slate-900/90 border border-slate-700 rounded-xl p-3.5 space-y-2.5 text-xs">
           <div class="flex items-center justify-between">
             <div>
@@ -873,7 +800,6 @@
             </button>
           </div>
         </div>
-
         <div id="barcodeNotFoundBox" class="hidden bg-slate-900/90 border border-amber-500/40 rounded-xl p-3.5 space-y-2 text-xs">
           <div class="text-amber-300 font-semibold">No item found with barcode <span id="barcodeUnknownValue" class="font-mono"></span>.</div>
           <p id="barcodeUnknownLookupHint" class="hidden text-[11px] text-indigo-300"></p>
@@ -891,7 +817,6 @@
     const SUPABASE_URL = 'https://xgrovltfzxgykldqapld.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_SzDQ8-42eOS-6_dgH_Q4SA_BAt-1h2G';
     const ACTIVE_PROPERTY_ID = 'default_property';
-
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     const STORAGE_KEY = "v1_clean_v1";
@@ -907,7 +832,6 @@
     let selectedTechName = null;
     let selectedTechSection = null;
     let selectedCompletedOrderId = null;
-
     let previousViewId = 'viewStatusOrdersPage';
     let selectedHistoryLocation = '';
 
@@ -958,7 +882,6 @@
         const inv = Array.isArray(parsed.inventory)
           ? parsed.inventory.map(item => ({ ...item, barcode: item.barcode || "" }))
           : [];
-
         return {
           profiles: Array.isArray(parsed.profiles) ? parsed.profiles : [],
           workOrders: Array.isArray(parsed.workOrders) ? parsed.workOrders : [],
@@ -1003,11 +926,14 @@
       }
     }
 
-    function updateSyncStatusBadge(statusText, isError = false) {
+    function updateSyncStatusBadge(statusText, isError = false, titleDetail = "") {
       const el = document.getElementById("syncStatus");
       if (!el) return;
       el.textContent = statusText;
-      el.className = isError ? "text-rose-400 font-medium" : "text-emerald-400 font-medium";
+      el.title = titleDetail || statusText;
+      el.className = isError
+        ? "text-rose-400 font-medium cursor-pointer"
+        : "text-emerald-400 font-medium";
     }
 
     async function syncInventoryItem(item) {
@@ -1080,31 +1006,24 @@
       const cleanCode = String(code || "").trim();
       const cleanName = String(name || "").trim();
       if (!cleanCode || !cleanName) return;
-
       const map = getLearnedUpcMap();
-      map[cleanCode] = {
-        name: cleanName,
-        category: category || "General"
-      };
+      map[cleanCode] = { name: cleanName, category: category || "General" };
       localStorage.setItem(LEARNED_UPC_KEY, JSON.stringify(map));
     }
 
     function findRememberedItemByCode(code) {
       const cleanCode = String(code || "").trim();
       if (!cleanCode) return null;
-
       const learned = getLearnedUpcMap()[cleanCode];
       if (learned && learned.name) {
         return { name: learned.name, category: learned.category || "General", source: "Remembered" };
       }
-
       const existing = appData.inventory.find(
         i => String(i.barcode || "").trim().toLowerCase() === cleanCode.toLowerCase()
       );
       if (existing && existing.name) {
         return { name: existing.name, category: existing.category || "General", source: "Inventory" };
       }
-
       return null;
     }
 
@@ -1114,13 +1033,11 @@
       const catSelect = document.getElementById("newInvCategory");
       const statusEl = document.getElementById("upcLookupStatus");
       if (!nameInput || !catSelect || !statusEl) return;
-
       if (!cleanCode) {
         statusEl.textContent = "";
         statusEl.classList.add("hidden");
         return;
       }
-
       const known = findRememberedItemByCode(cleanCode);
       if (known && known.name) {
         nameInput.value = known.name;
@@ -1129,12 +1046,12 @@
         statusEl.classList.remove("hidden");
         return;
       }
-
       statusEl.textContent = "New barcode — enter item name once and save to remember it.";
       statusEl.classList.remove("hidden");
     }
 
     async function fetchSupabaseData() {
+      updateSyncStatusBadge("Syncing...", false);
       try {
         const [ticketsRes, profilesRes, invRes, auditRes] = await Promise.all([
           sb.from('tickets').select('*').order('created_at', { ascending: false }),
@@ -1143,7 +1060,9 @@
           sb.from('inventory_audit_logs').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('created_at', { ascending: false }).limit(50)
         ]);
 
-        if (ticketsRes.error) throw ticketsRes.error;
+        if (ticketsRes.error) {
+          throw new Error(`tickets: ${ticketsRes.error.message}`);
+        }
         if (profilesRes.error) console.warn("Profiles fetch warning:", profilesRes.error.message);
         if (invRes.error) console.warn("Inventory fetch warning:", invRes.error.message);
         if (auditRes.error) console.warn("Audit logs fetch warning:", auditRes.error.message);
@@ -1159,7 +1078,6 @@
             isChiefProfile: p.position === 'Chief Engineer'
           }));
         }
-
         if (!invRes.error && Array.isArray(invRes.data)) {
           appData.inventory = invRes.data.map(row => ({
             id: row.id,
@@ -1170,7 +1088,6 @@
             barcode: row.barcode || ''
           }));
         }
-
         if (!auditRes.error && Array.isArray(auditRes.data)) {
           appData.auditLogs = auditRes.data.map(row => ({
             id: row.id,
@@ -1181,7 +1098,6 @@
             detail: row.detail || ''
           }));
         }
-
         if (ticketsRes.data) {
           appData.workOrders = ticketsRes.data
             .filter(t => t.status !== 'Completed')
@@ -1199,7 +1115,6 @@
               holdReason: t.status === 'On Hold' ? (t.repair_note || '') : '',
               createdAt: t.created_at ? t.created_at.slice(0, 16).replace('T', ' ') : ''
             }));
-
           appData.completedWorkOrders = ticketsRes.data
             .filter(t => t.status === 'Completed')
             .map(t => ({
@@ -1218,7 +1133,7 @@
               completedAt: t.completed_at ? t.completed_at.slice(0, 16).replace('T', ' ') : ''
             }));
         }
-        
+
         saveData();
 
         const savedId = getSavedSession();
@@ -1242,28 +1157,24 @@
         updateSyncStatusBadge("Live Sync Active");
       } catch (err) {
         console.warn("Supabase fetch warning, using local mode:", err);
-        updateSyncStatusBadge("Local Mode (Offline)", true);
+        const shortMsg = err && err.message ? err.message.slice(0, 36) : "Offline";
+        updateSyncStatusBadge(`Offline (${shortMsg})`, true, err && err.message ? err.message : "");
       }
     }
 
     function initRealtimeSync() {
       sb
         .channel('db-tickets-changes')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'tickets' }, () => {
-          fetchSupabaseData();
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
-          fetchSupabaseData();
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory' }, () => {
-          fetchSupabaseData();
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory_audit_logs' }, () => {
-          fetchSupabaseData();
-        })
-        .subscribe((status) => {
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tickets' }, () => { fetchSupabaseData(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => { fetchSupabaseData(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory' }, () => { fetchSupabaseData(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory_audit_logs' }, () => { fetchSupabaseData(); })
+        .subscribe((status, err) => {
           if (status === 'SUBSCRIBED') {
             updateSyncStatusBadge("Live Sync Active");
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            console.warn("Realtime channel status:", status, err);
+            updateSyncStatusBadge(`Sync ${status}`, true, err ? String(err) : status);
           }
         });
     }
@@ -1313,15 +1224,12 @@
     async function toggleTechDuty() {
       const profile = getActiveProfile();
       if (!profile || !isTechProfile(profile)) return;
-
       const nextDuty = !isTechOnDuty(profile);
       profile.onDuty = nextDuty;
-
       saveData();
       renderTechDutyToggle();
       updateHeaderBadge();
       renderTechsPage();
-
       await sb
         .from('profiles')
         .update({ on_duty: nextDuty })
@@ -1335,17 +1243,13 @@
       const subtext = document.getElementById("techDutySubtext");
       const btn = document.getElementById("dutyToggleBtn");
       const dot = document.getElementById("dutyToggleDot");
-
       if (!dutyBar) return;
-
       if (!profile || !isTechProfile(profile)) {
         dutyBar.classList.add("hidden");
         return;
       }
-
       dutyBar.classList.remove("hidden");
       const onDuty = isTechOnDuty(profile);
-
       if (onDuty) {
         label.textContent = "On Duty";
         label.className = "text-xs font-bold uppercase tracking-wider text-emerald-400";
@@ -1370,31 +1274,21 @@
     async function assignOpenWorkOrder(orderId) {
       const selectEl = document.getElementById(`assign-tech-${orderId}`);
       if (!selectEl) return;
-
       const techName = selectEl.value.trim();
       if (!techName) {
         alert("Please select a technician first.");
         return;
       }
-
       const ticket = appData.workOrders.find(w => w.id === orderId);
       if (!ticket) return;
-
       ticket.assignedTech = techName;
       ticket.startedBy = techName;
       ticket.status = "In Progress";
-
       saveData();
-
       await sb
         .from('tickets')
-        .update({
-          status: 'In Progress',
-          assigned_to: techName,
-          started_at: new Date().toISOString()
-        })
+        .update({ status: 'In Progress', assigned_to: techName, started_at: new Date().toISOString() })
         .eq('id', orderId);
-
       refreshCurrentViews();
     }
 
@@ -1428,35 +1322,19 @@
     function getLocationHistory(wo) {
       const targetKey = normalizeLocationKey(wo.location);
       if (!targetKey) return [];
-
       const activeMatches = (appData.workOrders || [])
         .filter(item => item.id !== wo.id && normalizeLocationKey(item.location) === targetKey)
-        .map(item => ({
-          ...item,
-          _source: "active",
-          _sortDate: item.createdAt || ""
-        }));
-
+        .map(item => ({ ...item, _source: "active", _sortDate: item.createdAt || "" }));
       const completedMatches = (appData.completedWorkOrders || [])
         .filter(item => item.id !== wo.id && normalizeLocationKey(item.location) === targetKey)
-        .map(item => ({
-          ...item,
-          status: "Completed",
-          _source: "completed",
-          _sortDate: item.completedAt || item.createdAt || ""
-        }));
-
-      return [...activeMatches, ...completedMatches].sort((a, b) =>
-        String(b._sortDate).localeCompare(String(a._sortDate))
-      );
+        .map(item => ({ ...item, status: "Completed", _source: "completed", _sortDate: item.completedAt || item.createdAt || "" }));
+      return [...activeMatches, ...completedMatches].sort((a, b) => String(b._sortDate).localeCompare(String(a._sortDate)));
     }
 
     function renderConditionalHistoryBlock(wo) {
       const history = getLocationHistory(wo);
       if (!history.length) return "";
-
       const safeLoc = JSON.stringify(wo.location);
-
       return `
         <div class="pt-1">
           <button type="button" onclick='openRoomHistoryPage(${safeLoc}, event)' class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition-colors">
@@ -1471,12 +1349,10 @@
       if (event) {
         event.stopPropagation();
       }
-
       const activeSection = document.querySelector('main > #dashboardContainer > section:not(.hidden)');
       if (activeSection) {
         previousViewId = activeSection.id;
       }
-
       selectedHistoryLocation = locationName;
       hideAllMainViews();
       document.getElementById("viewRoomHistoryPage").classList.remove("hidden");
@@ -1497,33 +1373,16 @@
       const titleEl = document.getElementById("roomHistoryBannerTitle");
       const tableBody = document.getElementById("roomHistoryTableBody");
       if (!tableBody) return;
-
       const displayLocation = selectedHistoryLocation || "Location";
       titleEl.innerText = displayLocation.toLowerCase().includes("room") ? displayLocation : `Room ${displayLocation}`;
-
       const targetKey = normalizeLocationKey(selectedHistoryLocation);
-
       const activeMatches = (appData.workOrders || [])
         .filter(item => normalizeLocationKey(item.location) === targetKey)
-        .map(item => ({
-          ...item,
-          _source: "active",
-          _sortDate: item.createdAt || ""
-        }));
-
+        .map(item => ({ ...item, _source: "active", _sortDate: item.createdAt || "" }));
       const completedMatches = (appData.completedWorkOrders || [])
         .filter(item => normalizeLocationKey(item.location) === targetKey)
-        .map(item => ({
-          ...item,
-          status: "Completed",
-          _source: "completed",
-          _sortDate: item.completedAt || item.createdAt || ""
-        }));
-
-      const allRoomRecords = [...activeMatches, ...completedMatches].sort((a, b) =>
-        String(b._sortDate).localeCompare(String(a._sortDate))
-      );
-
+        .map(item => ({ ...item, status: "Completed", _source: "completed", _sortDate: item.completedAt || item.createdAt || "" }));
+      const allRoomRecords = [...activeMatches, ...completedMatches].sort((a, b) => String(b._sortDate).localeCompare(String(a._sortDate)));
       if (!allRoomRecords.length) {
         tableBody.innerHTML = `
           <tr>
@@ -1532,7 +1391,6 @@
         `;
         return;
       }
-
       tableBody.innerHTML = allRoomRecords.map(item => {
         const trimmedNote = String(item.notes || "").trim();
         let solutionText = trimmedNote;
@@ -1542,10 +1400,8 @@
           else if (item.status === 'In Progress') solutionText = item.description || "Currently being worked on by technician.";
           else solutionText = item.description || "Awaiting technician pickup.";
         }
-
         const dateDisplay = item.completedAt || item.createdAt || "---";
         const techDisplay = getTicketOwnerName(item) || "Unassigned";
-
         return `
           <tr class="hover:bg-slate-800/50 transition-colors">
             <td class="py-3 px-4 font-semibold text-slate-100 align-top">
@@ -1570,7 +1426,6 @@
       if (!ticket) return;
       ticket.notes = value;
       saveData();
-
       await sb
         .from('tickets')
         .update({ repair_note: value })
@@ -1584,31 +1439,22 @@
           <label for="wo-note-${wo.id}" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
             <i class="fa-solid fa-wrench mr-1 text-blue-400"></i>Repair Note (Saved for Room History)
           </label>
-          <textarea
-            id="wo-note-${wo.id}"
-            rows="2"
-            oninput="saveWorkOrderNote(${wo.id}, this.value)"
-            placeholder="Write how you fixed it or tips for the next tech..."
-            class="w-full px-3 py-2 bg-slate-800/90 border border-slate-700/80 rounded-lg text-xs text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-          >${noteVal}</textarea>
+          <textarea id="wo-note-${wo.id}" rows="2" oninput="saveWorkOrderNote(${wo.id}, this.value)" placeholder="Write how you fixed it or tips for the next tech..." class="w-full px-3 py-2 bg-slate-800/90 border border-slate-700/80 rounded-lg text-xs text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:outline-none">${noteVal}</textarea>
         </div>
       `;
     }
 
     document.addEventListener("DOMContentLoaded", () => {
       refreshCurrentViews();
-
       const savedId = getSavedSession();
       if (savedId) {
         const cached = appData.profiles.find(p => String(p.id) === String(savedId));
         if (cached) selectProfile(cached.id);
       }
-
       fetchSupabaseData().catch(err => {
         console.warn("Initial network fetch warning:", err);
         updateSyncStatusBadge("Local Mode (Offline)", true);
       });
-
       initRealtimeSync();
     });
 
@@ -1656,16 +1502,13 @@
       const username = document.getElementById("loginUsername").value.trim();
       const password = document.getElementById("loginPassword").value.trim();
       if (!username || !password) return;
-
       const match = appData.profiles.find(
         p => p.name.toLowerCase() === username.toLowerCase() && p.password === password
       );
-
       if (!match) {
         setLoginStatus("Username or password does not match a saved profile.", true);
         return;
       }
-
       setLoginStatus("", false);
       selectProfile(match.id);
     }
@@ -1675,47 +1518,31 @@
       const userInput = document.getElementById("newProfileUsername");
       const passInput = document.getElementById("newProfilePassword");
       const posSelect = document.getElementById("profilePosition");
-
       const username = userInput.value.trim();
       const password = passInput.value.trim();
       const position = posSelect ? posSelect.value : "Maintenance Technician";
-
       if (!username || !password) {
         setCreateProfileStatus("Enter both a username and a password.", true);
         return;
       }
-
       const duplicate = appData.profiles.some(
         p => p.name.toLowerCase() === username.toLowerCase()
       );
-
       if (duplicate) {
         setCreateProfileStatus("That username is already in use.", true);
         return;
       }
-
       const isIntake = position === "Intake" || position === "Front Desk" || position === "Housekeeping";
       const isChief = position === "Chief Engineer";
       const isTech = position === "Maintenance Technician";
-
       const { data, error } = await sb
         .from('profiles')
-        .insert([
-          {
-            username: username,
-            password: password,
-            position: position,
-            on_duty: isTech ? true : false
-          }
-        ])
+        .insert([{ username: username, password: password, position: position, on_duty: isTech ? true : false }])
         .select();
-
       if (error) {
         console.error("Supabase profile save error:", error);
       }
-
       const assignedId = (data && data[0]) ? data[0].id : Date.now() + Math.floor(Math.random() * 1000);
-
       const newProfile = {
         id: assignedId,
         name: username,
@@ -1725,17 +1552,14 @@
         isIntakeProfile: isIntake,
         isChiefProfile: isChief
       };
-
       appData.profiles.push(newProfile);
       if (isTech && appData.weeklyCompletions[newProfile.name] === undefined) {
         appData.weeklyCompletions[newProfile.name] = 0;
       }
-
       saveData();
       renderTechDashboard();
       renderChiefDashboard();
       renderTechsPage();
-
       document.getElementById("loginUsername").value = username;
       document.getElementById("loginPassword").value = "";
       backToLogin(`Profile "${newProfile.name}" (${position}) created. Enter password to sign in.`, false);
@@ -1746,21 +1570,16 @@
       if (!profile) return;
       currentProfileId = profile.id;
       saveSession(profile.id);
-
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("createProfileScreen").classList.add("hidden");
       document.getElementById("dashboardContainer").classList.remove("hidden");
       document.getElementById("headerActions").classList.remove("hidden");
-
       const pos = profile.position || "Maintenance Technician";
       document.getElementById("dashProfileName").innerText = profile.name;
       document.getElementById("dashProfilePosition").innerText = pos;
-
       updateHeaderBadge();
-
       const isIntake = pos === "Intake" || pos === "Front Desk" || pos === "Housekeeping" || profile.isIntakeProfile;
       const isChief = pos === "Chief Engineer" || profile.isChiefProfile;
-
       if (isIntake) {
         switchTab("intake");
       } else if (isChief) {
@@ -1768,14 +1587,12 @@
       } else {
         switchTab("techDashboard");
       }
-
       refreshCurrentViews();
     }
 
     async function deleteActiveProfile() {
       const profile = getActiveProfile();
       if (!profile) return;
-      
       if (confirm(`Are you sure you want to delete the profile "${profile.name}"?`)) {
         await sb.from('profiles').delete().eq('id', profile.id);
         appData.profiles = appData.profiles.filter(p => String(p.id) !== String(profile.id));
@@ -1834,7 +1651,6 @@
 
     function switchTab(tabName) {
       hideAllMainViews();
-
       if (tabName === 'techDashboard') {
         document.getElementById("viewTechDashboard").classList.remove("hidden");
         renderTechDashboard();
@@ -1858,70 +1674,16 @@
 
     function backToTechDashboard() { switchTab("techDashboard"); }
     function backToManagerDashboard() { switchTab("manager"); }
-
-    function openInventoryPage() {
-      hideAllMainViews();
-      document.getElementById("viewInventoryPage").classList.remove("hidden");
-      renderInventoryPage();
-    }
-
-    function openTechWorkOrdersPage() {
-      hideAllMainViews();
-      document.getElementById("viewWorkOrders").classList.remove("hidden");
-      updateCounts();
-    }
-
-    function openStatusWorkOrdersPage(status) {
-      selectedStatusPage = status;
-      hideAllMainViews();
-      document.getElementById("viewStatusOrdersPage").classList.remove("hidden");
-      renderStatusWorkOrdersPage();
-    }
-
-    function openCompletedWorkOrdersPage() {
-      hideAllMainViews();
-      document.getElementById("viewCompletedWorkOrders").classList.remove("hidden");
-      renderCompletedWorkOrders();
-    }
-
-    function openCompletedOrderDetailPage(orderId) {
-      selectedCompletedOrderId = orderId;
-      hideAllMainViews();
-      document.getElementById("viewCompletedOrderDetail").classList.remove("hidden");
-      renderCompletedOrderDetailPage();
-    }
-
-    function openTechPMPage() {
-      hideAllMainViews();
-      document.getElementById("viewPM").classList.remove("hidden");
-      renderPMs();
-    }
-
-    function openChiefOpenOrdersPage() {
-      hideAllMainViews();
-      document.getElementById("viewChiefOpenOrders").classList.remove("hidden");
-      renderChiefOpenOrdersPage();
-    }
-
-    function openTechsPage() {
-      hideAllMainViews();
-      document.getElementById("viewTechsPage").classList.remove("hidden");
-      renderTechsPage();
-    }
-
-    function openTechSectionDetailsPage(techName, section) {
-      selectedTechName = techName;
-      selectedTechSection = section;
-      hideAllMainViews();
-      document.getElementById("viewTechFilteredOrders").classList.remove("hidden");
-      renderTechFilteredOrdersPage();
-    }
-
-    function openChiefPMPage() {
-      hideAllMainViews();
-      document.getElementById("viewChiefPMPage").classList.remove("hidden");
-      renderChiefPMPage();
-    }
+    function openInventoryPage() { hideAllMainViews(); document.getElementById("viewInventoryPage").classList.remove("hidden"); renderInventoryPage(); }
+    function openTechWorkOrdersPage() { hideAllMainViews(); document.getElementById("viewWorkOrders").classList.remove("hidden"); updateCounts(); }
+    function openStatusWorkOrdersPage(status) { selectedStatusPage = status; hideAllMainViews(); document.getElementById("viewStatusOrdersPage").classList.remove("hidden"); renderStatusWorkOrdersPage(); }
+    function openCompletedWorkOrdersPage() { hideAllMainViews(); document.getElementById("viewCompletedWorkOrders").classList.remove("hidden"); renderCompletedWorkOrders(); }
+    function openCompletedOrderDetailPage(orderId) { selectedCompletedOrderId = orderId; hideAllMainViews(); document.getElementById("viewCompletedOrderDetail").classList.remove("hidden"); renderCompletedOrderDetailPage(); }
+    function openTechPMPage() { hideAllMainViews(); document.getElementById("viewPM").classList.remove("hidden"); renderPMs(); }
+    function openChiefOpenOrdersPage() { hideAllMainViews(); document.getElementById("viewChiefOpenOrders").classList.remove("hidden"); renderChiefOpenOrdersPage(); }
+    function openTechsPage() { hideAllMainViews(); document.getElementById("viewTechsPage").classList.remove("hidden"); renderTechsPage(); }
+    function openTechSectionDetailsPage(techName, section) { selectedTechName = techName; selectedTechSection = section; hideAllMainViews(); document.getElementById("viewTechFilteredOrders").classList.remove("hidden"); renderTechFilteredOrdersPage(); }
+    function openChiefPMPage() { hideAllMainViews(); document.getElementById("viewChiefPMPage").classList.remove("hidden"); renderChiefPMPage(); }
 
     // INVENTORY, ADD ITEM & BARCODE SCANNER FUNCTIONS
     function openAddInventoryModal(prefillBarcode = "") {
@@ -1934,7 +1696,6 @@
       statusEl.textContent = "";
       statusEl.classList.add("hidden");
       document.getElementById("addInventoryModal").classList.remove("hidden");
-
       if (prefillBarcode) {
         applyLearnedUpcToAddModal(prefillBarcode);
       }
@@ -1951,18 +1712,8 @@
       const barcode = document.getElementById("newInvBarcode").value.trim();
       const qty = Math.max(0, parseInt(document.getElementById("newInvQty").value, 10) || 0);
       const minQty = Math.max(0, parseInt(document.getElementById("newInvMinQty").value, 10) || 0);
-
       if (!name) return;
-
-      const newItem = {
-        id: "inv_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-        name,
-        category,
-        qty,
-        minQty,
-        barcode
-      };
-
+      const newItem = { id: "inv_" + Date.now() + "_" + Math.floor(Math.random() * 1000), name, category, qty, minQty, barcode };
       appData.inventory.unshift(newItem);
       if (barcode) {
         saveLearnedUpc(barcode, name, category);
@@ -2009,16 +1760,12 @@
       const lowItems = appData.inventory.filter(i => i.qty <= i.minQty);
       const lowSummaryEl = document.getElementById("inventoryLowSummaryText");
       if (lowSummaryEl) lowSummaryEl.textContent = `${lowItems.length} Item(s) Running Low (qty <= min)`;
-
       const lowBadgeTile = document.getElementById("techLowInventoryCount");
       if (lowBadgeTile) lowBadgeTile.textContent = lowItems.length;
-
       const listEl = document.getElementById("inventoryStockList");
       if (!listEl) return;
-
       const searchEl = document.getElementById("inventorySearchInput");
       const query = searchEl ? searchEl.value.trim().toLowerCase() : "";
-
       let displayItems = inventoryLowFilter ? lowItems : appData.inventory;
       if (query) {
         displayItems = displayItems.filter(item =>
@@ -2027,7 +1774,6 @@
           String(item.barcode || "").toLowerCase().includes(query)
         );
       }
-
       if (!displayItems.length) {
         listEl.innerHTML = `
           <div class="p-8 text-center text-slate-500 text-xs flex flex-col items-center justify-center space-y-2">
@@ -2048,7 +1794,6 @@
                 </div>
                 <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(item.category)} • Min threshold: ${item.minQty}</div>
               </div>
-
               <div class="flex items-center space-x-2">
                 <button type="button" onclick="adjustInventoryQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold text-sm flex items-center justify-center text-slate-200 transition-colors">-</button>
                 <span class="w-8 text-center font-mono font-bold text-sm text-white">${item.qty}</span>
@@ -2058,26 +1803,20 @@
           `;
         }).join('');
       }
-
       renderInventoryAuditList();
     }
 
     function renderInventoryAuditList() {
       const el = document.getElementById("inventoryAuditList");
       if (!el) return;
-
       if (!appData.auditLogs.length) {
         el.innerHTML = `<div class="text-slate-500 text-center py-4 text-xs">No stock audit logs recorded yet.</div>`;
         return;
       }
-
       el.innerHTML = appData.auditLogs.map(log => {
         const sign = log.delta > 0 ? `+${log.delta}` : log.delta;
         const isBad = log.reason === "defective_scrap";
-        const badgeColor = isBad
-          ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
-          : "bg-slate-900/80 text-slate-300 border-slate-700/80";
-
+        const badgeColor = isBad ? "bg-amber-500/15 text-amber-300 border-amber-500/30" : "bg-slate-900/80 text-slate-300 border-slate-700/80";
         return `
           <div class="p-2.5 rounded-xl border ${badgeColor} space-y-0.5">
             <div class="flex items-center justify-between font-semibold text-xs">
@@ -2127,28 +1866,19 @@
     async function startBarcodeCamera() {
       const statusEl = document.getElementById("barcodeCameraStatus");
       const videoEl = document.getElementById("barcodeVideo");
-
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         statusEl.innerHTML = `<i class="fa-solid fa-barcode text-xl text-slate-500 block mb-1"></i><span>Camera unavailable here. Type or scan a barcode below.</span>`;
         return;
       }
-
       try {
         statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-xl text-indigo-400 block mb-1"></i><span>Starting camera...</span>`;
-        barcodeStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" } }
-        });
-
+        barcodeStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } } });
         videoEl.srcObject = barcodeStream;
         await videoEl.play();
         videoEl.classList.remove("hidden");
         statusEl.classList.add("hidden");
-
         if ("BarcodeDetector" in window) {
-          const detector = new window.BarcodeDetector({
-            formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "qr_code"]
-          });
-
+          const detector = new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "qr_code"] });
           barcodeScanTimer = setInterval(async () => {
             if (videoEl.readyState < 2) return;
             try {
@@ -2183,18 +1913,15 @@
     function handleDetectedBarcode(code) {
       lastScannedCode = code;
       document.getElementById("manualBarcodeInput").value = code;
-
       if (barcodeScannerMode === 'addItem') {
         closeBarcodeScannerModal();
         openAddInventoryModal(code);
         return;
       }
-
       const item = appData.inventory.find(i => String(i.barcode || "").trim().toLowerCase() === code.toLowerCase());
       const matchCard = document.getElementById("barcodeMatchCard");
       const notFoundBox = document.getElementById("barcodeNotFoundBox");
       const hintEl = document.getElementById("barcodeUnknownLookupHint");
-
       if (item) {
         matchedBarcodeItemId = item.id;
         document.getElementById("barcodeMatchedName").textContent = item.name;
@@ -2243,7 +1970,6 @@
       const text = `${ticket.title || ""} ${ticket.description || ""} ${ticket.location || ""}`.toLowerCase();
       let bestTrade = null;
       let bestScore = 0;
-
       for (const [trade, words] of Object.entries(TRADE_KEYWORDS)) {
         const score = words.reduce((count, word) => count + (text.includes(word) ? 1 : 0), 0);
         if (score > bestScore) {
@@ -2251,7 +1977,6 @@
           bestTrade = trade;
         }
       }
-
       return bestScore > 0 ? bestTrade : null;
     }
 
@@ -2259,29 +1984,24 @@
       const text = `${ticket.title || ""} ${ticket.description || ""} ${ticket.location || ""}`.toLowerCase();
       const detectedTrade = detectTicketTrade(ticket);
       const candidateNames = new Set();
-
       for (const [keyword, partList] of Object.entries(REPAIR_KEYWORDS)) {
         if (text.includes(keyword)) {
           partList.forEach(name => candidateNames.add(name));
         }
       }
-
       appData.inventory.forEach(item => {
         const itemNameLower = String(item.name || "").toLowerCase();
         const significantTokens = itemNameLower
           .split(/[^a-z0-9]+/)
           .filter(token => token.length >= 4 && !["with", "from", "part", "unit", "kit"].includes(token));
-
         if (significantTokens.some(token => text.includes(token))) {
           candidateNames.add(item.name);
         }
       });
-
       customAddedPartIds.forEach(id => {
         const item = appData.inventory.find(i => i.id === id);
         if (item) candidateNames.add(item.name);
       });
-
       return appData.inventory.filter(item => {
         if (!candidateNames.has(item.name)) return false;
         if (detectedTrade && item.category && item.category !== detectedTrade && !customAddedPartIds.has(item.id)) {
@@ -2294,10 +2014,8 @@
     function openTicketLikelyParts(ticketId) {
       const ticket = appData.workOrders.find(w => w.id === ticketId);
       if (!ticket) return;
-
       activeCompletingTicketId = ticketId;
       customAddedPartIds.clear();
-
       const trade = detectTicketTrade(ticket);
       const titleEl = document.getElementById("completionModalTitle");
       const subEl = document.getElementById("completionModalSubtitle");
@@ -2305,21 +2023,14 @@
         titleEl.innerText = `Likely Parts — #${ticket.id}: ${ticket.location}`;
       }
       if (subEl) {
-        subEl.innerText = trade
-          ? `Filtered for ${trade} • ${ticket.title}`
-          : ticket.title;
+        subEl.innerText = trade ? `Filtered for ${trade} • ${ticket.title}` : ticket.title;
       }
-
       const selectEl = document.getElementById("extraPartSelect");
       if (selectEl) {
-        const filteredStock = trade
-          ? appData.inventory.filter(i => !i.category || i.category === trade || i.category === "General")
-          : appData.inventory;
-
+        const filteredStock = trade ? appData.inventory.filter(i => !i.category || i.category === trade || i.category === "General") : appData.inventory;
         selectEl.innerHTML = `<option value="">-- Add matching part from inventory --</option>` +
           filteredStock.map(i => `<option value="${i.id}">${escapeHtml(i.name)} (${escapeHtml(i.category || "General")} • Stock: ${i.qty})</option>`).join('');
       }
-
       renderCompletionChecklist(ticket);
       document.getElementById("partsCompletionModal").classList.remove("hidden");
     }
@@ -2327,26 +2038,23 @@
     function completeWorkOrder(id) {
       activeCompletingTicketId = id;
       customAddedPartIds.clear();
-
       const ticket = appData.workOrders.find(w => w.id === id);
       if (!ticket) return;
-
       const trade = detectTicketTrade(ticket);
       const titleEl = document.getElementById("completionModalTitle");
       const subEl = document.getElementById("completionModalSubtitle");
-      if (titleEl) titleEl.innerText = `Complete #${ticket.id}: ${ticket.location}`;
-      if (subEl) subEl.innerText = trade ? `${trade} • ${ticket.title}` : ticket.title;
-
+      if (titleEl) {
+        titleEl.innerText = `Complete #${ticket.id}: ${ticket.location}`;
+      }
+      if (subEl) {
+        subEl.innerText = trade ? `${trade} • ${ticket.title}` : ticket.title;
+      }
       const selectEl = document.getElementById("extraPartSelect");
       if (selectEl) {
-        const filteredStock = trade
-          ? appData.inventory.filter(i => !i.category || i.category === trade || i.category === "General")
-          : appData.inventory;
-
+        const filteredStock = trade ? appData.inventory.filter(i => !i.category || i.category === trade || i.category === "General") : appData.inventory;
         selectEl.innerHTML = `<option value="">-- Select part if needed --</option>` +
           filteredStock.map(i => `<option value="${i.id}">${escapeHtml(i.name)} (${escapeHtml(i.category || "General")} • Stock: ${i.qty})</option>`).join('');
       }
-
       renderCompletionChecklist(ticket);
       document.getElementById("partsCompletionModal").classList.remove("hidden");
     }
@@ -2356,7 +2064,6 @@
       const id = selectEl.value;
       const ticket = appData.workOrders.find(w => w.id === activeCompletingTicketId);
       if (!id || !ticket) return;
-
       customAddedPartIds.add(id);
       renderCompletionChecklist(ticket);
     }
@@ -2365,12 +2072,10 @@
       const likelyItems = getLikelyInventoryItems(ticket);
       const box = document.getElementById("likelyPartsChecklist");
       if (!box) return;
-
       if (!likelyItems.length) {
         box.innerHTML = `<p class="text-xs text-slate-400 italic">No matching parts found for this ticket's details. Use dropdown below if parts were pulled.</p>`;
         return;
       }
-
       box.innerHTML = likelyItems.map(item => `
         <div class="flex items-center justify-between gap-3 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5">
           <label class="flex items-center space-x-2.5 cursor-pointer flex-1">
@@ -2396,13 +2101,11 @@
       const id = activeCompletingTicketId;
       const index = appData.workOrders.findIndex(w => w.id === id);
       if (index === -1) return;
-
       const ticket = appData.workOrders[index];
       const noteInput = document.getElementById(`wo-note-${id}`);
       const notesValue = noteInput ? noteInput.value : (ticket.notes || "");
       const tech = getTicketOwnerName(ticket) || (profile ? profile.name : "Unassigned");
       const completedAtIso = new Date().toISOString();
-
       const partsUsedSummary = [];
       const itemsToSync = [];
       const auditsToLog = [];
@@ -2414,34 +2117,19 @@
           const usedQty = cb.checked ? 1 : 0;
           const badQty = badCb && badCb.checked ? 1 : 0;
           const totalPull = usedQty + badQty;
-
           if (totalPull > 0) {
             const item = appData.inventory.find(i => i.id === itemId);
             if (item) {
               const actualDeduct = Math.min(item.qty, totalPull);
               item.qty -= actualDeduct;
               itemsToSync.push(item);
-
               if (usedQty > 0) {
-                auditsToLog.push({
-                  name: item.name,
-                  delta: -usedQty,
-                  reason: "ticket_used",
-                  detail: `Ticket #${ticket.id} (${ticket.location})`
-                });
+                auditsToLog.push({ name: item.name, delta: -usedQty, reason: "ticket_used", detail: `Ticket #${ticket.id} (${ticket.location})` });
               }
               if (badQty > 0) {
-                auditsToLog.push({
-                  name: item.name,
-                  delta: -badQty,
-                  reason: "defective_scrap",
-                  detail: `Bad/extra pulled on Ticket #${ticket.id}`
-                });
+                auditsToLog.push({ name: item.name, delta: -badQty, reason: "defective_scrap", detail: `Bad/extra pulled on Ticket #${ticket.id}` });
               }
-
-              const label = badQty > 0
-                ? `${item.name} (${usedQty} used, ${badQty} bad/extra)`
-                : `${item.name} (${usedQty} used)`;
+              const label = badQty > 0 ? `${item.name} (${usedQty} used, ${badQty} bad/extra)` : `${item.name} (${usedQty} used)`;
               partsUsedSummary.push(label);
             }
           }
@@ -2459,13 +2147,11 @@
         status: "Completed",
         completedAt: completedAtIso.slice(0, 16).replace('T', ' ')
       });
-
       if (appData.weeklyCompletions[tech] !== undefined) {
         appData.weeklyCompletions[tech]++;
       } else {
         appData.weeklyCompletions[tech] = 1;
       }
-
       appData.workOrders.splice(index, 1);
       saveData();
       closePartsCompletionModal();
@@ -2476,17 +2162,10 @@
       for (const a of auditsToLog) {
         logInventoryAudit(a.name, a.delta, a.reason, a.detail);
       }
-
       await sb
         .from('tickets')
-        .update({
-          status: 'Completed',
-          completed_by: tech,
-          repair_note: finalNote,
-          completed_at: completedAtIso
-        })
+        .update({ status: 'Completed', completed_by: tech, repair_note: finalNote, completed_at: completedAtIso })
         .eq('id', id);
-
       refreshCurrentViews();
     }
 
@@ -2494,7 +2173,6 @@
       renderTechDutyToggle();
       const woCountEl = document.getElementById("techActiveOrdersCount");
       const pmCountEl = document.getElementById("techPMCount");
-
       if (woCountEl) woCountEl.innerText = appData.workOrders.length;
       if (pmCountEl) pmCountEl.innerText = appData.pmSchedules.length;
     }
@@ -2509,11 +2187,9 @@
         const checkedMap = pm.checkedItems || {};
         return items.every((_, idx) => Boolean(checkedMap[idx]));
       }).length;
-
       const openCountEl = document.getElementById("chiefOpenOrdersCount");
       const techsCountEl = document.getElementById("chiefTechsCount");
       const pmRatioEl = document.getElementById("chiefPMCompletionRatio");
-
       if (openCountEl) openCountEl.innerText = openUnstarted.length;
       if (techsCountEl) techsCountEl.innerText = techs.length;
       if (pmRatioEl) pmRatioEl.innerText = `${completedPMs}/${totalPMs}`;
@@ -2522,18 +2198,15 @@
     function renderChiefOpenOrdersPage() {
       const listEl = document.getElementById("chiefOpenOrdersList");
       if (!listEl) return;
-
       const openUnstarted = getUnstartedWorkOrders();
       if (!openUnstarted.length) {
         listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No open work orders awaiting technician start or assignment.</div>`;
         return;
       }
-
       const techs = appData.profiles.filter(isTechProfile);
       const techOptions = techs.length
         ? `<option value="">Select Tech...</option>` + techs.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}${isTechOnDuty(t) ? ' (On Duty)' : ' (Off Duty)'}</option>`).join('')
         : `<option value="">No Tech Profiles Available</option>`;
-
       listEl.innerHTML = openUnstarted.map(wo => `
         <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3">
           <div class="flex items-start justify-between gap-4">
@@ -2565,12 +2238,10 @@
       const techs = appData.profiles.filter(isTechProfile);
       const listEl = document.getElementById("techsDirectoryList");
       if (!listEl) return;
-
       if (!techs.length) {
         listEl.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No technician profiles created yet.</div>`;
         return;
       }
-
       listEl.innerHTML = techs.map(tech => {
         const nameLower = tech.name.toLowerCase();
         const safeName = JSON.stringify(tech.name);
@@ -2585,7 +2256,6 @@
           w => w.status === 'On Hold' && (w.assignedTech || '').toLowerCase() === nameLower
         ).length;
         const completedCount = getCompletedCountForTech(tech.name);
-
         return `
           <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-4">
             <div class="border-b border-slate-800 pb-3 flex items-start justify-between gap-2">
@@ -2595,7 +2265,6 @@
               </div>
               <div>${dutyBadge}</div>
             </div>
-
             <div class="grid grid-cols-3 gap-2.5 text-center">
               <button type="button" onclick='openTechSectionDetailsPage(${safeName}, "In Progress")' class="bg-slate-800/90 hover:bg-blue-950/50 border border-slate-700/70 hover:border-blue-500/60 rounded-xl p-2.5 transition-all cursor-pointer text-center group">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-blue-400">In Progress</div>
@@ -2623,27 +2292,17 @@
       const subEl = document.getElementById("techFilteredSubtitle");
       const listEl = document.getElementById("techFilteredOrdersList");
       if (!listEl || !selectedTechName || !selectedTechSection) return;
-
       titleEl.innerText = `${selectedTechName} — ${selectedTechSection} Work Orders`;
       subEl.innerText = `Full details for ${selectedTechSection.toLowerCase()} work orders under ${selectedTechName}`;
-
       const nameLower = selectedTechName.toLowerCase();
       let items = [];
-
       if (selectedTechSection === "Completed") {
-        items = appData.completedWorkOrders.filter(
-          w => (w.assignedTech || "").toLowerCase() === nameLower
-        );
+        items = appData.completedWorkOrders.filter(w => (w.assignedTech || "").toLowerCase() === nameLower);
       } else if (selectedTechSection === "In Progress") {
-        items = appData.workOrders.filter(
-          w => w.status === "In Progress" && getTicketOwnerName(w).toLowerCase() === nameLower
-        );
+        items = appData.workOrders.filter(w => w.status === "In Progress" && getTicketOwnerName(w).toLowerCase() === nameLower);
       } else {
-        items = appData.workOrders.filter(
-          w => w.status === selectedTechSection && (w.assignedTech || "").toLowerCase() === nameLower
-        );
+        items = appData.workOrders.filter(w => w.status === selectedTechSection && (w.assignedTech || "").toLowerCase() === nameLower);
       }
-
       if (!items.length) {
         const extraNote = selectedTechSection === "Completed" && (appData.weeklyCompletions[selectedTechName] || 0) > 0
           ? ` (${appData.weeklyCompletions[selectedTechName]} prior completion(s) recorded without archived ticket details)`
@@ -2651,7 +2310,6 @@
         listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No ${selectedTechSection.toLowerCase()} work orders for ${escapeHtml(selectedTechName)}${extraNote}.</div>`;
         return;
       }
-
       listEl.innerHTML = items.map(wo => {
         let badgeClass = "bg-blue-500/20 text-blue-400 border-blue-500/30";
         let badgeText = wo.status || selectedTechSection.toUpperCase();
@@ -2661,7 +2319,6 @@
           badgeClass = "bg-emerald-500/20 text-emerald-400 border-emerald-500/30";
           badgeText = "COMPLETED";
         }
-
         return `
           <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3">
             <div class="flex items-start justify-between gap-3">
@@ -2674,15 +2331,10 @@
               </div>
               <span class="px-2.5 py-1 rounded text-[10px] font-bold border shrink-0 ${badgeClass}">${badgeText}</span>
             </div>
-
             ${wo.description ? `<div class="p-2.5 bg-slate-800/80 border border-slate-700/60 rounded-lg text-xs text-slate-200"><strong class="uppercase text-[10px] tracking-wider block text-slate-400 mb-0.5">Description</strong>${escapeHtml(wo.description)}</div>` : ''}
-
             ${wo.notes ? `<div class="p-2.5 bg-blue-950/30 border border-blue-800/50 rounded-lg text-xs text-blue-200"><strong class="uppercase text-[10px] tracking-wider block text-blue-400 mb-0.5">Repair Note</strong>${escapeHtml(wo.notes)}</div>` : ''}
-
             ${wo.holdReason ? `<div class="p-2.5 bg-rose-950/40 border border-rose-800/50 rounded-lg text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400 mb-0.5">Hold Reason</strong>${escapeHtml(wo.holdReason)}</div>` : ''}
-
             ${renderConditionalHistoryBlock(wo)}
-
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
               <div><span class="text-slate-500 block">Priority</span><span class="text-slate-200 font-semibold">${escapeHtml(wo.priority || 'Normal')}</span></div>
               <div><span class="text-slate-500 block">Assigned Tech</span><span class="text-slate-200 font-semibold">${escapeHtml(getTicketOwnerName(wo) || selectedTechName)}</span></div>
@@ -2697,21 +2349,17 @@
     function renderIntakeStatusTracker() {
       const feedEl = document.getElementById("intakeStatusTrackerFeed");
       if (!feedEl) return;
-
       if (!appData.workOrders.length) {
         feedEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No active work orders currently logged.</div>`;
         return;
       }
-
       feedEl.innerHTML = appData.workOrders.map(wo => {
         let statusBadge = "";
         if (wo.status === 'Open') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">OPEN</span>`;
         else if (wo.status === 'In Progress') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">IN PROGRESS</span>`;
         else if (wo.status === 'On Hold') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">ON HOLD</span>`;
-
         const ownerName = getTicketOwnerName(wo);
         const techLabel = ownerName ? `<span class="text-blue-400 font-semibold">${escapeHtml(ownerName)}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
-
         return `
           <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-3.5 space-y-2 text-xs">
             <div class="flex items-center justify-between">
@@ -2735,12 +2383,10 @@
     function getFilteredOrdersForStatusPage(status) {
       const profile = getActiveProfile();
       const byStatus = appData.workOrders.filter(w => w.status === status);
-
       if (status === 'In Progress' && profile && isTechProfile(profile)) {
         const activeNameLower = String(profile.name || "").toLowerCase();
         return byStatus.filter(w => getTicketOwnerName(w).toLowerCase() === activeNameLower);
       }
-
       return byStatus;
     }
 
@@ -2749,13 +2395,11 @@
       const inProgCount = getFilteredOrdersForStatusPage('In Progress').length;
       const holdCount = appData.workOrders.filter(w => w.status === 'On Hold').length;
       const completedCount = getFilteredCompletedOrders().length;
-
       document.getElementById("countOpen").innerText = openCount;
       document.getElementById("countInProgress").innerText = inProgCount;
       document.getElementById("countOnHold").innerText = holdCount;
       const completedTileEl = document.getElementById("countCompletedTile");
       if (completedTileEl) completedTileEl.innerText = completedCount;
-
       const lowItems = appData.inventory.filter(i => i.qty <= i.minQty);
       const lowBadgeTile = document.getElementById("techLowInventoryCount");
       if (lowBadgeTile) lowBadgeTile.textContent = lowItems.length;
@@ -2768,18 +2412,13 @@
       const subEl = document.getElementById("statusPageSubtitle");
       const listEl = document.getElementById("statusOrdersList");
       if (!listEl) return;
-
       const subtitles = {
         "Open": "Work orders awaiting technician pickup",
-        "In Progress": profile && isTechProfile(profile)
-          ? `Work orders moved to In Progress by ${profile.name}`
-          : "Work orders actively being worked on",
+        "In Progress": profile && isTechProfile(profile) ? `Work orders moved to In Progress by ${profile.name}` : "Work orders actively being worked on",
         "On Hold": "Work orders paused pending parts or vendor"
       };
-
       titleEl.innerText = `${selectedStatusPage} Work Orders`;
       subEl.innerText = subtitles[selectedStatusPage] || "Filtered work orders";
-
       const filtered = getFilteredOrdersForStatusPage(selectedStatusPage);
       if (filtered.length === 0) {
         const emptyMsg = selectedStatusPage === 'In Progress' && profile && isTechProfile(profile)
@@ -2788,16 +2427,13 @@
         listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">${emptyMsg}</div>`;
         return;
       }
-
       listEl.innerHTML = filtered.map(wo => {
         let statusBadge = "";
         if (wo.status === 'Open') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">OPEN</span>`;
         else if (wo.status === 'In Progress') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">IN PROGRESS</span>`;
         else if (wo.status === 'On Hold') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">ON HOLD</span>`;
-
         const ownerName = getTicketOwnerName(wo);
         const techLabel = ownerName ? `<span class="text-blue-400 font-semibold">${escapeHtml(ownerName)}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
-
         return `
           <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3 shadow-sm">
             <div class="flex items-start justify-between">
@@ -2810,15 +2446,10 @@
               </div>
               <div>${statusBadge}</div>
             </div>
-
             ${wo.description ? `<div class="p-2.5 bg-slate-800/70 border border-slate-700/50 rounded-lg text-xs text-slate-300">${escapeHtml(wo.description)}</div>` : ''}
-
             ${wo.holdReason ? `<div class="p-2 bg-rose-950/40 border border-rose-800/40 rounded-lg text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400">Hold Reason:</strong> ${escapeHtml(wo.holdReason)}</div>` : ''}
-
             ${renderTicketNoteBox(wo)}
-
             ${renderConditionalHistoryBlock(wo)}
-
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 text-xs text-slate-400">
               <div>Assigned: ${techLabel}</div>
               <div class="flex flex-wrap items-center gap-2">
@@ -2842,17 +2473,13 @@
       const subEl = document.getElementById("completedPageSubtitle");
       const listEl = document.getElementById("completedWorkOrdersList");
       if (!listEl) return;
-
       const isTech = Boolean(profile && isTechProfile(profile));
       if (titleEl) {
         titleEl.innerText = isTech ? `Completed Work Orders — ${profile.name}` : "Completed Work Orders";
       }
       if (subEl) {
-        subEl.innerText = isTech
-          ? `Work orders completed by ${profile.name}`
-          : "Select any completed work order to view full details";
+        subEl.innerText = isTech ? `Work orders completed by ${profile.name}` : "Select any completed work order to view full details";
       }
-
       const completed = getFilteredCompletedOrders();
       if (!completed.length) {
         const emptyMsg = isTech
@@ -2861,12 +2488,8 @@
         listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">${emptyMsg}</div>`;
         return;
       }
-
       listEl.innerHTML = completed.map(wo => {
-        const techLabel = wo.assignedTech
-          ? `<span class="text-emerald-300 font-semibold">${escapeHtml(wo.assignedTech)}</span>`
-          : `<span class="text-slate-500 italic">Unassigned</span>`;
-
+        const techLabel = wo.assignedTech ? `<span class="text-emerald-300 font-semibold">${escapeHtml(wo.assignedTech)}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
         return `
           <div onclick="openCompletedOrderDetailPage(${wo.id})" class="bg-slate-900/90 hover:bg-slate-900 border border-slate-700/80 hover:border-emerald-500/60 rounded-xl p-4 space-y-2.5 cursor-pointer transition-all group">
             <div class="flex items-start justify-between gap-3">
@@ -2879,13 +2502,8 @@
               </div>
               <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">COMPLETED</span>
             </div>
-
             ${wo.notes ? `<div class="p-2 bg-slate-800/80 border border-slate-700/60 rounded-lg text-xs text-slate-200"><strong class="text-blue-400">Repair Note:</strong> ${escapeHtml(wo.notes)}</div>` : ''}
-
-            <div>
-              ${renderConditionalHistoryBlock(wo)}
-            </div>
-
+            <div>${renderConditionalHistoryBlock(wo)}</div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 text-xs text-slate-400">
               <div>Completed by: ${techLabel}</div>
               <div class="flex items-center space-x-2 text-[11px]">
@@ -2903,7 +2521,6 @@
       const subEl = document.getElementById("completedDetailSubtitle");
       const bodyEl = document.getElementById("completedOrderDetailBody");
       if (!bodyEl) return;
-
       const wo = (appData.completedWorkOrders || []).find(w => w.id === selectedCompletedOrderId);
       if (!wo) {
         titleEl.innerText = "Completed Work Order Details";
@@ -2911,10 +2528,8 @@
         bodyEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">Selected completed work order could not be found.</div>`;
         return;
       }
-
       titleEl.innerText = `Work Order #${wo.id} — ${wo.title}`;
       subEl.innerText = `Completed ${wo.completedAt || ''}`.trim();
-
       bodyEl.innerHTML = `
         <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-4">
           <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
@@ -2924,15 +2539,10 @@
             </div>
             <span class="px-2.5 py-1 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">COMPLETED</span>
           </div>
-
           ${wo.description ? `<div class="p-3 bg-slate-800/80 border border-slate-700/60 rounded-xl text-xs text-slate-200"><strong class="uppercase text-[10px] tracking-wider block text-slate-400 mb-1">Description</strong>${escapeHtml(wo.description)}</div>` : ''}
-
           ${wo.notes ? `<div class="p-3 bg-blue-950/30 border border-blue-800/50 rounded-xl text-xs text-blue-200"><strong class="uppercase text-[10px] tracking-wider block text-blue-400 mb-1">Repair Note</strong>${escapeHtml(wo.notes)}</div>` : ''}
-
           ${wo.holdReason ? `<div class="p-3 bg-rose-950/40 border border-rose-800/50 rounded-xl text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400 mb-1">Hold Reason</strong>${escapeHtml(wo.holdReason)}</div>` : ''}
-
           ${renderConditionalHistoryBlock(wo)}
-
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs">
             <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
               <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Priority</span>
@@ -2959,9 +2569,7 @@
     function getPMItems(pm) {
       return Array.isArray(pm.items) && pm.items.length
         ? pm.items
-        : String(pm.instructions || "").split(/
-?
-/).map(s => s.trim()).filter(Boolean);
+        : String(pm.instructions || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     }
 
     function togglePMItem(pmId, idx) {
@@ -2982,7 +2590,6 @@
       if (!rawItems.length) {
         return `<p class="text-xs text-slate-500 italic">No checklist items listed.</p>`;
       }
-
       const checkedMap = pm.checkedItems || {};
       return `<ul class="space-y-1.5 text-xs text-slate-200">${rawItems.map((item, idx) => {
         const isChecked = Boolean(checkedMap[idx]);
@@ -2999,12 +2606,10 @@
     function renderPMs() {
       const listEl = document.getElementById("pmScheduleList");
       if (!listEl) return;
-
       if (!appData.pmSchedules.length) {
         listEl.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-800/40 rounded-xl border border-slate-800">No PM checklists created yet.</div>`;
         return;
       }
-
       listEl.innerHTML = appData.pmSchedules.map(pm => `
         <div class="bg-slate-800 border border-slate-700/70 rounded-xl p-4 space-y-3">
           <div class="flex items-start justify-between">
@@ -3025,22 +2630,18 @@
     function renderChiefPMPage() {
       const listEl = document.getElementById("chiefPMTrackingList");
       if (!listEl) return;
-
       if (!appData.pmSchedules.length) {
         listEl.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No PM checklists created yet. Click "New PM Checklist" to add one.</div>`;
         return;
       }
-
       listEl.innerHTML = appData.pmSchedules.map(pm => {
         const items = getPMItems(pm);
         const checkedMap = pm.checkedItems || {};
         const doneCount = items.filter((_, idx) => Boolean(checkedMap[idx])).length;
         const isComplete = items.length > 0 && doneCount === items.length;
-
         const statusBadge = isComplete
           ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">COMPLETED (${doneCount}/${items.length})</span>`
           : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">IN TRACKING (${doneCount}/${items.length})</span>`;
-
         return `
           <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3">
             <div class="flex items-start justify-between gap-2">
@@ -3076,17 +2677,10 @@
           ticket.assignedTech = profile.name;
         }
         saveData();
-
         await sb
           .from('tickets')
-          .update({
-            status: newStatus,
-            assigned_to: ticket.assignedTech,
-            repair_note: ticket.notes,
-            started_at: newStatus === 'In Progress' ? new Date().toISOString() : undefined
-          })
+          .update({ status: newStatus, assigned_to: ticket.assignedTech, repair_note: ticket.notes, started_at: newStatus === 'In Progress' ? new Date().toISOString() : undefined })
           .eq('id', id);
-
         refreshCurrentViews();
       }
     }
@@ -3108,28 +2702,22 @@
     }
 
     async function confirmHoldAction() {
-      const id = parseInt(document.getElementById("holdTicketId").value);
+      const id = parseInt(document.getElementById("holdTicketId").value, 10);
       const reason = document.getElementById("holdReasonText").value.trim();
       if (!reason) {
         alert("Please provide a reason for placing this work order on hold.");
         return;
       }
-
       const ticket = appData.workOrders.find(w => w.id === id);
       if (ticket) {
         ticket.status = "On Hold";
         ticket.holdReason = reason;
         saveData();
         closeHoldModal();
-
         await sb
           .from('tickets')
-          .update({
-            status: 'On Hold',
-            repair_note: reason
-          })
+          .update({ status: 'On Hold', repair_note: reason })
           .eq('id', id);
-
         refreshCurrentViews();
       }
     }
@@ -3146,25 +2734,14 @@
       const title = document.getElementById("woTitle").value.trim();
       const priority = document.getElementById("woPriority").value;
       const desc = document.getElementById("woDescription").value.trim();
-
       const { data, error } = await sb
         .from('tickets')
-        .insert([
-          {
-            room_id: loc,
-            title: title,
-            description: desc,
-            status: 'Open'
-          }
-        ])
+        .insert([{ room_id: loc, title: title, description: desc, status: 'Open' }])
         .select();
-
       if (error) {
         console.error("Supabase insert error:", error);
       }
-
       const generatedId = (data && data[0]) ? data[0].id : Math.floor(100 + Math.random() * 900);
-
       const newTicket = {
         id: generatedId,
         location: loc,
@@ -3179,7 +2756,6 @@
         holdReason: "",
         createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
       };
-
       appData.workOrders.unshift(newTicket);
       saveData();
       closeNewWorkOrderModal();
@@ -3192,25 +2768,14 @@
       const loc = document.getElementById("intakeLocation").value.trim();
       const issue = document.getElementById("intakeTitle").value.trim();
       if (!loc || !issue) return;
-
       const { data, error } = await sb
         .from('tickets')
-        .insert([
-          {
-            room_id: loc,
-            title: issue,
-            description: '',
-            status: 'Open'
-          }
-        ])
+        .insert([{ room_id: loc, title: issue, description: '', status: 'Open' }])
         .select();
-
       if (error) {
         console.error("Supabase intake insert error:", error);
       }
-
       const generatedId = (data && data[0]) ? data[0].id : Math.floor(100 + Math.random() * 900);
-
       const newTicket = {
         id: generatedId,
         location: loc,
@@ -3225,27 +2790,20 @@
         holdReason: "",
         createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
       };
-
       appData.workOrders.unshift(newTicket);
       saveData();
-
       document.getElementById("intakeLocation").value = "";
       document.getElementById("intakeTitle").value = "";
-
       const statusEl = document.getElementById("intakeStatus");
       statusEl.textContent = `Work order submitted for ${loc}.`;
       statusEl.classList.remove("hidden");
-
       refreshCurrentViews();
     }
 
     function handleCreatePM(e) {
       e.preventDefault();
       const rawInstructions = document.getElementById("pmInstructions").value.trim();
-      const items = rawInstructions.split(/
-?
-/).map(s => s.trim()).filter(Boolean);
-
+      const items = rawInstructions.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
       const newPM = {
         id: Date.now(),
         title: document.getElementById("pmTitle").value.trim(),
@@ -3256,7 +2814,6 @@
         items,
         checkedItems: {}
       };
-
       appData.pmSchedules.unshift(newPM);
       saveData();
       closeNewPMModal();
