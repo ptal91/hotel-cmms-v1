@@ -196,7 +196,7 @@
             </div>
             <div>
               <h3 class="text-sm font-bold text-white">Shop Inventory</h3>
-              <p class="text-xs text-slate-400 mt-1">Check parts stock levels, quick adjustments & log audits</p>
+              <p class="text-xs text-slate-400 mt-1">Check parts stock levels, scan barcodes, & log audits</p>
             </div>
             <div class="text-xs font-semibold text-amber-400 flex items-center space-x-1.5 pt-1 border-t border-slate-700/50">
               <span>Open Parts Inventory</span>
@@ -208,27 +208,40 @@
 
       <!-- STANDALONE INVENTORY PAGE & AUDIT LOG -->
       <section id="viewInventoryPage" class="hidden space-y-6">
-        <div class="flex items-center justify-between bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4">
           <div>
             <h3 class="text-base font-bold text-white">Shop Inventory & Parts Stock</h3>
-            <p class="text-xs text-slate-400">Quick stock updates, running low alerts, and stock audit logs</p>
+            <p class="text-xs text-slate-400">Scan barcodes, add items, adjust stock, and review audit logs</p>
           </div>
-          <button type="button" onclick="backToTechDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
-            <i class="fa-solid fa-arrow-left"></i>
-            <span>Back to Dashboard</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openBarcodeScannerModal('inventory')" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-md shadow-indigo-600/20">
+              <i class="fa-solid fa-barcode"></i>
+              <span>Scan Barcode</span>
+            </button>
+            <button type="button" onclick="openAddInventoryModal()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-md shadow-emerald-600/20">
+              <i class="fa-solid fa-plus"></i>
+              <span>Add Item</span>
+            </button>
+            <button type="button" onclick="backToTechDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div class="lg:col-span-2 bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-4 shadow-xl">
-            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
               <div>
                 <h4 class="text-sm font-bold text-white">Parts On Hand</h4>
                 <p id="inventoryLowSummaryText" class="text-xs text-amber-400 font-medium">0 Items Running Low</p>
               </div>
-              <button type="button" onclick="toggleInventoryLowFilter()" id="invFilterBtn" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold">
-                Show Low Stock Only
-              </button>
+              <div class="flex items-center gap-2">
+                <input type="text" id="inventorySearchInput" oninput="renderInventoryPage()" placeholder="Search name or barcode..." class="px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <button type="button" onclick="toggleInventoryLowFilter()" id="invFilterBtn" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold shrink-0">
+                  Show Low Stock Only
+                </button>
+              </div>
             </div>
 
             <div id="inventoryStockList" class="divide-y divide-slate-700/60"></div>
@@ -750,6 +763,118 @@
     </div>
   </div>
 
+  <!-- MODAL 5: ADD INVENTORY ITEM -->
+  <div id="addInventoryModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h3 class="text-base font-bold text-emerald-400">+ Add Inventory Item</h3>
+        <button type="button" onclick="closeAddInventoryModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form onsubmit="handleAddInventorySubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Part / Item Name *</label>
+          <input type="text" id="newInvName" required placeholder="e.g. 3/4 Brass Ball Valve" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Category</label>
+            <select id="newInvCategory" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="Plumbing">Plumbing</option>
+              <option value="Electrical">Electrical</option>
+              <option value="HVAC">HVAC</option>
+              <option value="Hardware">Hardware</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Barcode / SKU</label>
+            <div class="flex gap-1.5">
+              <input type="text" id="newInvBarcode" placeholder="Optional" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <button type="button" onclick="openBarcodeScannerModal('addItem')" title="Scan Barcode" class="px-2.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shrink-0">
+                <i class="fa-solid fa-barcode"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Initial Qty *</label>
+            <input type="number" id="newInvQty" min="0" value="1" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Low Stock Min *</label>
+            <input type="number" id="newInvMinQty" min="0" value="2" required class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="flex justify-end space-x-2 pt-2">
+          <button type="button" onclick="closeAddInventoryModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-md shadow-emerald-600/20">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 6: BARCODE SCANNER -->
+  <div id="barcodeScannerModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-barcode text-indigo-400 text-lg"></i>
+          <h3 class="text-base font-bold text-white">Scan Product Barcode</h3>
+        </div>
+        <button type="button" onclick="closeBarcodeScannerModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="relative bg-slate-950 border border-slate-700 rounded-xl overflow-hidden aspect-video flex items-center justify-center">
+          <video id="barcodeVideo" class="w-full h-full object-cover hidden" playsinline muted></video>
+          <div id="barcodeCameraStatus" class="p-4 text-center text-xs text-slate-400 space-y-1">
+            <i class="fa-solid fa-camera text-xl text-slate-500 block mb-1"></i>
+            <span>Initializing camera or use manual/scanner input below...</span>
+          </div>
+        </div>
+
+        <form onsubmit="handleManualBarcodeSubmit(event)" class="flex gap-2">
+          <input type="text" id="manualBarcodeInput" autofocus placeholder="Enter or scan barcode digits..." class="flex-1 px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold">
+            Lookup
+          </button>
+        </form>
+
+        <div id="barcodeMatchCard" class="hidden bg-slate-900/90 border border-slate-700 rounded-xl p-3.5 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <div>
+              <div id="barcodeMatchedName" class="font-bold text-white text-sm"></div>
+              <div id="barcodeMatchedMeta" class="text-slate-400 mt-0.5"></div>
+            </div>
+            <span id="barcodeMatchedQty" class="px-2.5 py-1 rounded-lg bg-slate-800 font-mono font-bold text-sm text-white"></span>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <button type="button" onclick="applyScannedBarcodeAction(1)" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-semibold">
+              +1 Stock In
+            </button>
+            <button type="button" onclick="applyScannedBarcodeAction(-1)" class="flex-1 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-lg font-semibold">
+              -1 Pull / Use
+            </button>
+          </div>
+        </div>
+
+        <div id="barcodeNotFoundBox" class="hidden bg-slate-900/90 border border-amber-500/40 rounded-xl p-3.5 space-y-2 text-xs">
+          <div class="text-amber-300 font-semibold">No item found with barcode <span id="barcodeUnknownValue" class="font-mono"></span>.</div>
+          <button type="button" onclick="createItemFromScannedBarcode()" class="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-semibold">
+            + Add New Item With This Barcode
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- APPLICATION SCRIPT & SUPABASE INTEGRATION -->
   <script>
     // Supabase Credentials
@@ -779,6 +904,13 @@
     let inventoryLowFilter = false;
     let customAddedPartIds = new Set();
 
+    // Barcode scanner state
+    let barcodeScannerMode = 'inventory';
+    let barcodeStream = null;
+    let barcodeScanTimer = null;
+    let matchedBarcodeItemId = null;
+    let lastScannedCode = '';
+
     const REPAIR_KEYWORDS = {
       toilet: ["Flush Valve", "Toilet Flapper", "Wax Ring & Bolts"],
       running: ["Flush Valve", "Toilet Flapper"],
@@ -797,12 +929,12 @@
       weeklyCompletions: {},
       pmSchedules: [],
       inventory: [
-        { id: "fv", name: "Flush Valve", category: "Plumbing", qty: 5, minQty: 2 },
-        { id: "tf", name: "Toilet Flapper", category: "Plumbing", qty: 2, minQty: 2 },
-        { id: "wr", name: "Wax Ring & Bolts", category: "Plumbing", qty: 4, minQty: 2 },
-        { id: "fc", name: "Faucet Cartridge", category: "Plumbing", qty: 1, minQty: 2 },
-        { id: "bat", name: "AA Batteries (Keycard Lock)", category: "Electrical", qty: 12, minQty: 6 },
-        { id: "ptac", name: "PTAC Filter", category: "HVAC", qty: 3, minQty: 4 }
+        { id: "fv", name: "Flush Valve", category: "Plumbing", qty: 5, minQty: 2, barcode: "" },
+        { id: "tf", name: "Toilet Flapper", category: "Plumbing", qty: 2, minQty: 2, barcode: "" },
+        { id: "wr", name: "Wax Ring & Bolts", category: "Plumbing", qty: 4, minQty: 2, barcode: "" },
+        { id: "fc", name: "Faucet Cartridge", category: "Plumbing", qty: 1, minQty: 2, barcode: "" },
+        { id: "bat", name: "AA Batteries (Keycard Lock)", category: "Electrical", qty: 12, minQty: 6, barcode: "" },
+        { id: "ptac", name: "PTAC Filter", category: "HVAC", qty: 3, minQty: 4, barcode: "" }
       ],
       auditLogs: []
     };
@@ -811,13 +943,17 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : cloneData(defaultData);
+        const inv = Array.isArray(parsed.inventory) && parsed.inventory.length
+          ? parsed.inventory.map(item => ({ ...item, barcode: item.barcode || "" }))
+          : cloneData(defaultData.inventory);
+
         return {
           profiles: Array.isArray(parsed.profiles) ? parsed.profiles : [],
           workOrders: Array.isArray(parsed.workOrders) ? parsed.workOrders : [],
           completedWorkOrders: Array.isArray(parsed.completedWorkOrders) ? parsed.completedWorkOrders : [],
           weeklyCompletions: parsed.weeklyCompletions && typeof parsed.weeklyCompletions === 'object' ? parsed.weeklyCompletions : {},
           pmSchedules: Array.isArray(parsed.pmSchedules) ? parsed.pmSchedules : [],
-          inventory: Array.isArray(parsed.inventory) && parsed.inventory.length ? parsed.inventory : cloneData(defaultData.inventory),
+          inventory: inv,
           auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : []
         };
       } catch (e) {
@@ -1303,7 +1439,6 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      // 1. Immediately render offline/local views so the UI never blocks
       refreshCurrentViews();
 
       const savedId = getSavedSession();
@@ -1312,7 +1447,6 @@
         if (cached) selectProfile(cached.id);
       }
 
-      // 2. Safely sync remote database without breaking execution
       fetchSupabaseData().catch(err => {
         console.warn("Initial network fetch warning:", err);
         updateSyncStatusBadge("Local Mode (Offline)", true);
@@ -1632,7 +1766,47 @@
       renderChiefPMPage();
     }
 
-    // INVENTORY & AUDIT FUNCTIONS
+    // INVENTORY, ADD ITEM & BARCODE SCANNER FUNCTIONS
+    function openAddInventoryModal(prefillBarcode = "") {
+      document.getElementById("newInvName").value = "";
+      document.getElementById("newInvCategory").value = "Plumbing";
+      document.getElementById("newInvBarcode").value = prefillBarcode || "";
+      document.getElementById("newInvQty").value = "1";
+      document.getElementById("newInvMinQty").value = "2";
+      document.getElementById("addInventoryModal").classList.remove("hidden");
+    }
+
+    function closeAddInventoryModal() {
+      document.getElementById("addInventoryModal").classList.add("hidden");
+    }
+
+    function handleAddInventorySubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById("newInvName").value.trim();
+      const category = document.getElementById("newInvCategory").value;
+      const barcode = document.getElementById("newInvBarcode").value.trim();
+      const qty = Math.max(0, parseInt(document.getElementById("newInvQty").value, 10) || 0);
+      const minQty = Math.max(0, parseInt(document.getElementById("newInvMinQty").value, 10) || 0);
+
+      if (!name) return;
+
+      const newItem = {
+        id: "inv_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        name,
+        category,
+        qty,
+        minQty,
+        barcode
+      };
+
+      appData.inventory.unshift(newItem);
+      logInventoryAudit(name, qty, "new_item", `Added to ${category}${barcode ? ` [${barcode}]` : ''}`);
+      saveData();
+      closeAddInventoryModal();
+      renderInventoryPage();
+      updateCounts();
+    }
+
     function adjustInventoryQty(itemId, delta, reason = "manual_tweak", detail = "Quick shelf count adjustment") {
       const item = appData.inventory.find(i => i.id === itemId);
       if (!item) return;
@@ -1660,7 +1834,17 @@
       const listEl = document.getElementById("inventoryStockList");
       if (!listEl) return;
 
-      const displayItems = inventoryLowFilter ? lowItems : appData.inventory;
+      const searchEl = document.getElementById("inventorySearchInput");
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : "";
+
+      let displayItems = inventoryLowFilter ? lowItems : appData.inventory;
+      if (query) {
+        displayItems = displayItems.filter(item =>
+          String(item.name || "").toLowerCase().includes(query) ||
+          String(item.category || "").toLowerCase().includes(query) ||
+          String(item.barcode || "").toLowerCase().includes(query)
+        );
+      }
 
       if (!displayItems.length) {
         listEl.innerHTML = `<div class="p-6 text-center text-slate-500 text-xs">No inventory items match filter.</div>`;
@@ -1670,8 +1854,9 @@
           return `
             <div class="py-3 flex items-center justify-between gap-3">
               <div>
-                <div class="flex items-center space-x-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <span class="font-bold text-sm text-white">${escapeHtml(item.name)}</span>
+                  ${item.barcode ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-900 text-indigo-300 border border-slate-700"><i class="fa-solid fa-barcode mr-1"></i>${escapeHtml(item.barcode)}</span>` : ''}
                   ${isLow ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/40">RUNNING LOW</span>` : ''}
                 </div>
                 <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(item.category)} • Min threshold: ${item.minQty}</div>
@@ -1716,6 +1901,144 @@
           </div>
         `;
       }).join('');
+    }
+
+    // BARCODE SCANNER MODAL & CAMERA DETECTION
+    function openBarcodeScannerModal(mode = 'inventory') {
+      barcodeScannerMode = mode;
+      matchedBarcodeItemId = null;
+      lastScannedCode = '';
+      document.getElementById("manualBarcodeInput").value = "";
+      document.getElementById("barcodeMatchCard").classList.add("hidden");
+      document.getElementById("barcodeNotFoundBox").classList.add("hidden");
+      document.getElementById("barcodeScannerModal").classList.remove("hidden");
+      startBarcodeCamera();
+    }
+
+    function closeBarcodeScannerModal() {
+      stopBarcodeCamera();
+      document.getElementById("barcodeScannerModal").classList.add("hidden");
+    }
+
+    function stopBarcodeCamera() {
+      if (barcodeScanTimer) {
+        clearInterval(barcodeScanTimer);
+        barcodeScanTimer = null;
+      }
+      const videoEl = document.getElementById("barcodeVideo");
+      if (videoEl) {
+        videoEl.classList.add("hidden");
+        videoEl.srcObject = null;
+      }
+      if (barcodeStream) {
+        barcodeStream.getTracks().forEach(track => track.stop());
+        barcodeStream = null;
+      }
+    }
+
+    async function startBarcodeCamera() {
+      const statusEl = document.getElementById("barcodeCameraStatus");
+      const videoEl = document.getElementById("barcodeVideo");
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.innerHTML = `<i class="fa-solid fa-barcode text-xl text-slate-500 block mb-1"></i><span>Camera unavailable here. Type or scan a barcode below.</span>`;
+        return;
+      }
+
+      try {
+        statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-xl text-indigo-400 block mb-1"></i><span>Starting camera...</span>`;
+        barcodeStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } }
+        });
+
+        videoEl.srcObject = barcodeStream;
+        await videoEl.play();
+        videoEl.classList.remove("hidden");
+        statusEl.classList.add("hidden");
+
+        if ("BarcodeDetector" in window) {
+          const detector = new window.BarcodeDetector({
+            formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "qr_code"]
+          });
+
+          barcodeScanTimer = setInterval(async () => {
+            if (videoEl.readyState < 2) return;
+            try {
+              const barcodes = await detector.detect(videoEl);
+              if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+                const code = String(barcodes[0].rawValue).trim();
+                if (code) {
+                  handleDetectedBarcode(code);
+                }
+              }
+            } catch (_) {
+              // Ignore transient frame detection errors
+            }
+          }, 350);
+        } else {
+          statusEl.classList.remove("hidden");
+          statusEl.innerHTML = `<i class="fa-solid fa-camera text-xl text-indigo-400 block mb-1"></i><span>Camera active. Enter barcode below or use a scanner keyboard.</span>`;
+        }
+      } catch (err) {
+        statusEl.classList.remove("hidden");
+        statusEl.innerHTML = `<i class="fa-solid fa-barcode text-xl text-amber-400 block mb-1"></i><span>Camera blocked or unavailable (${escapeHtml(err.message || "HTTPS/permission needed")}). Enter barcode below.</span>`;
+      }
+    }
+
+    function handleManualBarcodeSubmit(e) {
+      e.preventDefault();
+      const code = document.getElementById("manualBarcodeInput").value.trim();
+      if (!code) return;
+      handleDetectedBarcode(code);
+    }
+
+    function handleDetectedBarcode(code) {
+      lastScannedCode = code;
+      document.getElementById("manualBarcodeInput").value = code;
+
+      if (barcodeScannerMode === 'addItem') {
+        document.getElementById("newInvBarcode").value = code;
+        closeBarcodeScannerModal();
+        return;
+      }
+
+      const item = appData.inventory.find(i => String(i.barcode || "").trim().toLowerCase() === code.toLowerCase());
+      const matchCard = document.getElementById("barcodeMatchCard");
+      const notFoundBox = document.getElementById("barcodeNotFoundBox");
+
+      if (item) {
+        matchedBarcodeItemId = item.id;
+        document.getElementById("barcodeMatchedName").textContent = item.name;
+        document.getElementById("barcodeMatchedMeta").textContent = `${item.category} • Barcode: ${item.barcode}`;
+        document.getElementById("barcodeMatchedQty").textContent = `Qty: ${item.qty}`;
+        matchCard.classList.remove("hidden");
+        notFoundBox.classList.add("hidden");
+      } else {
+        matchedBarcodeItemId = null;
+        document.getElementById("barcodeUnknownValue").textContent = code;
+        matchCard.classList.add("hidden");
+        notFoundBox.classList.remove("hidden");
+      }
+    }
+
+    function applyScannedBarcodeAction(delta) {
+      if (!matchedBarcodeItemId) return;
+      const item = appData.inventory.find(i => i.id === matchedBarcodeItemId);
+      adjustInventoryQty(
+        matchedBarcodeItemId,
+        delta,
+        delta > 0 ? "barcode_restock" : "barcode_pull",
+        `Scanned barcode ${lastScannedCode}`
+      );
+      if (item) {
+        document.getElementById("barcodeMatchedQty").textContent = `Qty: ${item.qty}`;
+      }
+    }
+
+    function createItemFromScannedBarcode() {
+      const code = lastScannedCode;
+      closeBarcodeScannerModal();
+      openAddInventoryModal(code);
     }
 
     // TICKET COMPLETION MODAL & PARTS SELECTION
