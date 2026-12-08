@@ -196,7 +196,7 @@
             </div>
             <div>
               <h3 class="text-sm font-bold text-white">Shop Inventory</h3>
-              <p class="text-xs text-slate-400 mt-1">Check parts stock levels, scan barcodes, & log audits</p>
+              <p class="text-xs text-slate-400 mt-1">Check parts stock levels, scan barcodes, &amp; log audits</p>
             </div>
             <div class="text-xs font-semibold text-amber-400 flex items-center space-x-1.5 pt-1 border-t border-slate-700/50">
               <span>Open Parts Inventory</span>
@@ -210,7 +210,7 @@
       <section id="viewInventoryPage" class="hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4">
           <div>
-            <h3 class="text-base font-bold text-white">Shop Inventory & Parts Stock</h3>
+            <h3 class="text-base font-bold text-white">Shop Inventory &amp; Parts Stock</h3>
             <p class="text-xs text-slate-400">Scan barcodes, add items, adjust stock, and review audit logs</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -523,11 +523,11 @@
               <span id="chiefPMCompletionRatio" class="text-2xl font-black text-white">0/0</span>
             </div>
             <div>
-              <h3 class="text-sm font-bold text-white">PM Checklists & Tracking</h3>
+              <h3 class="text-sm font-bold text-white">PM Checklists &amp; Tracking</h3>
               <p class="text-xs text-slate-400 mt-1">Create PM checklists and track completion status</p>
             </div>
             <div class="text-xs font-semibold text-emerald-400 flex items-center space-x-1.5 pt-1 border-t border-slate-700/50">
-              <span>Manage & Track PMs</span>
+              <span>Manage &amp; Track PMs</span>
               <i class="fa-solid fa-arrow-right"></i>
             </div>
           </div>
@@ -557,7 +557,7 @@
         <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
           <div class="flex items-center justify-between border-b border-slate-700 pb-4">
             <div>
-              <h3 class="text-base font-bold text-white">Technician Profiles & Work Orders</h3>
+              <h3 class="text-base font-bold text-white">Technician Profiles &amp; Work Orders</h3>
               <p class="text-xs text-slate-400">Select In Progress, On Hold, or Completed under any tech to view details</p>
             </div>
             <button type="button" onclick="backToManagerDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
@@ -593,8 +593,8 @@
         <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-5 shadow-xl">
           <div class="flex items-center justify-between border-b border-slate-700 pb-4">
             <div>
-              <h3 class="text-base font-bold text-white">PM Checklists & Completion Tracking</h3>
-              <p class="text-xs text-slate-400">Create PM checklists and track item & completion status</p>
+              <h3 class="text-base font-bold text-white">PM Checklists &amp; Completion Tracking</h3>
+              <p class="text-xs text-slate-400">Create PM checklists and track item &amp; completion status</p>
             </div>
             <div class="flex items-center space-x-2">
               <button type="button" onclick="openNewPMModal()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-md shadow-emerald-600/20">
@@ -718,7 +718,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Location / Target Equipment</label>
-          <input type="text" id="pmLocation" placeholder="e.g. 3rd Floor Guest Rooms & Mechanical Room" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          <input type="text" id="pmLocation" placeholder="e.g. 3rd Floor Guest Rooms &amp; Mechanical Room" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none">
         </div>
 
         <div>
@@ -767,7 +767,7 @@
           No Parts Used
         </button>
         <button type="button" onclick="executeTicketCompletion(true)" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-md shadow-emerald-600/20">
-          Complete & Deduct Parts
+          Complete &amp; Deduct Parts
         </button>
       </div>
     </div>
@@ -887,9 +887,10 @@
 
   <!-- APPLICATION SCRIPT & SUPABASE INTEGRATION -->
   <script>
-    // Supabase Credentials
+    // Supabase Credentials & Property Scope
     const SUPABASE_URL = 'https://xgrovltfzxgykldqapld.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_SzDQ8-42eOS-6_dgH_Q4SA_BAt-1h2G';
+    const ACTIVE_PROPERTY_ID = 'default_property';
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
@@ -931,6 +932,13 @@
       keycard: ["AA Batteries (Keycard Lock)", "Latch Bolt Assembly"],
       hvac: ["PTAC Filter", "Wall Thermostat", "Capacitor"],
       ptac: ["PTAC Filter", "Wall Thermostat"]
+    };
+
+    const TRADE_KEYWORDS = {
+      Plumbing: ["plumb", "pipe", "leak", "leaking", "faucet", "sink", "toilet", "flush", "flapper", "drain", "p-trap", "valve", "wax ring", "water", "clog", "shower"],
+      Electrical: ["electric", "electrical", "outlet", "receptacle", "breaker", "gfci", "switch", "light", "fixture", "bulb", "ballast", "spark", "power", "wire", "wiring", "voltage"],
+      HVAC: ["hvac", "ptac", "thermostat", "ac", "a/c", "air", "heat", "heating", "cool", "cooling", "filter", "fan", "blower", "coil", "vent"],
+      Hardware: ["lock", "keycard", "door", "hinge", "handle", "latch", "bolt", "striker", "closer", "trim", "cabinet", "drawer", "caulk"]
     };
 
     const defaultData = {
@@ -1002,23 +1010,60 @@
       el.className = isError ? "text-rose-400 font-medium" : "text-emerald-400 font-medium";
     }
 
+    async function syncInventoryItem(item) {
+      saveData();
+      const { error } = await sb.from('inventory').upsert({
+        id: item.id,
+        property_id: ACTIVE_PROPERTY_ID,
+        name: item.name,
+        category: item.category || 'General',
+        qty: item.qty,
+        min_qty: item.minQty,
+        barcode: item.barcode || '',
+        updated_at: new Date().toISOString()
+      });
+      if (error) console.error('Inventory sync error:', error);
+    }
+
+    async function syncAuditEntry(entry) {
+      const { error } = await sb.from('inventory_audit_logs').insert({
+        id: entry.id,
+        property_id: ACTIVE_PROPERTY_ID,
+        time_label: entry.time,
+        item_name: entry.itemName,
+        delta: entry.delta,
+        reason: entry.reason,
+        detail: entry.detail || ''
+      });
+      if (error) console.error('Audit log sync error:', error);
+    }
+
     function logInventoryAudit(itemName, delta, reason, detail) {
-      appData.auditLogs.unshift({
+      const entry = {
+        id: "aud_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
         itemName,
         delta,
         reason,
         detail
-      });
+      };
+      appData.auditLogs.unshift(entry);
       if (appData.auditLogs.length > 50) appData.auditLogs.pop();
+      saveData();
+      syncAuditEntry(entry);
     }
 
-    function clearInventoryAuditLogs() {
+    async function clearInventoryAuditLogs() {
       if (!appData.auditLogs.length) return;
       if (confirm("Clear all recent inventory audit logs?")) {
         appData.auditLogs = [];
         saveData();
         renderInventoryAuditList();
+        const { error } = await sb
+          .from('inventory_audit_logs')
+          .delete()
+          .eq('property_id', ACTIVE_PROPERTY_ID);
+        if (error) console.error('Audit log clear error:', error);
       }
     }
 
@@ -1091,13 +1136,17 @@
 
     async function fetchSupabaseData() {
       try {
-        const [ticketsRes, profilesRes] = await Promise.all([
+        const [ticketsRes, profilesRes, invRes, auditRes] = await Promise.all([
           sb.from('tickets').select('*').order('created_at', { ascending: false }),
-          sb.from('profiles').select('*').order('created_at', { ascending: true })
+          sb.from('profiles').select('*').order('created_at', { ascending: true }),
+          sb.from('inventory').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('name', { ascending: true }),
+          sb.from('inventory_audit_logs').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('created_at', { ascending: false }).limit(50)
         ]);
 
         if (ticketsRes.error) throw ticketsRes.error;
         if (profilesRes.error) console.warn("Profiles fetch warning:", profilesRes.error.message);
+        if (invRes.error) console.warn("Inventory fetch warning:", invRes.error.message);
+        if (auditRes.error) console.warn("Audit logs fetch warning:", auditRes.error.message);
 
         if (profilesRes.data && profilesRes.data.length > 0) {
           appData.profiles = profilesRes.data.map(p => ({
@@ -1108,6 +1157,28 @@
             onDuty: p.on_duty,
             isIntakeProfile: p.position === 'Intake',
             isChiefProfile: p.position === 'Chief Engineer'
+          }));
+        }
+
+        if (!invRes.error && Array.isArray(invRes.data)) {
+          appData.inventory = invRes.data.map(row => ({
+            id: row.id,
+            name: row.name,
+            category: row.category || 'General',
+            qty: Number(row.qty) || 0,
+            minQty: Number(row.min_qty) || 0,
+            barcode: row.barcode || ''
+          }));
+        }
+
+        if (!auditRes.error && Array.isArray(auditRes.data)) {
+          appData.auditLogs = auditRes.data.map(row => ({
+            id: row.id,
+            time: row.time_label || '',
+            itemName: row.item_name,
+            delta: Number(row.delta) || 0,
+            reason: row.reason,
+            detail: row.detail || ''
           }));
         }
 
@@ -1182,6 +1253,12 @@
           fetchSupabaseData();
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
+          fetchSupabaseData();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory' }, () => {
+          fetchSupabaseData();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory_audit_logs' }, () => {
           fetchSupabaseData();
         })
         .subscribe((status) => {
@@ -1867,7 +1944,7 @@
       document.getElementById("addInventoryModal").classList.add("hidden");
     }
 
-    function handleAddInventorySubmit(e) {
+    async function handleAddInventorySubmit(e) {
       e.preventDefault();
       const name = document.getElementById("newInvName").value.trim();
       const category = document.getElementById("newInvCategory").value;
@@ -1890,29 +1967,34 @@
       if (barcode) {
         saveLearnedUpc(barcode, name, category);
       }
-      logInventoryAudit(name, qty, "new_item", `Added to ${category}${barcode ? ` [${barcode}]` : ''}`);
-      saveData();
       closeAddInventoryModal();
+      await syncInventoryItem(newItem);
+      logInventoryAudit(name, qty, "new_item", `Added to ${category}${barcode ? ` [${barcode}]` : ''}`);
       renderInventoryPage();
       updateCounts();
     }
 
-    function clearAllInventoryItems() {
+    async function clearAllInventoryItems() {
       if (confirm("Clear all parts from shop inventory? This cannot be undone.")) {
         appData.inventory = [];
-        logInventoryAudit("Shop Inventory", 0, "clear_all", "Cleared all inventory items");
         saveData();
         renderInventoryPage();
         updateCounts();
+        const { error } = await sb
+          .from('inventory')
+          .delete()
+          .eq('property_id', ACTIVE_PROPERTY_ID);
+        if (error) console.error('Inventory clear error:', error);
+        logInventoryAudit("Shop Inventory", 0, "clear_all", "Cleared all inventory items");
       }
     }
 
-    function adjustInventoryQty(itemId, delta, reason = "manual_tweak", detail = "Quick shelf count adjustment") {
+    async function adjustInventoryQty(itemId, delta, reason = "manual_tweak", detail = "Quick shelf count adjustment") {
       const item = appData.inventory.find(i => i.id === itemId);
       if (!item) return;
       item.qty = Math.max(0, item.qty + delta);
+      await syncInventoryItem(item);
       logInventoryAudit(item.name, delta, reason, detail);
-      saveData();
       renderInventoryPage();
       updateCounts();
     }
@@ -2136,10 +2218,10 @@
       }
     }
 
-    function applyScannedBarcodeAction(delta) {
+    async function applyScannedBarcodeAction(delta) {
       if (!matchedBarcodeItemId) return;
       const item = appData.inventory.find(i => i.id === matchedBarcodeItemId);
-      adjustInventoryQty(
+      await adjustInventoryQty(
         matchedBarcodeItemId,
         delta,
         delta > 0 ? "barcode_restock" : "barcode_pull",
@@ -2156,23 +2238,90 @@
       openAddInventoryModal(code);
     }
 
-    // TICKET COMPLETION MODAL & PARTS SELECTION
-    function getLikelyInventoryItems(ticket) {
-      const text = `${ticket.title} ${ticket.description || ''}`.toLowerCase();
-      const names = new Set();
+    // TICKET COMPLETION MODAL & TRADE-SCOPED LIKELY PARTS
+    function detectTicketTrade(ticket) {
+      const text = `${ticket.title || ""} ${ticket.description || ""} ${ticket.location || ""}`.toLowerCase();
+      let bestTrade = null;
+      let bestScore = 0;
 
-      for (const [key, list] of Object.entries(REPAIR_KEYWORDS)) {
-        if (text.includes(key)) {
-          list.forEach(n => names.add(n));
+      for (const [trade, words] of Object.entries(TRADE_KEYWORDS)) {
+        const score = words.reduce((count, word) => count + (text.includes(word) ? 1 : 0), 0);
+        if (score > bestScore) {
+          bestScore = score;
+          bestTrade = trade;
         }
       }
 
-      customAddedPartIds.forEach(id => {
-        const item = appData.inventory.find(i => i.id === id);
-        if (item) names.add(item.name);
+      return bestScore > 0 ? bestTrade : null;
+    }
+
+    function getLikelyInventoryItems(ticket) {
+      const text = `${ticket.title || ""} ${ticket.description || ""} ${ticket.location || ""}`.toLowerCase();
+      const detectedTrade = detectTicketTrade(ticket);
+      const candidateNames = new Set();
+
+      for (const [keyword, partList] of Object.entries(REPAIR_KEYWORDS)) {
+        if (text.includes(keyword)) {
+          partList.forEach(name => candidateNames.add(name));
+        }
+      }
+
+      appData.inventory.forEach(item => {
+        const itemNameLower = String(item.name || "").toLowerCase();
+        const significantTokens = itemNameLower
+          .split(/[^a-z0-9]+/)
+          .filter(token => token.length >= 4 && !["with", "from", "part", "unit", "kit"].includes(token));
+
+        if (significantTokens.some(token => text.includes(token))) {
+          candidateNames.add(item.name);
+        }
       });
 
-      return appData.inventory.filter(i => names.has(i.name));
+      customAddedPartIds.forEach(id => {
+        const item = appData.inventory.find(i => i.id === id);
+        if (item) candidateNames.add(item.name);
+      });
+
+      return appData.inventory.filter(item => {
+        if (!candidateNames.has(item.name)) return false;
+        if (detectedTrade && item.category && item.category !== detectedTrade && !customAddedPartIds.has(item.id)) {
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function openTicketLikelyParts(ticketId) {
+      const ticket = appData.workOrders.find(w => w.id === ticketId);
+      if (!ticket) return;
+
+      activeCompletingTicketId = ticketId;
+      customAddedPartIds.clear();
+
+      const trade = detectTicketTrade(ticket);
+      const titleEl = document.getElementById("completionModalTitle");
+      const subEl = document.getElementById("completionModalSubtitle");
+      if (titleEl) {
+        titleEl.innerText = `Likely Parts — #${ticket.id}: ${ticket.location}`;
+      }
+      if (subEl) {
+        subEl.innerText = trade
+          ? `Filtered for ${trade} • ${ticket.title}`
+          : ticket.title;
+      }
+
+      const selectEl = document.getElementById("extraPartSelect");
+      if (selectEl) {
+        const filteredStock = trade
+          ? appData.inventory.filter(i => !i.category || i.category === trade || i.category === "General")
+          : appData.inventory;
+
+        selectEl.innerHTML = `<option value="">-- Add matching part from inventory --</option>` +
+          filteredStock.map(i => `<option value="${i.id}">${escapeHtml(i.name)} (${escapeHtml(i.category || "General")} • Stock: ${i.qty})</option>`).join('');
+      }
+
+      renderCompletionChecklist(ticket);
+      document.getElementById("partsCompletionModal").classList.remove("hidden");
     }
 
     function completeWorkOrder(id) {
@@ -2182,15 +2331,20 @@
       const ticket = appData.workOrders.find(w => w.id === id);
       if (!ticket) return;
 
+      const trade = detectTicketTrade(ticket);
       const titleEl = document.getElementById("completionModalTitle");
       const subEl = document.getElementById("completionModalSubtitle");
       if (titleEl) titleEl.innerText = `Complete #${ticket.id}: ${ticket.location}`;
-      if (subEl) subEl.innerText = ticket.title;
+      if (subEl) subEl.innerText = trade ? `${trade} • ${ticket.title}` : ticket.title;
 
       const selectEl = document.getElementById("extraPartSelect");
       if (selectEl) {
+        const filteredStock = trade
+          ? appData.inventory.filter(i => !i.category || i.category === trade || i.category === "General")
+          : appData.inventory;
+
         selectEl.innerHTML = `<option value="">-- Select part if needed --</option>` +
-          appData.inventory.map(i => `<option value="${i.id}">${escapeHtml(i.name)} (Stock: ${i.qty})</option>`).join('');
+          filteredStock.map(i => `<option value="${i.id}">${escapeHtml(i.name)} (${escapeHtml(i.category || "General")} • Stock: ${i.qty})</option>`).join('');
       }
 
       renderCompletionChecklist(ticket);
@@ -2213,7 +2367,7 @@
       if (!box) return;
 
       if (!likelyItems.length) {
-        box.innerHTML = `<p class="text-xs text-slate-400 italic">No keyword matches found in current stock list. Use dropdown below if parts were pulled.</p>`;
+        box.innerHTML = `<p class="text-xs text-slate-400 italic">No matching parts found for this ticket's details. Use dropdown below if parts were pulled.</p>`;
         return;
       }
 
@@ -2222,7 +2376,7 @@
           <label class="flex items-center space-x-2.5 cursor-pointer flex-1">
             <input type="checkbox" data-part-id="${item.id}" class="part-checkbox w-4 h-4 accent-emerald-500 rounded cursor-pointer">
             <span class="text-xs font-semibold text-white">${escapeHtml(item.name)}</span>
-            <span class="text-[11px] text-slate-400">(Stock: ${item.qty})</span>
+            <span class="text-[11px] text-slate-400">(${escapeHtml(item.category || "General")} • Stock: ${item.qty})</span>
           </label>
           <label class="flex items-center space-x-1.5 text-[11px] text-amber-300 cursor-pointer">
             <input type="checkbox" data-bad-id="${item.id}" class="bad-checkbox w-3.5 h-3.5 accent-amber-400 rounded cursor-pointer">
@@ -2250,6 +2404,8 @@
       const completedAtIso = new Date().toISOString();
 
       const partsUsedSummary = [];
+      const itemsToSync = [];
+      const auditsToLog = [];
 
       if (deductParts) {
         document.querySelectorAll(".part-checkbox").forEach(cb => {
@@ -2264,12 +2420,23 @@
             if (item) {
               const actualDeduct = Math.min(item.qty, totalPull);
               item.qty -= actualDeduct;
+              itemsToSync.push(item);
 
               if (usedQty > 0) {
-                logInventoryAudit(item.name, -usedQty, "ticket_used", `Ticket #${ticket.id} (${ticket.location})`);
+                auditsToLog.push({
+                  name: item.name,
+                  delta: -usedQty,
+                  reason: "ticket_used",
+                  detail: `Ticket #${ticket.id} (${ticket.location})`
+                });
               }
               if (badQty > 0) {
-                logInventoryAudit(item.name, -badQty, "defective_scrap", `Bad/extra pulled on Ticket #${ticket.id}`);
+                auditsToLog.push({
+                  name: item.name,
+                  delta: -badQty,
+                  reason: "defective_scrap",
+                  detail: `Bad/extra pulled on Ticket #${ticket.id}`
+                });
               }
 
               const label = badQty > 0
@@ -2302,6 +2469,13 @@
       appData.workOrders.splice(index, 1);
       saveData();
       closePartsCompletionModal();
+
+      for (const item of itemsToSync) {
+        await syncInventoryItem(item);
+      }
+      for (const a of auditsToLog) {
+        logInventoryAudit(a.name, a.delta, a.reason, a.detail);
+      }
 
       await sb
         .from('tickets')
@@ -2645,9 +2819,12 @@
 
             ${renderConditionalHistoryBlock(wo)}
 
-            <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-xs text-slate-400">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 text-xs text-slate-400">
               <div>Assigned: ${techLabel}</div>
-              <div class="flex items-center space-x-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openTicketLikelyParts(${wo.id})" class="px-2.5 py-1 bg-amber-600/20 hover:bg-amber-600/40 text-amber-300 rounded-lg text-[11px] font-semibold border border-amber-500/30">
+                  <i class="fa-solid fa-screwdriver-wrench mr-1"></i>Likely Parts
+                </button>
                 ${wo.status !== 'In Progress' ? `<button type="button" onclick="updateWorkOrderStatus(${wo.id}, 'In Progress')" class="px-2.5 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 rounded-lg text-[11px] font-semibold border border-blue-500/30">Start Work</button>` : ''}
                 ${wo.status !== 'On Hold' ? `<button type="button" onclick="triggerHoldModal(${wo.id})" class="px-2.5 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 rounded-lg text-[11px] font-semibold border border-rose-500/30">Hold</button>` : ''}
                 <button type="button" onclick="completeWorkOrder(${wo.id})" class="px-2.5 py-1 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 rounded-lg text-[11px] font-semibold border border-emerald-500/30">Complete</button>
@@ -2782,7 +2959,9 @@
     function getPMItems(pm) {
       return Array.isArray(pm.items) && pm.items.length
         ? pm.items
-        : String(pm.instructions || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        : String(pm.instructions || "").split(/
+?
+/).map(s => s.trim()).filter(Boolean);
     }
 
     function togglePMItem(pmId, idx) {
@@ -3063,7 +3242,9 @@
     function handleCreatePM(e) {
       e.preventDefault();
       const rawInstructions = document.getElementById("pmInstructions").value.trim();
-      const items = rawInstructions.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const items = rawInstructions.split(/
+?
+/).map(s => s.trim()).filter(Boolean);
 
       const newPM = {
         id: Date.now(),
