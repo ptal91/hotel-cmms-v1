@@ -224,7 +224,7 @@
             </button>
             <button type="button" onclick="clearAllInventoryItems()" class="px-3 py-2 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 rounded-xl text-xs font-semibold border border-rose-500/30 flex items-center space-x-1.5 transition-all">
               <i class="fa-solid fa-trash text-xs"></i>
-              <span>Clear All</span>
+              <span>Clear All Items</span>
             </button>
             <button type="button" onclick="backToTechDashboard()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
               <i class="fa-solid fa-arrow-left"></i>
@@ -252,10 +252,16 @@
           </div>
 
           <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-5 space-y-4 shadow-xl">
-            <h4 class="text-sm font-bold text-white border-b border-slate-700 pb-3 flex items-center justify-between">
-              <span>Recent Audit Logs</span>
-              <i class="fa-solid fa-clipboard-list text-slate-400"></i>
-            </h4>
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+              <h4 class="text-sm font-bold text-white">Recent Audit Logs</h4>
+              <div class="flex items-center space-x-2">
+                <button type="button" onclick="clearInventoryAuditLogs()" class="px-2.5 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 rounded-lg text-[11px] font-semibold border border-rose-500/30 transition-all flex items-center space-x-1">
+                  <i class="fa-solid fa-eraser text-[10px]"></i>
+                  <span>Clear Audit</span>
+                </button>
+                <i class="fa-solid fa-clipboard-list text-slate-400"></i>
+              </div>
+            </div>
             <div id="inventoryAuditList" class="space-y-2 text-xs max-h-96 overflow-y-auto pr-1"></div>
           </div>
         </div>
@@ -1004,6 +1010,15 @@
         detail
       });
       if (appData.auditLogs.length > 50) appData.auditLogs.pop();
+    }
+
+    function clearInventoryAuditLogs() {
+      if (!appData.auditLogs.length) return;
+      if (confirm("Clear all recent inventory audit logs?")) {
+        appData.auditLogs = [];
+        saveData();
+        renderInventoryAuditList();
+      }
     }
 
     async function fetchSupabaseData() {
