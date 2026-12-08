@@ -785,10 +785,7 @@
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Barcode / UPC / SKU</label>
           <div class="flex gap-1.5">
-            <input type="text" id="newInvBarcode" placeholder="Scan or enter UPC to auto-fill name..." class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-            <button type="button" onclick="lookupBarcodeForAddModal()" title="Lookup UPC" class="px-2.5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold shrink-0">
-              <i class="fa-solid fa-magnifying-glass"></i>
-            </button>
+            <input type="text" id="newInvBarcode" oninput="applyLearnedUpcToAddModal(this.value)" placeholder="Optional — remembered once saved" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
             <button type="button" onclick="openBarcodeScannerModal('addItem')" title="Scan Barcode" class="px-2.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shrink-0">
               <i class="fa-solid fa-barcode"></i>
             </button>
@@ -798,7 +795,7 @@
 
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1">Part / Item Name *</label>
-          <input type="text" id="newInvName" required placeholder="Auto-filled from UPC or type manually" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          <input type="text" id="newInvName" required placeholder="Type item name once to remember it" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
         </div>
 
         <div>
@@ -898,6 +895,7 @@
 
     const STORAGE_KEY = "v1_clean_v1";
     const SESSION_KEY = "cmms_active_profile_id";
+    const LEARNED_UPC_KEY = "cmms_learned_upc_v1";
 
     function cloneData(obj) {
       return JSON.parse(JSON.stringify(obj));
@@ -923,7 +921,6 @@
     let barcodeScanTimer = null;
     let matchedBarcodeItemId = null;
     let lastScannedCode = '';
-    let lastScannedLookupMatch = null;
 
     const REPAIR_KEYWORDS = {
       toilet: ["Flush Valve", "Toilet Flapper", "Wax Ring & Bolts"],
@@ -1025,98 +1022,71 @@
       }
     }
 
-    // UPC / BARCODE AUTO-LOOKUP HELPERS
-    function guessInventoryCategory(rawText = "") {
-      const t = String(rawText || "").toLowerCase();
-      if (/(valve|pvc|pex|pipe|faucet|flapper|wax ring|plumb|drain|sink|toilet|cartridge)/.test(t)) return "Plumbing";
-      if (/(breaker|wire|outlet|switch|bulb|led|battery|fuse|volt|electr)/.test(t)) return "Electrical";
-      if (/(filter|hvac|thermostat|coil|belt|blower|ptac|refrigerant)/.test(t)) return "HVAC";
-      if (/(screw|bolt|nut|anchor|hinge|bracket|nail|fastener|latch)/.test(t)) return "Hardware";
-      return "General";
+    // ONE-TIME LEARNED BARCODE MEMORY
+    function getLearnedUpcMap() {
+      try {
+        return JSON.parse(localStorage.getItem(LEARNED_UPC_KEY) || "{}");
+      } catch (_) {
+        return {};
+      }
     }
 
-    async function fetchProductByBarcode(code) {
-      const clean = String(code || "").trim();
-      if (!clean) return null;
+    function saveLearnedUpc(code, name, category) {
+      const cleanCode = String(code || "").trim();
+      const cleanName = String(name || "").trim();
+      if (!cleanCode || !cleanName) return;
 
-      // 1. Check existing local inventory first
-      const localMatch = appData.inventory.find(
-        i => String(i.barcode || "").trim().toLowerCase() === clean.toLowerCase()
+      const map = getLearnedUpcMap();
+      map[cleanCode] = {
+        name: cleanName,
+        category: category || "General"
+      };
+      localStorage.setItem(LEARNED_UPC_KEY, JSON.stringify(map));
+    }
+
+    function findRememberedItemByCode(code) {
+      const cleanCode = String(code || "").trim();
+      if (!cleanCode) return null;
+
+      const learned = getLearnedUpcMap()[cleanCode];
+      if (learned && learned.name) {
+        return { name: learned.name, category: learned.category || "General", source: "Remembered" };
+      }
+
+      const existing = appData.inventory.find(
+        i => String(i.barcode || "").trim().toLowerCase() === cleanCode.toLowerCase()
       );
-      if (localMatch) {
-        return { name: localMatch.name, category: localMatch.category, source: "Local Stock" };
-      }
-
-      // 2. Lookup via UPCitemdb trial endpoint
-      try {
-        const res = await fetch(`https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(clean)}`);
-        if (res.ok) {
-          const data = await res.json();
-          const item = data && Array.isArray(data.items) ? data.items[0] : null;
-          const title = item && (item.title || item.description);
-          if (title) {
-            return {
-              name: String(title).trim(),
-              category: guessInventoryCategory(`${title} ${item.category || ""}`),
-              source: "UPC Database"
-            };
-          }
-        }
-      } catch (_) {
-        // Fall through to secondary lookup
-      }
-
-      // 3. Fallback to Open Food Facts for household/consumable items
-      try {
-        const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(clean)}.json`);
-        if (res.ok) {
-          const data = await res.json();
-          const prod = data && data.product;
-          const name = prod && (prod.product_name || prod.generic_name);
-          if (name) {
-            return {
-              name: String(name).trim(),
-              category: guessInventoryCategory(`${name} ${prod.categories || ""}`),
-              source: "Open Product DB"
-            };
-          }
-        }
-      } catch (_) {
-        // Ignore network/CORS errors and fall back to manual entry
+      if (existing && existing.name) {
+        return { name: existing.name, category: existing.category || "General", source: "Inventory" };
       }
 
       return null;
     }
 
-    async function lookupBarcodeForAddModal(prefilledMatch = null) {
-      const barcodeInput = document.getElementById("newInvBarcode");
+    function applyLearnedUpcToAddModal(code) {
+      const cleanCode = String(code || "").trim();
       const nameInput = document.getElementById("newInvName");
       const catSelect = document.getElementById("newInvCategory");
       const statusEl = document.getElementById("upcLookupStatus");
-      const code = barcodeInput.value.trim();
+      if (!nameInput || !catSelect || !statusEl) return;
 
-      if (!code) return;
+      if (!cleanCode) {
+        statusEl.textContent = "";
+        statusEl.classList.add("hidden");
+        return;
+      }
 
-      if (prefilledMatch && prefilledMatch.name) {
-        if (!nameInput.value.trim()) nameInput.value = prefilledMatch.name;
-        if (prefilledMatch.category) catSelect.value = prefilledMatch.category;
-        statusEl.textContent = `Auto-filled via ${prefilledMatch.source}: ${prefilledMatch.name}`;
+      const known = findRememberedItemByCode(cleanCode);
+      if (known && known.name) {
+        nameInput.value = known.name;
+        if (known.category) catSelect.value = known.category;
+        statusEl.textContent = `${known.source}: ${known.name}`;
         statusEl.classList.remove("hidden");
         return;
       }
 
-      statusEl.textContent = `Looking up UPC ${code}...`;
+      statusEl.textContent = "New barcode — enter item name once and save to remember it.";
       statusEl.classList.remove("hidden");
-
-      const match = await fetchProductByBarcode(code);
-      if (match && match.name) {
-        nameInput.value = match.name;
-        catSelect.value = match.category;
-        statusEl.textContent = `Auto-filled via ${match.source}: ${match.name}`;
-      } else {
-        statusEl.textContent = `No UPC match found for ${code}. Enter item name manually.`;
-        nameInput.focus();
-      }
     }
 
     async function fetchSupabaseData() {
@@ -1877,9 +1847,9 @@
     }
 
     // INVENTORY, ADD ITEM & BARCODE SCANNER FUNCTIONS
-    function openAddInventoryModal(prefillBarcode = "", prefilledMatch = null) {
-      document.getElementById("newInvName").value = prefilledMatch && prefilledMatch.name ? prefilledMatch.name : "";
-      document.getElementById("newInvCategory").value = prefilledMatch && prefilledMatch.category ? prefilledMatch.category : "Plumbing";
+    function openAddInventoryModal(prefillBarcode = "") {
+      document.getElementById("newInvName").value = "";
+      document.getElementById("newInvCategory").value = "Plumbing";
       document.getElementById("newInvBarcode").value = prefillBarcode || "";
       document.getElementById("newInvQty").value = "1";
       document.getElementById("newInvMinQty").value = "2";
@@ -1889,7 +1859,7 @@
       document.getElementById("addInventoryModal").classList.remove("hidden");
 
       if (prefillBarcode) {
-        lookupBarcodeForAddModal(prefilledMatch);
+        applyLearnedUpcToAddModal(prefillBarcode);
       }
     }
 
@@ -1917,6 +1887,9 @@
       };
 
       appData.inventory.unshift(newItem);
+      if (barcode) {
+        saveLearnedUpc(barcode, name, category);
+      }
       logInventoryAudit(name, qty, "new_item", `Added to ${category}${barcode ? ` [${barcode}]` : ''}`);
       saveData();
       closeAddInventoryModal();
@@ -2040,7 +2013,6 @@
       barcodeScannerMode = mode;
       matchedBarcodeItemId = null;
       lastScannedCode = '';
-      lastScannedLookupMatch = null;
       document.getElementById("manualBarcodeInput").value = "";
       document.getElementById("barcodeMatchCard").classList.add("hidden");
       document.getElementById("barcodeNotFoundBox").classList.add("hidden");
@@ -2126,9 +2098,8 @@
       handleDetectedBarcode(code);
     }
 
-    async function handleDetectedBarcode(code) {
+    function handleDetectedBarcode(code) {
       lastScannedCode = code;
-      lastScannedLookupMatch = null;
       document.getElementById("manualBarcodeInput").value = code;
 
       if (barcodeScannerMode === 'addItem') {
@@ -2152,18 +2123,16 @@
       } else {
         matchedBarcodeItemId = null;
         document.getElementById("barcodeUnknownValue").textContent = code;
-        hintEl.textContent = "Checking UPC database...";
-        hintEl.classList.remove("hidden");
+        const remembered = findRememberedItemByCode(code);
+        if (remembered && remembered.name) {
+          hintEl.textContent = `Remembered item: ${remembered.name} (${remembered.category})`;
+          hintEl.classList.remove("hidden");
+        } else {
+          hintEl.textContent = "";
+          hintEl.classList.add("hidden");
+        }
         matchCard.classList.add("hidden");
         notFoundBox.classList.remove("hidden");
-
-        const lookup = await fetchProductByBarcode(code);
-        if (lastScannedCode === code && lookup && lookup.name) {
-          lastScannedLookupMatch = lookup;
-          hintEl.textContent = `Identified: ${lookup.name} (${lookup.category})`;
-        } else if (lastScannedCode === code) {
-          hintEl.textContent = "No external UPC match found; you can name it when adding.";
-        }
       }
     }
 
@@ -2183,9 +2152,8 @@
 
     function createItemFromScannedBarcode() {
       const code = lastScannedCode;
-      const prefilledMatch = lastScannedLookupMatch;
       closeBarcodeScannerModal();
-      openAddInventoryModal(code, prefilledMatch);
+      openAddInventoryModal(code);
     }
 
     // TICKET COMPLETION MODAL & PARTS SELECTION
