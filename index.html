@@ -48,21 +48,36 @@
         </button>
 
         <!-- PROFILE DROPDOWN MENU -->
-        <div id="profileDropdownMenu" class="hidden absolute right-0 mt-2 w-60 bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-3.5 space-y-3 z-50">
+        <div id="profileDropdownMenu" class="hidden absolute right-0 mt-2 w-64 bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-3.5 space-y-3 z-50">
           <div class="border-b border-slate-700/80 pb-2.5">
             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Logged in as</div>
             <div id="dropdownProfileName" class="text-sm font-bold text-white mt-0.5">User</div>
             <div id="dropdownProfilePosition" class="text-xs text-blue-400 font-medium">Staff</div>
           </div>
           <div class="space-y-1.5">
+            <button type="button" onclick="openProfileSettingsPage()" class="w-full px-3 py-2 bg-slate-700/70 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2">
+              <i class="fa-solid fa-gear text-blue-400"></i>
+              <span>Settings</span>
+            </button>
             <button type="button" onclick="logout()" class="w-full px-3 py-2 bg-slate-700/70 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2">
               <i class="fa-solid fa-right-from-bracket text-slate-400"></i>
               <span>Log Out</span>
             </button>
-            <button type="button" onclick="deleteActiveProfile()" class="w-full px-3 py-2 bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2">
+            <button type="button" id="deleteProfileTriggerBtn" onclick="armDeleteProfileConfirm(event)" class="w-full px-3 py-2 bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2">
               <i class="fa-solid fa-trash text-xs"></i>
               <span>Delete Profile</span>
             </button>
+            <div id="deleteProfileConfirmBox" class="hidden bg-rose-950/60 border border-rose-500/40 rounded-xl p-2.5 space-y-2">
+              <div class="text-[11px] font-semibold text-rose-200">Are you sure you want to delete this profile?</div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="confirmDeleteActiveProfile()" class="flex-1 py-1.5 px-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-lg text-[11px] font-bold transition-all">
+                  Confirm Delete
+                </button>
+                <button type="button" onclick="cancelDeleteProfileConfirm(event)" class="flex-1 py-1.5 px-2.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg text-[11px] font-semibold transition-all">
+                  Cancel
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -137,6 +152,71 @@
 
     <!-- 2. DASHBOARD CONTAINER -->
     <div id="dashboardContainer" class="hidden space-y-6">
+      <!-- PROFILE & PASSWORD SETTINGS VIEW -->
+      <section id="viewProfileSettings" class="hidden max-w-xl mx-auto bg-slate-800/90 border border-slate-700/80 rounded-2xl p-6 space-y-6 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-4">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-user-gear text-blue-400"></i>
+              <span>Profile &amp; Password Settings</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Update your username, role, or account password</p>
+          </div>
+          <button type="button" onclick="closeProfileSettingsPage()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back</span>
+          </button>
+        </div>
+
+        <!-- PROFILE DETAILS FORM -->
+        <form onsubmit="handleUpdateProfileDetails(event)" class="space-y-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Profile Details</div>
+          <div>
+            <label for="settingsUsername" class="block text-xs font-semibold text-slate-300 mb-1">Username *</label>
+            <input type="text" id="settingsUsername" required class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label for="settingsPosition" class="block text-xs font-semibold text-slate-300 mb-1">Position</label>
+            <select id="settingsPosition" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              <option value="Maintenance Technician">Maintenance Technician</option>
+              <option value="Chief Engineer">Chief Engineer</option>
+              <option value="Intake">Intake (Front Desk / Housekeeping / Staff)</option>
+            </select>
+          </div>
+          <p id="settingsProfileStatus" class="hidden text-xs font-medium"></p>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold transition-all shadow-md shadow-blue-600/20">
+              Save Profile Changes
+            </button>
+          </div>
+        </form>
+
+        <!-- CHANGE PASSWORD FORM -->
+        <form onsubmit="handleUpdatePassword(event)" class="space-y-4 pt-5 border-t border-slate-700/80">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Change Password</div>
+          <div>
+            <label for="settingsCurrentPassword" class="block text-xs font-semibold text-slate-300 mb-1">Current Password *</label>
+            <input type="password" id="settingsCurrentPassword" required autocomplete="current-password" placeholder="Enter current password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="settingsNewPassword" class="block text-xs font-semibold text-slate-300 mb-1">New Password *</label>
+              <input type="password" id="settingsNewPassword" required autocomplete="new-password" placeholder="Enter new password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+            <div>
+              <label for="settingsConfirmPassword" class="block text-xs font-semibold text-slate-300 mb-1">Confirm New Password *</label>
+              <input type="password" id="settingsConfirmPassword" required autocomplete="new-password" placeholder="Re-enter new password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+          </div>
+          <p id="settingsPasswordStatus" class="hidden text-xs font-medium"></p>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition-all shadow-md shadow-emerald-600/20">
+              Update Password
+            </button>
+          </div>
+        </form>
+      </section>
+
       <!-- MAINTENANCE TECH 3-TILE DASHBOARD -->
       <section id="viewTechDashboard" class="hidden space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -908,6 +988,7 @@
     let selectedTechSection = null;
     let selectedCompletedOrderId = null;
     let previousViewId = 'viewStatusOrdersPage';
+    let preSettingsViewId = null;
     let selectedHistoryLocation = '';
 
     // Inventory & Completion state
@@ -1017,16 +1098,44 @@
       }
     }
 
-    // PROFILE DROPDOWN CONTROLS
+    // PROFILE DROPDOWN & TWO-STEP DELETE CONTROLS
+    function resetDeleteConfirmUi() {
+      const confirmBox = document.getElementById("deleteProfileConfirmBox");
+      const triggerBtn = document.getElementById("deleteProfileTriggerBtn");
+      if (confirmBox) confirmBox.classList.add("hidden");
+      if (triggerBtn) triggerBtn.classList.remove("hidden");
+    }
+
     function toggleProfileDropdown(event) {
       if (event) event.stopPropagation();
       const menu = document.getElementById("profileDropdownMenu");
-      if (menu) menu.classList.toggle("hidden");
+      if (!menu) return;
+      const willOpen = menu.classList.contains("hidden");
+      resetDeleteConfirmUi();
+      if (willOpen) {
+        menu.classList.remove("hidden");
+      } else {
+        menu.classList.add("hidden");
+      }
     }
 
     function closeProfileDropdown() {
       const menu = document.getElementById("profileDropdownMenu");
       if (menu) menu.classList.add("hidden");
+      resetDeleteConfirmUi();
+    }
+
+    function armDeleteProfileConfirm(event) {
+      if (event) event.stopPropagation();
+      const confirmBox = document.getElementById("deleteProfileConfirmBox");
+      const triggerBtn = document.getElementById("deleteProfileTriggerBtn");
+      if (triggerBtn) triggerBtn.classList.add("hidden");
+      if (confirmBox) confirmBox.classList.remove("hidden");
+    }
+
+    function cancelDeleteProfileConfirm(event) {
+      if (event) event.stopPropagation();
+      resetDeleteConfirmUi();
     }
 
     document.addEventListener("click", (event) => {
@@ -1035,6 +1144,177 @@
         closeProfileDropdown();
       }
     });
+
+    // PROFILE & PASSWORD SETTINGS VIEW
+    function setSettingsStatus(elementId, msg, isError = false) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      if (!msg) {
+        el.textContent = "";
+        el.classList.add("hidden");
+      } else {
+        el.textContent = msg;
+        el.className = `text-xs font-medium ${isError ? "text-rose-400" : "text-emerald-400"}`;
+        el.classList.remove("hidden");
+      }
+    }
+
+    function openProfileSettingsPage() {
+      const profile = getActiveProfile();
+      if (!profile) return;
+      closeProfileDropdown();
+
+      const activeSection = document.querySelector('main > #dashboardContainer > section:not(.hidden)');
+      if (activeSection && activeSection.id !== "viewProfileSettings") {
+        preSettingsViewId = activeSection.id;
+      }
+
+      document.getElementById("settingsUsername").value = profile.name || "";
+      const posSelect = document.getElementById("settingsPosition");
+      const validPositions = ["Maintenance Technician", "Chief Engineer", "Intake"];
+      const currentPos = profile.position || (profile.isChiefProfile ? "Chief Engineer" : (profile.isIntakeProfile ? "Intake" : "Maintenance Technician"));
+      posSelect.value = validPositions.includes(currentPos) ? currentPos : "Maintenance Technician";
+
+      document.getElementById("settingsCurrentPassword").value = "";
+      document.getElementById("settingsNewPassword").value = "";
+      document.getElementById("settingsConfirmPassword").value = "";
+      setSettingsStatus("settingsProfileStatus", "", false);
+      setSettingsStatus("settingsPasswordStatus", "", false);
+
+      hideAllMainViews();
+      document.getElementById("viewProfileSettings").classList.remove("hidden");
+    }
+
+    function closeProfileSettingsPage() {
+      const profile = getActiveProfile();
+      hideAllMainViews();
+      if (preSettingsViewId && document.getElementById(preSettingsViewId)) {
+        document.getElementById(preSettingsViewId).classList.remove("hidden");
+        return;
+      }
+      if (!profile) return;
+      const pos = profile.position || "Maintenance Technician";
+      const isIntake = pos === "Intake" || profile.isIntakeProfile;
+      const isChief = pos === "Chief Engineer" || profile.isChiefProfile;
+      if (isIntake) switchTab("intake");
+      else if (isChief) switchTab("manager");
+      else switchTab("techDashboard");
+    }
+
+    function renameTicketOwnerReferences(oldName, newName) {
+      if (!oldName || !newName || oldName.toLowerCase() === newName.toLowerCase()) return;
+      const oldLower = oldName.toLowerCase();
+      appData.workOrders.forEach(wo => {
+        if (String(wo.assignedTech || "").toLowerCase() === oldLower) wo.assignedTech = newName;
+        if (String(wo.startedBy || "").toLowerCase() === oldLower) wo.startedBy = newName;
+      });
+      appData.completedWorkOrders.forEach(wo => {
+        if (String(wo.assignedTech || "").toLowerCase() === oldLower) wo.assignedTech = newName;
+        if (String(wo.startedBy || "").toLowerCase() === oldLower) wo.startedBy = newName;
+      });
+      if (appData.weeklyCompletions && Object.prototype.hasOwnProperty.call(appData.weeklyCompletions, oldName)) {
+        const prior = appData.weeklyCompletions[oldName] || 0;
+        appData.weeklyCompletions[newName] = Math.max(appData.weeklyCompletions[newName] || 0, prior);
+      }
+    }
+
+    async function handleUpdateProfileDetails(e) {
+      e.preventDefault();
+      const profile = getActiveProfile();
+      if (!profile) return;
+
+      const nextName = document.getElementById("settingsUsername").value.trim();
+      const nextPosition = document.getElementById("settingsPosition").value;
+
+      if (!nextName) {
+        setSettingsStatus("settingsProfileStatus", "Username cannot be empty.", true);
+        return;
+      }
+
+      const taken = appData.profiles.some(
+        p => String(p.id) !== String(profile.id) && p.name.toLowerCase() === nextName.toLowerCase()
+      );
+      if (taken) {
+        setSettingsStatus("settingsProfileStatus", "That username is already used by another profile.", true);
+        return;
+      }
+
+      const oldName = profile.name;
+      const isIntake = nextPosition === "Intake";
+      const isChief = nextPosition === "Chief Engineer";
+      const isTech = nextPosition === "Maintenance Technician";
+
+      profile.name = nextName;
+      profile.position = nextPosition;
+      profile.isIntakeProfile = isIntake;
+      profile.isChiefProfile = isChief;
+      if (isTech && profile.onDuty === undefined) {
+        profile.onDuty = true;
+      }
+
+      renameTicketOwnerReferences(oldName, nextName);
+      saveData();
+      updateHeaderBadge();
+      refreshCurrentViews();
+
+      const { error } = await sb
+        .from('profiles')
+        .update({
+          username: nextName,
+          position: nextPosition,
+          on_duty: isTech ? isTechOnDuty(profile) : false
+        })
+        .eq('id', profile.id);
+
+      if (error) {
+        console.error("Profile update sync error:", error);
+        setSettingsStatus("settingsProfileStatus", "Saved locally; cloud sync had an issue.", true);
+        return;
+      }
+      setSettingsStatus("settingsProfileStatus", "Profile details saved.", false);
+    }
+
+    async function handleUpdatePassword(e) {
+      e.preventDefault();
+      const profile = getActiveProfile();
+      if (!profile) return;
+
+      const currentPwd = document.getElementById("settingsCurrentPassword").value;
+      const newPwd = document.getElementById("settingsNewPassword").value;
+      const confirmPwd = document.getElementById("settingsConfirmPassword").value;
+
+      if (currentPwd !== profile.password) {
+        setSettingsStatus("settingsPasswordStatus", "Current password is incorrect.", true);
+        return;
+      }
+      if (!newPwd.trim()) {
+        setSettingsStatus("settingsPasswordStatus", "New password cannot be blank.", true);
+        return;
+      }
+      if (newPwd !== confirmPwd) {
+        setSettingsStatus("settingsPasswordStatus", "New password and confirmation do not match.", true);
+        return;
+      }
+
+      profile.password = newPwd;
+      saveData();
+
+      document.getElementById("settingsCurrentPassword").value = "";
+      document.getElementById("settingsNewPassword").value = "";
+      document.getElementById("settingsConfirmPassword").value = "";
+
+      const { error } = await sb
+        .from('profiles')
+        .update({ password: newPwd })
+        .eq('id', profile.id);
+
+      if (error) {
+        console.error("Password update sync error:", error);
+        setSettingsStatus("settingsPasswordStatus", "Password updated locally; cloud sync had an issue.", true);
+        return;
+      }
+      setSettingsStatus("settingsPasswordStatus", "Password updated successfully.", false);
+    }
 
     async function syncInventoryItem(item) {
       saveData();
@@ -1690,16 +1970,14 @@
       refreshCurrentViews();
     }
 
-    async function deleteActiveProfile() {
+    async function confirmDeleteActiveProfile() {
       const profile = getActiveProfile();
       if (!profile) return;
       closeProfileDropdown();
-      if (confirm(`Are you sure you want to delete the profile "${profile.name}"?`)) {
-        await sb.from('profiles').delete().eq('id', profile.id);
-        appData.profiles = appData.profiles.filter(p => String(p.id) !== String(profile.id));
-        saveData();
-        logout();
-      }
+      await sb.from('profiles').delete().eq('id', profile.id);
+      appData.profiles = appData.profiles.filter(p => String(p.id) !== String(profile.id));
+      saveData();
+      logout();
     }
 
     function updateHeaderBadge() {
@@ -1728,6 +2006,7 @@
       selectedTechName = null;
       selectedTechSection = null;
       selectedCompletedOrderId = null;
+      preSettingsViewId = null;
       document.getElementById("loginPassword").value = "";
       setLoginStatus("", false);
       document.getElementById("createProfileScreen").classList.add("hidden");
@@ -1739,6 +2018,7 @@
     }
 
     function hideAllMainViews() {
+      document.getElementById("viewProfileSettings").classList.add("hidden");
       document.getElementById("viewTechDashboard").classList.add("hidden");
       document.getElementById("viewInventoryPage").classList.add("hidden");
       document.getElementById("viewPartsInventoryDetail").classList.add("hidden");
