@@ -152,25 +152,70 @@
 
     <!-- 2. DASHBOARD CONTAINER -->
     <div id="dashboardContainer" class="hidden space-y-6">
-      <!-- PROFILE & PASSWORD SETTINGS VIEW -->
-      <section id="viewProfileSettings" class="hidden max-w-xl mx-auto bg-slate-800/90 border border-slate-700/80 rounded-2xl p-6 space-y-6 shadow-xl">
-        <div class="flex items-center justify-between border-b border-slate-700 pb-4">
-          <div>
-            <h3 class="text-base font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-user-gear text-blue-400"></i>
-              <span>Profile &amp; Password Settings</span>
-            </h3>
-            <p class="text-xs text-slate-400 mt-0.5">Update your username, role, or account password</p>
+      <!-- SETTINGS HUB (2 CLICKABLE TILES) -->
+      <section id="viewProfileSettings" class="hidden space-y-6">
+        <div class="flex items-center justify-between bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4 gap-3">
+          <div class="min-w-0 flex-1">
+            <h3 class="text-base font-bold text-white">Settings</h3>
+            <p class="text-xs text-slate-400">Select a section to update your profile or password</p>
           </div>
-          <button type="button" onclick="closeProfileSettingsPage()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all">
+          <button type="button" onclick="closeProfileSettingsPage()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shrink-0">
             <i class="fa-solid fa-arrow-left"></i>
             <span>Back</span>
           </button>
         </div>
 
-        <!-- PROFILE DETAILS FORM -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <button type="button" onclick="openProfileDetailsSubPage()" class="text-left bg-slate-800 border border-slate-700/80 hover:border-blue-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4 group">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-id-badge"></i>
+              </div>
+              <span id="settingsRolePill" class="px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-700 text-[11px] font-bold text-blue-300 truncate max-w-[140px]">Staff</span>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-white group-hover:text-blue-400 transition-colors">Profile Details</h3>
+              <p id="settingsProfileSummary" class="text-xs text-slate-400 mt-1">Change username or position</p>
+            </div>
+            <div class="text-xs font-semibold text-blue-400 flex items-center space-x-1.5 pt-2 border-t border-slate-700/50">
+              <span>Edit Profile</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </button>
+
+          <button type="button" onclick="openPasswordSubPage()" class="text-left bg-slate-800 border border-slate-700/80 hover:border-emerald-500/60 rounded-2xl p-5 cursor-pointer transition-all shadow-sm flex flex-col justify-between space-y-4 group">
+            <div class="flex items-start justify-between">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-key"></i>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-700 text-[11px] font-bold text-emerald-300">Security</span>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-white group-hover:text-emerald-400 transition-colors">Change Password</h3>
+              <p class="text-xs text-slate-400 mt-1">Verify current password and set a new one</p>
+            </div>
+            <div class="text-xs font-semibold text-emerald-400 flex items-center space-x-1.5 pt-2 border-t border-slate-700/50">
+              <span>Update Password</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- SETTINGS SUB-PAGE 1: PROFILE DETAILS -->
+      <section id="viewSettingsProfile" class="hidden max-w-xl mx-auto bg-slate-800/90 border border-slate-700/80 rounded-2xl p-6 space-y-5 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-4 gap-3">
+          <div class="min-w-0 flex-1">
+            <h3 class="text-base font-bold text-white">Profile Details</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Update your username or role</p>
+          </div>
+          <button type="button" onclick="openProfileSettingsPage()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shrink-0">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Settings</span>
+          </button>
+        </div>
+
         <form onsubmit="handleUpdateProfileDetails(event)" class="space-y-4">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Profile Details</div>
           <div>
             <label for="settingsUsername" class="block text-xs font-semibold text-slate-300 mb-1">Username *</label>
             <input type="text" id="settingsUsername" required class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
@@ -184,16 +229,28 @@
             </select>
           </div>
           <p id="settingsProfileStatus" class="hidden text-xs font-medium"></p>
-          <div class="flex justify-end">
-            <button type="submit" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold transition-all shadow-md shadow-blue-600/20">
+          <div class="flex justify-end pt-1">
+            <button type="submit" class="w-full sm:w-auto px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold transition-all shadow-md shadow-blue-600/20">
               Save Profile Changes
             </button>
           </div>
         </form>
+      </section>
 
-        <!-- CHANGE PASSWORD FORM -->
-        <form onsubmit="handleUpdatePassword(event)" class="space-y-4 pt-5 border-t border-slate-700/80">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Change Password</div>
+      <!-- SETTINGS SUB-PAGE 2: CHANGE PASSWORD -->
+      <section id="viewSettingsPassword" class="hidden max-w-xl mx-auto bg-slate-800/90 border border-slate-700/80 rounded-2xl p-6 space-y-5 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-4 gap-3">
+          <div class="min-w-0 flex-1">
+            <h3 class="text-base font-bold text-white">Change Password</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Confirm your current password before saving a new one</p>
+          </div>
+          <button type="button" onclick="openProfileSettingsPage()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all shrink-0">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Settings</span>
+          </button>
+        </div>
+
+        <form onsubmit="handleUpdatePassword(event)" class="space-y-4">
           <div>
             <label for="settingsCurrentPassword" class="block text-xs font-semibold text-slate-300 mb-1">Current Password *</label>
             <input type="password" id="settingsCurrentPassword" required autocomplete="current-password" placeholder="Enter current password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
@@ -209,8 +266,8 @@
             </div>
           </div>
           <p id="settingsPasswordStatus" class="hidden text-xs font-medium"></p>
-          <div class="flex justify-end">
-            <button type="submit" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition-all shadow-md shadow-emerald-600/20">
+          <div class="flex justify-end pt-1">
+            <button type="submit" class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition-all shadow-md shadow-emerald-600/20">
               Update Password
             </button>
           </div>
@@ -1145,7 +1202,7 @@
       }
     });
 
-    // PROFILE & PASSWORD SETTINGS VIEW
+    // SETTINGS HUB & SUB-PAGES
     function setSettingsStatus(elementId, msg, isError = false) {
       const el = document.getElementById(elementId);
       if (!el) return;
@@ -1159,30 +1216,58 @@
       }
     }
 
+    function renderSettingsHubSummary() {
+      const profile = getActiveProfile();
+      if (!profile) return;
+      const pos = profile.position || (profile.isChiefProfile ? "Chief Engineer" : (profile.isIntakeProfile ? "Intake" : "Maintenance Technician"));
+      const pillEl = document.getElementById("settingsRolePill");
+      const summaryEl = document.getElementById("settingsProfileSummary");
+      if (pillEl) pillEl.textContent = pos;
+      if (summaryEl) summaryEl.textContent = `Signed in as ${profile.name} • Edit username or position`;
+    }
+
     function openProfileSettingsPage() {
       const profile = getActiveProfile();
       if (!profile) return;
       closeProfileDropdown();
 
       const activeSection = document.querySelector('main > #dashboardContainer > section:not(.hidden)');
-      if (activeSection && activeSection.id !== "viewProfileSettings") {
+      if (
+        activeSection &&
+        activeSection.id !== "viewProfileSettings" &&
+        activeSection.id !== "viewSettingsProfile" &&
+        activeSection.id !== "viewSettingsPassword"
+      ) {
         preSettingsViewId = activeSection.id;
       }
 
+      renderSettingsHubSummary();
+      hideAllMainViews();
+      document.getElementById("viewProfileSettings").classList.remove("hidden");
+    }
+
+    function openProfileDetailsSubPage() {
+      const profile = getActiveProfile();
+      if (!profile) return;
       document.getElementById("settingsUsername").value = profile.name || "";
       const posSelect = document.getElementById("settingsPosition");
       const validPositions = ["Maintenance Technician", "Chief Engineer", "Intake"];
       const currentPos = profile.position || (profile.isChiefProfile ? "Chief Engineer" : (profile.isIntakeProfile ? "Intake" : "Maintenance Technician"));
       posSelect.value = validPositions.includes(currentPos) ? currentPos : "Maintenance Technician";
+      setSettingsStatus("settingsProfileStatus", "", false);
 
+      hideAllMainViews();
+      document.getElementById("viewSettingsProfile").classList.remove("hidden");
+    }
+
+    function openPasswordSubPage() {
       document.getElementById("settingsCurrentPassword").value = "";
       document.getElementById("settingsNewPassword").value = "";
       document.getElementById("settingsConfirmPassword").value = "";
-      setSettingsStatus("settingsProfileStatus", "", false);
       setSettingsStatus("settingsPasswordStatus", "", false);
 
       hideAllMainViews();
-      document.getElementById("viewProfileSettings").classList.remove("hidden");
+      document.getElementById("viewSettingsPassword").classList.remove("hidden");
     }
 
     function closeProfileSettingsPage() {
@@ -1255,6 +1340,7 @@
       renameTicketOwnerReferences(oldName, nextName);
       saveData();
       updateHeaderBadge();
+      renderSettingsHubSummary();
       refreshCurrentViews();
 
       const { error } = await sb
@@ -1571,6 +1657,7 @@
       renderInventoryPage();
       renderPartsInventoryDetail();
       renderDefectiveAuditList();
+      renderSettingsHubSummary();
     }
 
     function escapeHtml(str) {
@@ -2019,6 +2106,8 @@
 
     function hideAllMainViews() {
       document.getElementById("viewProfileSettings").classList.add("hidden");
+      document.getElementById("viewSettingsProfile").classList.add("hidden");
+      document.getElementById("viewSettingsPassword").classList.add("hidden");
       document.getElementById("viewTechDashboard").classList.add("hidden");
       document.getElementById("viewInventoryPage").classList.add("hidden");
       document.getElementById("viewPartsInventoryDetail").classList.add("hidden");
