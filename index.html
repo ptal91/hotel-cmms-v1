@@ -398,7 +398,7 @@
           <div class="flex items-center justify-between">
             <div>
               <h3 class="text-base font-bold text-white">Parts On Hand Inventory</h3>
-              <p class="text-xs text-slate-400">Manage stock and scan barcodes</p>
+              <p class="text-xs text-slate-400">Manage stock, locations, and scan barcodes</p>
             </div>
             <div class="flex items-center space-x-2">
               <button type="button" onclick="openAddInventoryModal()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition-all">
@@ -416,7 +416,7 @@
           <div class="flex items-center gap-2 pt-1 border-t border-slate-700/60">
             <div class="relative flex-1">
               <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-slate-400"></i>
-              <input type="text" id="inventorySearchInput" oninput="renderPartsInventoryDetail()" placeholder="Search name, category, or barcode..." class="w-full pl-8 pr-3 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-400 focus:ring-2 focus:ring-amber-500 focus:outline-none">
+              <input type="text" id="inventorySearchInput" oninput="renderPartsInventoryDetail()" placeholder="Search name, category, rack/shelf, or barcode..." class="w-full pl-8 pr-3 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-400 focus:ring-2 focus:ring-amber-500 focus:outline-none">
             </div>
             <button type="button" onclick="toggleInventoryLowFilter()" id="invFilterBtn" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-300 rounded-xl text-xs font-medium shrink-0">
               Low Stock Only
@@ -982,6 +982,75 @@
             <option value="General">General</option>
           </select>
         </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Location (Optional)</label>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="newInvRack" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Rack</label>
+              <select id="newInvRack" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="">Rack...</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+                <option value="F">F</option>
+                <option value="G">G</option>
+                <option value="H">H</option>
+                <option value="I">I</option>
+                <option value="J">J</option>
+                <option value="K">K</option>
+                <option value="L">L</option>
+                <option value="M">M</option>
+                <option value="N">N</option>
+                <option value="O">O</option>
+                <option value="P">P</option>
+                <option value="Q">Q</option>
+                <option value="R">R</option>
+                <option value="S">S</option>
+                <option value="T">T</option>
+                <option value="U">U</option>
+                <option value="V">V</option>
+                <option value="W">W</option>
+                <option value="X">X</option>
+                <option value="Y">Y</option>
+                <option value="Z">Z</option>
+              </select>
+            </div>
+            <div>
+              <label for="newInvShelf" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Shelf</label>
+              <select id="newInvShelf" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="">Shelf...</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+              </select>
+            </div>
+            <div>
+              <label for="newInvSection" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Section</label>
+              <select id="newInvSection" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="">Section...</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+              </select>
+            </div>
+          </div>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Initial Qty *</label>
@@ -1117,6 +1186,14 @@
       auditLogs: []
     };
 
+    function formatInventoryLocation(item) {
+      const parts = [];
+      if (item && item.rack) parts.push(`Rack ${item.rack}`);
+      if (item && item.shelf) parts.push(`Shelf ${item.shelf}`);
+      if (item && item.section) parts.push(`Sec ${item.section}`);
+      return parts.join(" • ");
+    }
+
     function normalizeRoomStatus(status) {
       const clean = String(status || "").trim();
       if (clean === "Due In" || clean === "Arriving Soon") return "Due In";
@@ -1158,7 +1235,13 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : cloneData(defaultData);
         const inv = Array.isArray(parsed.inventory)
-          ? parsed.inventory.map(item => ({ ...item, barcode: item.barcode || "" }))
+          ? parsed.inventory.map(item => ({
+              ...item,
+              barcode: item.barcode || "",
+              rack: item.rack || "",
+              shelf: item.shelf || "",
+              section: item.section || ""
+            }))
           : [];
         return {
           profiles: Array.isArray(parsed.profiles) ? parsed.profiles : [],
@@ -1482,6 +1565,9 @@
         property_id: ACTIVE_PROPERTY_ID,
         name: item.name,
         category: item.category || 'General',
+        rack: item.rack || '',
+        shelf: item.shelf || '',
+        section: item.section || '',
         qty: item.qty,
         min_qty: item.minQty,
         barcode: item.barcode || '',
@@ -1625,6 +1711,9 @@
             id: row.id,
             name: row.name,
             category: row.category || 'General',
+            rack: row.rack || '',
+            shelf: row.shelf || '',
+            section: row.section || '',
             qty: Number(row.qty) || 0,
             minQty: Number(row.min_qty) || 0,
             barcode: row.barcode || ''
@@ -2269,6 +2358,9 @@
     function openAddInventoryModal(prefillBarcode = "") {
       document.getElementById("newInvName").value = "";
       document.getElementById("newInvCategory").value = "Plumbing";
+      document.getElementById("newInvRack").value = "";
+      document.getElementById("newInvShelf").value = "";
+      document.getElementById("newInvSection").value = "";
       document.getElementById("newInvBarcode").value = prefillBarcode || "";
       document.getElementById("newInvQty").value = "1";
       document.getElementById("newInvMinQty").value = "2";
@@ -2289,18 +2381,37 @@
       e.preventDefault();
       const name = document.getElementById("newInvName").value.trim();
       const category = document.getElementById("newInvCategory").value;
+      const rack = document.getElementById("newInvRack").value;
+      const shelf = document.getElementById("newInvShelf").value;
+      const section = document.getElementById("newInvSection").value;
       const barcode = document.getElementById("newInvBarcode").value.trim();
       const qty = Math.max(0, parseInt(document.getElementById("newInvQty").value, 10) || 0);
       const minQty = Math.max(0, parseInt(document.getElementById("newInvMinQty").value, 10) || 0);
       if (!name) return;
-      const newItem = { id: "inv_" + Date.now() + "_" + Math.floor(Math.random() * 1000), name, category, qty, minQty, barcode };
+      const newItem = {
+        id: "inv_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        name,
+        category,
+        rack,
+        shelf,
+        section,
+        qty,
+        minQty,
+        barcode
+      };
       appData.inventory.unshift(newItem);
       if (barcode) {
         saveLearnedUpc(barcode, name, category);
       }
       closeAddInventoryModal();
       await syncInventoryItem(newItem);
-      logInventoryAudit(name, qty, "new_item", `Added to ${category}${barcode ? ` [${barcode}]` : ''}`);
+      const locSummary = formatInventoryLocation(newItem);
+      logInventoryAudit(
+        name,
+        qty,
+        "new_item",
+        `Added to ${category}${locSummary ? ` (${locSummary})` : ''}${barcode ? ` [${barcode}]` : ''}`
+      );
       renderInventoryPage();
       renderPartsInventoryDetail();
       updateCounts();
@@ -2367,11 +2478,18 @@
       let displayItems = inventoryLowFilter ? lowItems : appData.inventory;
 
       if (query) {
-        displayItems = displayItems.filter(item =>
-          String(item.name || "").toLowerCase().includes(query) ||
-          String(item.category || "").toLowerCase().includes(query) ||
-          String(item.barcode || "").toLowerCase().includes(query)
-        );
+        displayItems = displayItems.filter(item => {
+          const locText = formatInventoryLocation(item).toLowerCase();
+          return (
+            String(item.name || "").toLowerCase().includes(query) ||
+            String(item.category || "").toLowerCase().includes(query) ||
+            String(item.barcode || "").toLowerCase().includes(query) ||
+            locText.includes(query) ||
+            String(item.rack || "").toLowerCase().includes(query) ||
+            String(item.shelf || "").toLowerCase().includes(query) ||
+            String(item.section || "").toLowerCase().includes(query)
+          );
+        });
       }
 
       if (!displayItems.length) {
@@ -2386,12 +2504,14 @@
 
       listEl.innerHTML = displayItems.map(item => {
         const isLow = item.qty <= item.minQty;
+        const locLabel = formatInventoryLocation(item);
         return `
           <div class="py-3 flex items-center justify-between gap-3">
             <div class="space-y-1 min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-bold text-sm text-white truncate">${escapeHtml(item.name)}</span>
                 ${isLow ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30 shrink-0">LOW</span>` : ''}
+                ${locLabel ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0"><i class="fa-solid fa-location-dot mr-1 text-[9px]"></i>${escapeHtml(locLabel)}</span>` : ''}
               </div>
               <div class="text-[11px] text-slate-400 flex items-center space-x-2 truncate">
                 <span>${escapeHtml(item.category)}</span>
@@ -2527,8 +2647,9 @@
       const hintEl = document.getElementById("barcodeUnknownLookupHint");
       if (item) {
         matchedBarcodeItemId = item.id;
+        const locText = formatInventoryLocation(item);
         document.getElementById("barcodeMatchedName").textContent = item.name;
-        document.getElementById("barcodeMatchedMeta").textContent = `${item.category} • Barcode: ${item.barcode}`;
+        document.getElementById("barcodeMatchedMeta").textContent = `${item.category}${locText ? ` • ${locText}` : ''} • Barcode: ${item.barcode}`;
         document.getElementById("barcodeMatchedQty").textContent = `Qty: ${item.qty}`;
         matchCard.classList.remove("hidden");
         notFoundBox.classList.add("hidden");
@@ -2679,19 +2800,22 @@
         box.innerHTML = `<p class="text-xs text-slate-400 italic">No matching parts found for this ticket's details. Use dropdown below if parts were pulled.</p>`;
         return;
       }
-      box.innerHTML = likelyItems.map(item => `
-        <div class="flex items-center justify-between gap-3 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5">
-          <label class="flex items-center space-x-2.5 cursor-pointer flex-1">
-            <input type="checkbox" data-part-id="${item.id}" class="part-checkbox w-4 h-4 accent-emerald-500 rounded cursor-pointer">
-            <span class="text-xs font-semibold text-white">${escapeHtml(item.name)}</span>
-            <span class="text-[11px] text-slate-400">(${escapeHtml(item.category || "General")} • Stock: ${item.qty})</span>
-          </label>
-          <label class="flex items-center space-x-1.5 text-[11px] text-amber-300 cursor-pointer">
-            <input type="checkbox" data-bad-id="${item.id}" class="bad-checkbox w-3.5 h-3.5 accent-amber-400 rounded cursor-pointer">
-            <span>+1 bad/extra</span>
-          </label>
-        </div>
-      `).join('');
+      box.innerHTML = likelyItems.map(item => {
+        const locLabel = formatInventoryLocation(item);
+        return `
+          <div class="flex items-center justify-between gap-3 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5">
+            <label class="flex items-center space-x-2.5 cursor-pointer flex-1">
+              <input type="checkbox" data-part-id="${item.id}" class="part-checkbox w-4 h-4 accent-emerald-500 rounded cursor-pointer">
+              <span class="text-xs font-semibold text-white">${escapeHtml(item.name)}</span>
+              <span class="text-[11px] text-slate-400">(${escapeHtml(item.category || "General")}${locLabel ? ` • ${escapeHtml(locLabel)}` : ''} • Stock: ${item.qty})</span>
+            </label>
+            <label class="flex items-center space-x-1.5 text-[11px] text-amber-300 cursor-pointer">
+              <input type="checkbox" data-bad-id="${item.id}" class="bad-checkbox w-3.5 h-3.5 accent-amber-400 rounded cursor-pointer">
+              <span>+1 bad/extra</span>
+            </label>
+          </div>
+        `;
+      }).join('');
     }
 
     function closePartsCompletionModal() {
