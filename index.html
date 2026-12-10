@@ -1123,7 +1123,7 @@
 
   <!-- APPLICATION SCRIPT & SUPABASE INTEGRATION -->
   <script>
-    // Supabase Credentials & Property Scope (Layer 1)
+    // Supabase Credentials & Property Scope
     const SUPABASE_URL = 'https://xgrovltfzxgykldqapld.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_SzDQ8-42eOS-6_dgH_Q4SA_BAt-1h2G';
     const ACTIVE_PROPERTY_ID = 'default_property';
@@ -1683,11 +1683,12 @@
     async function fetchSupabaseData() {
       updateSyncStatusBadge("Syncing...", false);
       try {
-        const [ticketsRes, profilesRes, invRes, auditRes] = await Promise.all([
+        const [ticketsRes, profilesRes, invRes, auditRes, pmRes] = await Promise.all([
           sb.from('tickets').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('created_at', { ascending: false }),
           sb.from('profiles').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('created_at', { ascending: true }),
           sb.from('inventory').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('name', { ascending: true }),
-          sb.from('inventory_audit_logs').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('created_at', { ascending: false }).limit(50)
+          sb.from('inventory_audit_logs').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('created_at', { ascending: false }).limit(50),
+          sb.from('pm_schedules').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('created_at', { ascending: false })
         ]);
 
         if (ticketsRes.error) {
@@ -1696,6 +1697,7 @@
         if (profilesRes.error) console.warn("Profiles fetch warning:", profilesRes.error.message);
         if (invRes.error) console.warn("Inventory fetch warning:", invRes.error.message);
         if (auditRes.error) console.warn("Audit logs fetch warning:", auditRes.error.message);
+        if (pmRes.error) console.warn("PM schedules fetch warning:", pmRes.error.message);
 
         if (profilesRes.data && profilesRes.data.length > 0) {
           appData.profiles = profilesRes.data.map(p => ({
@@ -1730,6 +1732,23 @@
             reason: row.reason,
             detail: row.detail || ''
           }));
+        }
+        if (!pmRes.error && Array.isArray(pmRes.data)) {
+          appData.pmSchedules = pmRes.data.map(row => {
+            const parsedItems = Array.isArray(row.items)
+              ? row.items
+              : String(row.instructions || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            return {
+              id: row.id,
+              title: row.title || '',
+              category: row.category || 'General Facility',
+              frequency: row.frequency || 'Monthly',
+              location: row.location || '',
+              instructions: row.instructions || parsedItems.join('\n'),
+              items: parsedItems,
+              checkedItems: row.checked_items && typeof row.checked_items === 'object' ? row.checked_items : {}
+            };
+          });
         }
         if (ticketsRes.data) {
           appData.workOrders = ticketsRes.data
@@ -1807,6 +1826,7 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => { fetchSupabaseData(); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory' }, () => { fetchSupabaseData(); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory_audit_logs' }, () => { fetchSupabaseData(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'pm_schedules' }, () => { fetchSupabaseData(); })
         .subscribe((status, err) => {
           if (status === 'SUBSCRIBED') {
             updateSyncStatusBadge("Live Sync Active");
@@ -3331,8 +3351,8 @@
         : String(pm.instructions || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     }
 
-    function togglePMItem(pmId, idx) {
-      const pm = appData.pmSchedules.find(p => p.id === pmId);
+    async function togglePMItem(pmId, idx) {
+      const pm = appData.pmSchedules.find(p => String(p.id) === String(pmId));
       if (!pm) return;
       if (!pm.checkedItems || typeof pm.checkedItems !== 'object') {
         pm.checkedItems = {};
@@ -3342,6 +3362,13 @@
       renderPMs();
       renderChiefPMPage();
       renderChiefDashboard();
+
+      const { error } = await sb
+        .from('pm_schedules')
+        .update({ checked_items: pm.checkedItems })
+        .eq('id', pm.id)
+        .eq('property_id', ACTIVE_PROPERTY_ID);
+      if (error) console.error("PM checklist toggle sync error:", error);
     }
 
     function formatChecklistItems(pm, interactive = false) {
@@ -3350,12 +3377,13 @@
         return `<p class="text-xs text-slate-500 italic">No checklist items listed.</p>`;
       }
       const checkedMap = pm.checkedItems || {};
+      const safePmId = JSON.stringify(pm.id);
       return `<ul class="space-y-1.5 text-xs text-slate-200">${rawItems.map((item, idx) => {
         const isChecked = Boolean(checkedMap[idx]);
         const inputId = `pm-${interactive ? 'mgr' : 'tech'}-${pm.id}-${idx}`;
         return `
           <li class="flex items-start space-x-2">
-            <input type="checkbox" id="${inputId}" ${isChecked ? 'checked' : ''} onchange="togglePMItem(${pm.id}, ${idx})" class="mt-0.5 rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500 cursor-pointer">
+            <input type="checkbox" id="${inputId}" ${isChecked ? 'checked' : ''} onchange='togglePMItem(${safePmId}, ${idx})' class="mt-0.5 rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500 cursor-pointer">
             <label for="${inputId}" class="leading-snug cursor-pointer ${isChecked ? 'line-through text-slate-400' : ''}">${escapeHtml(item)}</label>
           </li>
         `;
@@ -3586,19 +3614,44 @@
       refreshCurrentViews();
     }
 
-    function handleCreatePM(e) {
+    async function handleCreatePM(e) {
       e.preventDefault();
+      const title = document.getElementById("pmTitle").value.trim();
+      const category = document.getElementById("pmCategory").value;
+      const frequency = document.getElementById("pmFrequency").value;
+      const location = document.getElementById("pmLocation").value.trim();
       const rawInstructions = document.getElementById("pmInstructions").value.trim();
       const items = rawInstructions.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const checkedItems = {};
+
+      const { data, error } = await sb
+        .from('pm_schedules')
+        .insert([{
+          property_id: ACTIVE_PROPERTY_ID,
+          title,
+          category,
+          frequency,
+          location,
+          instructions: rawInstructions,
+          items,
+          checked_items: checkedItems
+        }])
+        .select();
+
+      if (error) {
+        console.error("Supabase PM insert error:", error);
+      }
+
+      const assignedId = (data && data[0]) ? data[0].id : Date.now();
       const newPM = {
-        id: Date.now(),
-        title: document.getElementById("pmTitle").value.trim(),
-        category: document.getElementById("pmCategory").value,
-        frequency: document.getElementById("pmFrequency").value,
-        location: document.getElementById("pmLocation").value.trim(),
+        id: assignedId,
+        title,
+        category,
+        frequency,
+        location,
         instructions: rawInstructions,
         items,
-        checkedItems: {}
+        checkedItems
       };
       appData.pmSchedules.unshift(newPM);
       saveData();
