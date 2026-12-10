@@ -15,9 +15,13 @@
 <body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col antialiased">
   <!-- TOP HEADER / NAV -->
   <header class="bg-slate-800 border-b border-slate-700 px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-md">
-    <div class="flex items-center shrink-0">
+    <div class="flex items-center space-x-2.5 shrink-0 min-w-0">
       <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-blue-500/20 shrink-0">
         <i class="fa-solid fa-hotel"></i>
+      </div>
+      <div id="headerPropertyBadge" class="hidden flex items-center space-x-1.5 px-2.5 py-1 bg-slate-900/80 border border-slate-700 rounded-xl text-xs min-w-0">
+        <i class="fa-solid fa-building text-blue-400 text-[11px] shrink-0"></i>
+        <span id="headerPropertyName" class="font-semibold text-slate-200 max-w-[110px] sm:max-w-[180px] truncate">Property</span>
       </div>
     </div>
 
@@ -53,6 +57,7 @@
             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Logged in as</div>
             <div id="dropdownProfileName" class="text-sm font-bold text-white mt-0.5">User</div>
             <div id="dropdownProfilePosition" class="text-xs text-blue-400 font-medium">Staff</div>
+            <div id="dropdownPropertyLabel" class="text-[11px] text-slate-400 mt-1 truncate">Property</div>
           </div>
           <div class="space-y-1.5">
             <button type="button" onclick="openProfileSettingsPage()" class="w-full px-3 py-2 bg-slate-700/70 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2">
@@ -61,7 +66,11 @@
             </button>
             <button type="button" onclick="logout()" class="w-full px-3 py-2 bg-slate-700/70 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2">
               <i class="fa-solid fa-right-from-bracket text-slate-400"></i>
-              <span>Log Out</span>
+              <span>Switch User / Log Out</span>
+            </button>
+            <button type="button" onclick="switchPropertyAccount()" class="w-full px-3 py-2 bg-slate-700/70 hover:bg-slate-700 text-amber-300 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2">
+              <i class="fa-solid fa-building-lock text-amber-400"></i>
+              <span>Switch Property</span>
             </button>
             <button type="button" id="deleteProfileTriggerBtn" onclick="armDeleteProfileConfirm(event)" class="w-full px-3 py-2 bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-semibold transition-all flex items-center space-x-2">
               <i class="fa-solid fa-trash text-xs"></i>
@@ -88,17 +97,94 @@
   <main class="flex-1 max-w-5xl w-full mx-auto p-4 md:p-6 space-y-4">
     <!-- SUB-HEADER TITLE & LIVE SYNC BAR -->
     <div id="appSubHeader" class="flex items-center justify-between gap-3 px-1">
-      <h1 class="font-bold text-lg sm:text-xl tracking-wide text-white">Hotel CMMS</h1>
+      <h1 id="subHeaderTitle" class="font-bold text-lg sm:text-xl tracking-wide text-white">Hotel CMMS</h1>
       <div class="flex items-center space-x-1.5 text-xs">
         <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" id="syncDot"></span>
-        <span id="syncStatus" class="text-emerald-400 font-medium">Connecting...</span>
+        <span id="syncStatus" class="text-emerald-400 font-medium">Ready</span>
       </div>
     </div>
 
-    <!-- 1. LOGIN SCREEN -->
-    <section id="loginScreen" class="max-w-md mx-auto my-6 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
+    <!-- 0A. PROPERTY LOGIN SCREEN (STEP 1) -->
+    <section id="propertyLoginScreen" class="max-w-md mx-auto my-6 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center text-xl mx-auto mb-2">
+          <i class="fa-solid fa-building"></i>
+        </div>
+        <h2 class="text-2xl font-extrabold text-white">Property Portal</h2>
+        <p class="text-xs text-slate-400">Sign in to your property workspace to manage staff &amp; work orders</p>
+      </div>
+      <form onsubmit="handlePropertyLogin(event)" class="space-y-3.5">
+        <div>
+          <label for="propertyLoginId" class="block text-xs font-semibold text-slate-300 mb-1">Property ID</label>
+          <input type="text" id="propertyLoginId" required autocomplete="organization" placeholder="e.g. ithaca-grand-01" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+        <div>
+          <label for="propertyLoginPassword" class="block text-xs font-semibold text-slate-300 mb-1">Property Password</label>
+          <input type="password" id="propertyLoginPassword" required autocomplete="current-password" placeholder="Enter property password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+        <p id="propertyLoginStatus" class="hidden text-xs font-medium"></p>
+        <button type="submit" id="propertySignInBtn" class="w-full py-3 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-blue-600/20">
+          Access Property
+        </button>
+        <button type="button" onclick="openCreatePropertyPage()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-xs transition-all shadow-md shadow-emerald-600/20">
+          Create Property Account
+        </button>
+      </form>
+    </section>
+
+    <!-- 0B. CREATE PROPERTY ACCOUNT SCREEN -->
+    <section id="createPropertyScreen" class="hidden max-w-md mx-auto my-6 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-white">Create Property</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">Set up an isolated workspace for a hotel or facility</p>
+        </div>
+        <button type="button" onclick="backToPropertyLogin()" class="text-xs font-semibold text-slate-400 hover:text-white flex items-center space-x-1 shrink-0">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Back</span>
+        </button>
+      </div>
+      <form onsubmit="handleCreatePropertySubmit(event)" class="space-y-3.5">
+        <div>
+          <label for="newPropertyName" class="block text-xs font-semibold text-slate-300 mb-1">Property Name *</label>
+          <input type="text" id="newPropertyName" required oninput="suggestPropertyIdFromName(this.value)" placeholder="e.g. Cayuga Lake Hotel" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+        <div>
+          <label for="newPropertyId" class="block text-xs font-semibold text-slate-300 mb-1">Property ID *</label>
+          <input type="text" id="newPropertyId" required oninput="markPropertyIdManuallyEdited()" placeholder="e.g. cayuga-lake-hotel" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-mono text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          <p class="text-[11px] text-slate-400 mt-1">Staff will use this Property ID &amp; password to reach this building's login.</p>
+        </div>
+        <div>
+          <label for="newPropertyPassword" class="block text-xs font-semibold text-slate-300 mb-1">Property Password *</label>
+          <input type="password" id="newPropertyPassword" required autocomplete="new-password" placeholder="Create property password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+        <div>
+          <label for="newPropertyConfirmPassword" class="block text-xs font-semibold text-slate-300 mb-1">Confirm Property Password *</label>
+          <input type="password" id="newPropertyConfirmPassword" required autocomplete="new-password" placeholder="Re-enter property password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+        </div>
+        <p id="createPropertyStatus" class="hidden text-xs font-medium"></p>
+        <button type="submit" id="createPropertySubmitBtn" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-emerald-600/20">
+          Create Property &amp; Continue
+        </button>
+      </form>
+    </section>
+
+    <!-- 1. USER PROFILE LOGIN SCREEN (STEP 2) -->
+    <section id="loginScreen" class="hidden max-w-md mx-auto my-6 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-blue-400">Active Property</div>
+          <div id="loginPropertyTitle" class="text-sm font-bold text-white truncate">Property Name</div>
+          <div id="loginPropertyIdDisplay" class="text-[11px] font-mono text-slate-400 truncate">property-id</div>
+        </div>
+        <button type="button" onclick="switchPropertyAccount()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 rounded-lg text-[11px] font-semibold shrink-0 transition-all">
+          Switch Property
+        </button>
+      </div>
+
       <div class="text-center">
-        <h2 class="text-2xl font-extrabold text-white">Hotel CMMS Login</h2>
+        <h2 class="text-2xl font-extrabold text-white">Staff Sign In</h2>
+        <p class="text-xs text-slate-400 mt-1">Sign in with your user profile or add a staff member to this property</p>
       </div>
       <form onsubmit="handleLogin(event)" class="space-y-3.5">
         <div>
@@ -112,15 +198,18 @@
           Sign In
         </button>
         <button type="button" id="addProfileBtn" onclick="openCreateProfilePage()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-xs transition-all shadow-md shadow-emerald-600/20">
-          Add Profile
+          Add User Profile
         </button>
       </form>
     </section>
 
-    <!-- 1B. CREATE PROFILE PAGE -->
+    <!-- 1B. CREATE USER PROFILE PAGE -->
     <section id="createProfileScreen" class="hidden max-w-md mx-auto my-6 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between border-b border-slate-700 pb-3">
-        <h2 class="text-xl font-extrabold text-white">Create Profile</h2>
+        <div>
+          <h2 class="text-xl font-extrabold text-white">Add Staff Profile</h2>
+          <p id="createProfilePropertySub" class="text-[11px] text-blue-400 mt-0.5">Property</p>
+        </div>
         <button type="button" onclick="backToLogin()" class="text-xs font-semibold text-slate-400 hover:text-white flex items-center space-x-1">
           <i class="fa-solid fa-arrow-left"></i>
           <span>Back to Login</span>
@@ -1123,15 +1212,38 @@
 
   <!-- APPLICATION SCRIPT & SUPABASE INTEGRATION -->
   <script>
-    // Supabase Credentials & Property Scope
+    // Supabase Credentials & Multi-Property Scope
     const SUPABASE_URL = 'https://xgrovltfzxgykldqapld.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_SzDQ8-42eOS-6_dgH_Q4SA_BAt-1h2G';
-    const ACTIVE_PROPERTY_ID = 'default_property';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-    const STORAGE_KEY = "v1_clean_v1";
-    const SESSION_KEY = "cmms_active_profile_id";
-    const LEARNED_UPC_KEY = "cmms_learned_upc_v1";
+    const STORAGE_KEY_PREFIX = "v1_clean_prop_";
+    const PROPERTY_SESSION_KEY = "cmms_active_property_v1";
+    const PROFILE_SESSION_KEY_PREFIX = "cmms_active_profile_";
+    const LEARNED_UPC_KEY_PREFIX = "cmms_learned_upc_";
+
+    let activeProperty = null; // { id, name }
+    let realtimeChannel = null;
+    let propertyIdManuallyEdited = false;
+
+    function getActivePropertyId() {
+      return activeProperty ? activeProperty.id : null;
+    }
+
+    function getStorageKey() {
+      const propId = getActivePropertyId() || 'unassigned';
+      return `${STORAGE_KEY_PREFIX}${propId}`;
+    }
+
+    function getProfileSessionKey() {
+      const propId = getActivePropertyId() || 'unassigned';
+      return `${PROFILE_SESSION_KEY_PREFIX}${propId}`;
+    }
+
+    function getLearnedUpcKey() {
+      const propId = getActivePropertyId() || 'unassigned';
+      return `${LEARNED_UPC_KEY_PREFIX}${propId}`;
+    }
 
     function cloneData(obj) {
       return JSON.parse(JSON.stringify(obj));
@@ -1232,7 +1344,7 @@
 
     function loadAppData() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(getStorageKey());
         const parsed = raw ? JSON.parse(raw) : cloneData(defaultData);
         const inv = Array.isArray(parsed.inventory)
           ? parsed.inventory.map(item => ({
@@ -1265,22 +1377,46 @@
       }
     }
 
-    let appData = loadAppData();
+    let appData = cloneData(defaultData);
 
     function saveData() {
+      if (!getActivePropertyId()) return;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        localStorage.setItem(getStorageKey(), JSON.stringify(appData));
       } catch (e) {
         console.error("Failed to save to localStorage:", e);
+      }
+    }
+
+    function savePropertySession(propObj) {
+      try {
+        if (!propObj) {
+          localStorage.removeItem(PROPERTY_SESSION_KEY);
+        } else {
+          localStorage.setItem(PROPERTY_SESSION_KEY, JSON.stringify({ id: propObj.id, name: propObj.name }));
+        }
+      } catch (e) {
+        console.error("Failed to save property session:", e);
+      }
+    }
+
+    function getSavedPropertySession() {
+      try {
+        const raw = localStorage.getItem(PROPERTY_SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.id ? parsed : null;
+      } catch (e) {
+        return null;
       }
     }
 
     function saveSession(id) {
       try {
         if (id === null || id === undefined) {
-          localStorage.removeItem(SESSION_KEY);
+          localStorage.removeItem(getProfileSessionKey());
         } else {
-          localStorage.setItem(SESSION_KEY, String(id));
+          localStorage.setItem(getProfileSessionKey(), String(id));
         }
       } catch (e) {
         console.error("Failed to save session:", e);
@@ -1289,7 +1425,7 @@
 
     function getSavedSession() {
       try {
-        return localStorage.getItem(SESSION_KEY);
+        return localStorage.getItem(getProfileSessionKey());
       } catch (e) {
         return null;
       }
@@ -1309,6 +1445,254 @@
           ? "w-2 h-2 rounded-full bg-rose-400 shrink-0"
           : "w-2 h-2 rounded-full bg-emerald-400 shrink-0";
       }
+    }
+
+    // PROPERTY GATE FUNCTIONS (CREATE / SIGN IN / SWITCH)
+    function slugifyPropertyId(text) {
+      return String(text || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 40);
+    }
+
+    function suggestPropertyIdFromName(nameVal) {
+      if (propertyIdManuallyEdited) return;
+      const idInput = document.getElementById("newPropertyId");
+      if (idInput) {
+        idInput.value = slugifyPropertyId(nameVal);
+      }
+    }
+
+    function markPropertyIdManuallyEdited() {
+      propertyIdManuallyEdited = true;
+    }
+
+    function setPropertyLoginStatus(msg, isError = true) {
+      const el = document.getElementById("propertyLoginStatus");
+      if (!el) return;
+      if (!msg) {
+        el.textContent = "";
+        el.classList.add("hidden");
+      } else {
+        el.textContent = msg;
+        el.className = `text-xs font-medium ${isError ? "text-rose-400" : "text-emerald-400"}`;
+        el.classList.remove("hidden");
+      }
+    }
+
+    function setCreatePropertyStatus(msg, isError = true) {
+      const el = document.getElementById("createPropertyStatus");
+      if (!el) return;
+      if (!msg) {
+        el.textContent = "";
+        el.classList.add("hidden");
+      } else {
+        el.textContent = msg;
+        el.className = `text-xs font-medium ${isError ? "text-rose-400" : "text-emerald-400"}`;
+        el.classList.remove("hidden");
+      }
+    }
+
+    function openCreatePropertyPage() {
+      propertyIdManuallyEdited = false;
+      setPropertyLoginStatus("", false);
+      setCreatePropertyStatus("", false);
+      document.getElementById("newPropertyName").value = "";
+      document.getElementById("newPropertyId").value = "";
+      document.getElementById("newPropertyPassword").value = "";
+      document.getElementById("newPropertyConfirmPassword").value = "";
+      document.getElementById("propertyLoginScreen").classList.add("hidden");
+      document.getElementById("createPropertyScreen").classList.remove("hidden");
+    }
+
+    function backToPropertyLogin(statusMsg = "", isError = false) {
+      document.getElementById("createPropertyScreen").classList.add("hidden");
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("createProfileScreen").classList.add("hidden");
+      document.getElementById("dashboardContainer").classList.add("hidden");
+      document.getElementById("headerActions").classList.add("hidden");
+      document.getElementById("headerPropertyBadge").classList.add("hidden");
+      document.getElementById("subHeaderTitle").textContent = "Hotel CMMS";
+      document.getElementById("propertyLoginScreen").classList.remove("hidden");
+      setPropertyLoginStatus(statusMsg, isError);
+    }
+
+    function updatePropertyBranding() {
+      const badge = document.getElementById("headerPropertyBadge");
+      const headerName = document.getElementById("headerPropertyName");
+      const subTitle = document.getElementById("subHeaderTitle");
+      const loginTitle = document.getElementById("loginPropertyTitle");
+      const loginIdDisp = document.getElementById("loginPropertyIdDisplay");
+      const createProfSub = document.getElementById("createProfilePropertySub");
+      const dropdownPropLabel = document.getElementById("dropdownPropertyLabel");
+
+      if (!activeProperty) {
+        if (badge) badge.classList.add("hidden");
+        if (subTitle) subTitle.textContent = "Hotel CMMS";
+        return;
+      }
+
+      if (badge) badge.classList.remove("hidden");
+      if (headerName) headerName.textContent = activeProperty.name;
+      if (subTitle) subTitle.textContent = activeProperty.name;
+      if (loginTitle) loginTitle.textContent = activeProperty.name;
+      if (loginIdDisp) loginIdDisp.textContent = `ID: ${activeProperty.id}`;
+      if (createProfSub) createProfSub.textContent = `${activeProperty.name} (${activeProperty.id})`;
+      if (dropdownPropLabel) dropdownPropLabel.textContent = `Property: ${activeProperty.name}`;
+    }
+
+    async function activatePropertyWorkspace(propObj, autoRestoreUser = true) {
+      activeProperty = { id: propObj.id, name: propObj.name || propObj.id };
+      savePropertySession(activeProperty);
+      currentProfileId = null;
+      appData = loadAppData();
+      updatePropertyBranding();
+
+      document.getElementById("propertyLoginScreen").classList.add("hidden");
+      document.getElementById("createPropertyScreen").classList.add("hidden");
+      document.getElementById("createProfileScreen").classList.add("hidden");
+      document.getElementById("dashboardContainer").classList.add("hidden");
+      document.getElementById("headerActions").classList.add("hidden");
+      document.getElementById("loginUsername").value = "";
+      document.getElementById("loginPassword").value = "";
+      setLoginStatus("", false);
+      document.getElementById("loginScreen").classList.remove("hidden");
+
+      initRealtimeSync();
+      await fetchSupabaseData(autoRestoreUser);
+    }
+
+    async function handlePropertyLogin(e) {
+      e.preventDefault();
+      const rawId = document.getElementById("propertyLoginId").value.trim().toLowerCase();
+      const password = document.getElementById("propertyLoginPassword").value;
+      const btn = document.getElementById("propertySignInBtn");
+      if (!rawId || !password) return;
+
+      btn.disabled = true;
+      btn.textContent = "Checking Property...";
+      setPropertyLoginStatus("", false);
+
+      try {
+        const { data, error } = await sb
+          .from('properties')
+          .select('id, name, password')
+          .eq('id', rawId)
+          .maybeSingle();
+
+        if (error) {
+          setPropertyLoginStatus(`Error checking property: ${error.message}`, true);
+          return;
+        }
+        if (!data) {
+          setPropertyLoginStatus("Property ID not found. Check the ID or create a new property account.", true);
+          return;
+        }
+        if (!data.password) {
+          setPropertyLoginStatus("This property does not have a password set yet in Supabase.", true);
+          return;
+        }
+        if (data.password !== password) {
+          setPropertyLoginStatus("Incorrect property password.", true);
+          return;
+        }
+
+        document.getElementById("propertyLoginPassword").value = "";
+        await activatePropertyWorkspace({ id: data.id, name: data.name || data.id }, true);
+      } catch (err) {
+        setPropertyLoginStatus(`Network error: ${err.message || "Unable to connect"}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Access Property";
+      }
+    }
+
+    async function handleCreatePropertySubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById("newPropertyName").value.trim();
+      const rawId = slugifyPropertyId(document.getElementById("newPropertyId").value);
+      const password = document.getElementById("newPropertyPassword").value;
+      const confirmPwd = document.getElementById("newPropertyConfirmPassword").value;
+      const btn = document.getElementById("createPropertySubmitBtn");
+
+      if (!name || !rawId) {
+        setCreatePropertyStatus("Enter a valid Property Name and Property ID (letters, numbers, hyphens).", true);
+        return;
+      }
+      if (!password.trim()) {
+        setCreatePropertyStatus("Property password cannot be blank.", true);
+        return;
+      }
+      if (password !== confirmPwd) {
+        setCreatePropertyStatus("Passwords do not match.", true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Creating Property...";
+      setCreatePropertyStatus("", false);
+
+      try {
+        const { data: existing, error: checkErr } = await sb
+          .from('properties')
+          .select('id')
+          .eq('id', rawId)
+          .maybeSingle();
+
+        if (checkErr) {
+          setCreatePropertyStatus(`Lookup error: ${checkErr.message}`, true);
+          return;
+        }
+        if (existing) {
+          setCreatePropertyStatus(`Property ID "${rawId}" is already taken. Choose another ID.`, true);
+          return;
+        }
+
+        const { data, error } = await sb
+          .from('properties')
+          .insert([{ id: rawId, name: name, password: password }])
+          .select('id, name');
+
+        if (error) {
+          setCreatePropertyStatus(`Could not create property: ${error.message}`, true);
+          return;
+        }
+
+        const created = (data && data[0]) ? data[0] : { id: rawId, name: name };
+        await activatePropertyWorkspace(created, false);
+        setLoginStatus(`Property "${created.name}" ready. Add your first staff profile below.`, false);
+      } catch (err) {
+        setCreatePropertyStatus(`Network error: ${err.message || "Unable to save property"}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create Property & Continue";
+      }
+    }
+
+    function switchPropertyAccount() {
+      closeProfileDropdown();
+      if (currentProfileId) {
+        saveSession(null);
+      }
+      currentProfileId = null;
+      activeProperty = null;
+      savePropertySession(null);
+      appData = cloneData(defaultData);
+
+      if (realtimeChannel) {
+        sb.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+
+      selectedTechName = null;
+      selectedTechSection = null;
+      selectedCompletedOrderId = null;
+      preSettingsViewId = null;
+      updateHeaderBadge();
+      updateSyncStatusBadge("Select Property", false);
+      backToPropertyLogin("", false);
     }
 
     // PROFILE DROPDOWN & TWO-STEP DELETE CONTROLS
@@ -1462,7 +1846,8 @@
     async function handleUpdateProfileDetails(e) {
       e.preventDefault();
       const profile = getActiveProfile();
-      if (!profile) return;
+      const propertyId = getActivePropertyId();
+      if (!profile || !propertyId) return;
 
       const nextName = document.getElementById("settingsUsername").value.trim();
       const nextPosition = document.getElementById("settingsPosition").value;
@@ -1507,7 +1892,7 @@
           on_duty: isTech ? isTechOnDuty(profile) : false
         })
         .eq('id', profile.id)
-        .eq('property_id', ACTIVE_PROPERTY_ID);
+        .eq('property_id', propertyId);
 
       if (error) {
         console.error("Profile update sync error:", error);
@@ -1520,7 +1905,8 @@
     async function handleUpdatePassword(e) {
       e.preventDefault();
       const profile = getActiveProfile();
-      if (!profile) return;
+      const propertyId = getActivePropertyId();
+      if (!profile || !propertyId) return;
 
       const currentPwd = document.getElementById("settingsCurrentPassword").value;
       const newPwd = document.getElementById("settingsNewPassword").value;
@@ -1550,7 +1936,7 @@
         .from('profiles')
         .update({ password: newPwd })
         .eq('id', profile.id)
-        .eq('property_id', ACTIVE_PROPERTY_ID);
+        .eq('property_id', propertyId);
 
       if (error) {
         console.error("Password update sync error:", error);
@@ -1561,10 +1947,12 @@
     }
 
     async function syncInventoryItem(item) {
+      const propertyId = getActivePropertyId();
+      if (!propertyId) return;
       saveData();
       const { error } = await sb.from('inventory').upsert({
         id: item.id,
-        property_id: ACTIVE_PROPERTY_ID,
+        property_id: propertyId,
         name: item.name,
         category: item.category || 'General',
         rack: item.rack || '',
@@ -1579,9 +1967,11 @@
     }
 
     async function syncAuditEntry(entry) {
+      const propertyId = getActivePropertyId();
+      if (!propertyId) return;
       const { error } = await sb.from('inventory_audit_logs').insert({
         id: entry.id,
-        property_id: ACTIVE_PROPERTY_ID,
+        property_id: propertyId,
         time_label: entry.time,
         item_name: entry.itemName,
         delta: entry.delta,
@@ -1607,6 +1997,8 @@
     }
 
     async function clearDefectiveAuditLogs() {
+      const propertyId = getActivePropertyId();
+      if (!propertyId) return;
       const defectiveLogs = appData.auditLogs.filter(log => log.reason === "defective_scrap");
       if (!defectiveLogs.length) return;
       if (confirm("Clear broken & scrap history logs?")) {
@@ -1617,7 +2009,7 @@
         const { error } = await sb
           .from('inventory_audit_logs')
           .delete()
-          .eq('property_id', ACTIVE_PROPERTY_ID)
+          .eq('property_id', propertyId)
           .eq('reason', 'defective_scrap');
         if (error) console.error('Scrap audit clear error:', error);
       }
@@ -1626,7 +2018,7 @@
     // ONE-TIME LEARNED BARCODE MEMORY
     function getLearnedUpcMap() {
       try {
-        return JSON.parse(localStorage.getItem(LEARNED_UPC_KEY) || "{}");
+        return JSON.parse(localStorage.getItem(getLearnedUpcKey()) || "{}");
       } catch (_) {
         return {};
       }
@@ -1638,7 +2030,7 @@
       if (!cleanCode || !cleanName) return;
       const map = getLearnedUpcMap();
       map[cleanCode] = { name: cleanName, category: category || "General" };
-      localStorage.setItem(LEARNED_UPC_KEY, JSON.stringify(map));
+      localStorage.setItem(getLearnedUpcKey(), JSON.stringify(map));
     }
 
     function findRememberedItemByCode(code) {
@@ -1680,15 +2072,18 @@
       statusEl.classList.remove("hidden");
     }
 
-    async function fetchSupabaseData() {
+    async function fetchSupabaseData(autoRestoreUser = true) {
+      const propertyId = getActivePropertyId();
+      if (!propertyId) return;
+
       updateSyncStatusBadge("Syncing...", false);
       try {
         const [ticketsRes, profilesRes, invRes, auditRes, pmRes] = await Promise.all([
-          sb.from('tickets').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('created_at', { ascending: false }),
-          sb.from('profiles').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('created_at', { ascending: true }),
-          sb.from('inventory').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('name', { ascending: true }),
-          sb.from('inventory_audit_logs').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('created_at', { ascending: false }).limit(50),
-          sb.from('pm_schedules').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('created_at', { ascending: false })
+          sb.from('tickets').select('*').eq('property_id', propertyId).order('created_at', { ascending: false }),
+          sb.from('profiles').select('*').eq('property_id', propertyId).order('created_at', { ascending: true }),
+          sb.from('inventory').select('*').eq('property_id', propertyId).order('name', { ascending: true }),
+          sb.from('inventory_audit_logs').select('*').eq('property_id', propertyId).order('created_at', { ascending: false }).limit(50),
+          sb.from('pm_schedules').select('*').eq('property_id', propertyId).order('created_at', { ascending: false })
         ]);
 
         if (ticketsRes.error) {
@@ -1699,7 +2094,7 @@
         if (auditRes.error) console.warn("Audit logs fetch warning:", auditRes.error.message);
         if (pmRes.error) console.warn("PM schedules fetch warning:", pmRes.error.message);
 
-        if (profilesRes.data && profilesRes.data.length > 0) {
+        if (!profilesRes.error && Array.isArray(profilesRes.data)) {
           appData.profiles = profilesRes.data.map(p => ({
             id: p.id,
             name: p.username,
@@ -1799,7 +2194,7 @@
         saveData();
 
         const savedId = getSavedSession();
-        if (savedId && !currentProfileId) {
+        if (autoRestoreUser && savedId && !currentProfileId) {
           const match = appData.profiles.find(p => String(p.id) === String(savedId));
           if (match) {
             selectProfile(match.id);
@@ -1820,13 +2215,22 @@
     }
 
     function initRealtimeSync() {
-      sb
-        .channel('db-tickets-changes')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'tickets' }, () => { fetchSupabaseData(); })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => { fetchSupabaseData(); })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory' }, () => { fetchSupabaseData(); })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory_audit_logs' }, () => { fetchSupabaseData(); })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'pm_schedules' }, () => { fetchSupabaseData(); })
+      const propertyId = getActivePropertyId();
+      if (!propertyId) return;
+
+      if (realtimeChannel) {
+        sb.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+
+      const filterExpr = `property_id=eq.${propertyId}`;
+      realtimeChannel = sb
+        .channel(`db-property-${propertyId}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tickets', filter: filterExpr }, () => { fetchSupabaseData(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles', filter: filterExpr }, () => { fetchSupabaseData(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory', filter: filterExpr }, () => { fetchSupabaseData(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory_audit_logs', filter: filterExpr }, () => { fetchSupabaseData(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'pm_schedules', filter: filterExpr }, () => { fetchSupabaseData(); })
         .subscribe((status, err) => {
           if (status === 'SUBSCRIBED') {
             updateSyncStatusBadge("Live Sync Active");
@@ -1884,7 +2288,8 @@
 
     async function toggleTechDuty() {
       const profile = getActiveProfile();
-      if (!profile || !isTechProfile(profile)) return;
+      const propertyId = getActivePropertyId();
+      if (!profile || !isTechProfile(profile) || !propertyId) return;
       const nextDuty = !isTechOnDuty(profile);
       profile.onDuty = nextDuty;
       saveData();
@@ -1895,7 +2300,7 @@
         .from('profiles')
         .update({ on_duty: nextDuty })
         .eq('id', profile.id)
-        .eq('property_id', ACTIVE_PROPERTY_ID);
+        .eq('property_id', propertyId);
     }
 
     function renderTechDutyToggle() {
@@ -1935,6 +2340,8 @@
     }
 
     async function assignOpenWorkOrder(orderId) {
+      const propertyId = getActivePropertyId();
+      if (!propertyId) return;
       const selectEl = document.getElementById(`assign-tech-${orderId}`);
       if (!selectEl) return;
       const techName = selectEl.value.trim();
@@ -1952,7 +2359,7 @@
         .from('tickets')
         .update({ status: 'In Progress', assigned_to: techName, started_at: new Date().toISOString() })
         .eq('id', orderId)
-        .eq('property_id', ACTIVE_PROPERTY_ID);
+        .eq('property_id', propertyId);
       refreshCurrentViews();
     }
 
@@ -2086,15 +2493,16 @@
     }
 
     async function saveWorkOrderNote(id, value) {
+      const propertyId = getActivePropertyId();
       const ticket = appData.workOrders.find(w => w.id === id);
-      if (!ticket) return;
+      if (!ticket || !propertyId) return;
       ticket.notes = value;
       saveData();
       await sb
         .from('tickets')
         .update({ repair_note: value })
         .eq('id', id)
-        .eq('property_id', ACTIVE_PROPERTY_ID);
+        .eq('property_id', propertyId);
     }
 
     function renderTicketNoteBox(wo) {
@@ -2111,17 +2519,15 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       handleIntakeRoomStatusChange();
-      refreshCurrentViews();
-      const savedId = getSavedSession();
-      if (savedId) {
-        const cached = appData.profiles.find(p => String(p.id) === String(savedId));
-        if (cached) selectProfile(cached.id);
+      const savedProp = getSavedPropertySession();
+      if (savedProp && savedProp.id) {
+        activatePropertyWorkspace(savedProp, true).catch(err => {
+          console.warn("Initial property restore warning:", err);
+          updateSyncStatusBadge("Offline", true);
+        });
+      } else {
+        updateSyncStatusBadge("Select Property", false);
       }
-      fetchSupabaseData().catch(err => {
-        console.warn("Initial network fetch warning:", err);
-        updateSyncStatusBadge("Offline", true);
-      });
-      initRealtimeSync();
     });
 
     function setLoginStatus(msg, isError = true) {
@@ -2172,7 +2578,7 @@
         p => p.name.toLowerCase() === username.toLowerCase() && p.password === password
       );
       if (!match) {
-        setLoginStatus("Username or password does not match a saved profile.", true);
+        setLoginStatus("Username or password does not match a profile at this property.", true);
         return;
       }
       setLoginStatus("", false);
@@ -2181,6 +2587,9 @@
 
     async function handleCreateProfileSubmit(e) {
       e.preventDefault();
+      const propertyId = getActivePropertyId();
+      if (!propertyId) return;
+
       const userInput = document.getElementById("newProfileUsername");
       const passInput = document.getElementById("newProfilePassword");
       const posSelect = document.getElementById("profilePosition");
@@ -2195,7 +2604,7 @@
         p => p.name.toLowerCase() === username.toLowerCase()
       );
       if (duplicate) {
-        setCreateProfileStatus("That username is already in use.", true);
+        setCreateProfileStatus("That username is already in use at this property.", true);
         return;
       }
       const isIntake = position === "Intake" || position === "Front Desk" || position === "Housekeeping";
@@ -2204,7 +2613,7 @@
       const { data, error } = await sb
         .from('profiles')
         .insert([{
-          property_id: ACTIVE_PROPERTY_ID,
+          property_id: propertyId,
           username: username,
           password: password,
           position: position,
@@ -2243,10 +2652,13 @@
       currentProfileId = profile.id;
       saveSession(profile.id);
       closeProfileDropdown();
+      document.getElementById("propertyLoginScreen").classList.add("hidden");
+      document.getElementById("createPropertyScreen").classList.add("hidden");
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("createProfileScreen").classList.add("hidden");
       document.getElementById("dashboardContainer").classList.remove("hidden");
       document.getElementById("headerActions").classList.remove("hidden");
+      updatePropertyBranding();
       const pos = profile.position || "Maintenance Technician";
       updateHeaderBadge();
       const isIntake = pos === "Intake" || pos === "Front Desk" || pos === "Housekeeping" || profile.isIntakeProfile;
@@ -2263,13 +2675,14 @@
 
     async function confirmDeleteActiveProfile() {
       const profile = getActiveProfile();
-      if (!profile) return;
+      const propertyId = getActivePropertyId();
+      if (!profile || !propertyId) return;
       closeProfileDropdown();
       await sb
         .from('profiles')
         .delete()
         .eq('id', profile.id)
-        .eq('property_id', ACTIVE_PROPERTY_ID);
+        .eq('property_id', propertyId);
       appData.profiles = appData.profiles.filter(p => String(p.id) !== String(profile.id));
       saveData();
       logout();
@@ -2453,6 +2866,8 @@
     }
 
     async function clearAllInventoryItems() {
+      const propertyId = getActivePropertyId();
+      if (!propertyId) return;
       if (confirm("Clear all parts from shop inventory? This cannot be undone.")) {
         appData.inventory = [];
         saveData();
@@ -2462,7 +2877,7 @@
         const { error } = await sb
           .from('inventory')
           .delete()
-          .eq('property_id', ACTIVE_PROPERTY_ID);
+          .eq('property_id', propertyId);
         if (error) console.error('Inventory clear error:', error);
         logInventoryAudit("Shop Inventory", 0, "clear_all", "Cleared all inventory items");
       }
@@ -2860,9 +3275,10 @@
 
     async function executeTicketCompletion(deductParts) {
       const profile = getActiveProfile();
+      const propertyId = getActivePropertyId();
       const id = activeCompletingTicketId;
       const index = appData.workOrders.findIndex(w => w.id === id);
-      if (index === -1) return;
+      if (index === -1 || !propertyId) return;
       const ticket = appData.workOrders[index];
       const noteInput = document.getElementById(`wo-note-${id}`);
       const notesValue = noteInput ? noteInput.value : (ticket.notes || "");
@@ -2928,7 +3344,7 @@
         .from('tickets')
         .update({ status: 'Completed', completed_by: tech, repair_note: finalNote, completed_at: completedAtIso })
         .eq('id', id)
-        .eq('property_id', ACTIVE_PROPERTY_ID);
+        .eq('property_id', propertyId);
       refreshCurrentViews();
     }
 
@@ -3352,8 +3768,9 @@
     }
 
     async function togglePMItem(pmId, idx) {
+      const propertyId = getActivePropertyId();
       const pm = appData.pmSchedules.find(p => String(p.id) === String(pmId));
-      if (!pm) return;
+      if (!pm || !propertyId) return;
       if (!pm.checkedItems || typeof pm.checkedItems !== 'object') {
         pm.checkedItems = {};
       }
@@ -3367,7 +3784,7 @@
         .from('pm_schedules')
         .update({ checked_items: pm.checkedItems })
         .eq('id', pm.id)
-        .eq('property_id', ACTIVE_PROPERTY_ID);
+        .eq('property_id', propertyId);
       if (error) console.error("PM checklist toggle sync error:", error);
     }
 
@@ -3452,8 +3869,9 @@
 
     async function updateWorkOrderStatus(id, newStatus) {
       const profile = getActiveProfile();
+      const propertyId = getActivePropertyId();
       const ticket = appData.workOrders.find(w => w.id === id);
-      if (ticket) {
+      if (ticket && propertyId) {
         const noteInput = document.getElementById(`wo-note-${id}`);
         if (noteInput) ticket.notes = noteInput.value;
         ticket.status = newStatus;
@@ -3468,7 +3886,7 @@
           .from('tickets')
           .update({ status: newStatus, assigned_to: ticket.assignedTech, repair_note: ticket.notes, started_at: newStatus === 'In Progress' ? new Date().toISOString() : undefined })
           .eq('id', id)
-          .eq('property_id', ACTIVE_PROPERTY_ID);
+          .eq('property_id', propertyId);
         refreshCurrentViews();
       }
     }
@@ -3490,6 +3908,7 @@
     }
 
     async function confirmHoldAction() {
+      const propertyId = getActivePropertyId();
       const id = parseInt(document.getElementById("holdTicketId").value, 10);
       const reason = document.getElementById("holdReasonText").value.trim();
       if (!reason) {
@@ -3497,7 +3916,7 @@
         return;
       }
       const ticket = appData.workOrders.find(w => w.id === id);
-      if (ticket) {
+      if (ticket && propertyId) {
         ticket.status = "On Hold";
         ticket.holdReason = reason;
         saveData();
@@ -3506,7 +3925,7 @@
           .from('tickets')
           .update({ status: 'On Hold', repair_note: reason })
           .eq('id', id)
-          .eq('property_id', ACTIVE_PROPERTY_ID);
+          .eq('property_id', propertyId);
         refreshCurrentViews();
       }
     }
@@ -3519,6 +3938,9 @@
     async function handleCreateWorkOrder(e) {
       e.preventDefault();
       const profile = getActiveProfile();
+      const propertyId = getActivePropertyId();
+      if (!propertyId) return;
+
       const loc = document.getElementById("woLocation").value.trim();
       const title = document.getElementById("woTitle").value.trim();
       const priority = document.getElementById("woPriority").value;
@@ -3526,7 +3948,7 @@
       const { data, error } = await sb
         .from('tickets')
         .insert([{
-          property_id: ACTIVE_PROPERTY_ID,
+          property_id: propertyId,
           room_id: loc,
           room_status: 'Vacant',
           due_in_time: null,
@@ -3564,6 +3986,9 @@
     async function handleIntakeCreateWorkOrder(e) {
       e.preventDefault();
       const profile = getActiveProfile();
+      const propertyId = getActivePropertyId();
+      if (!propertyId) return;
+
       const loc = document.getElementById("intakeLocation").value.trim();
       const roomStatus = normalizeRoomStatus(document.getElementById("intakeRoomStatus").value);
       const dueInTimeSelect = document.getElementById("intakeDueInTime");
@@ -3573,7 +3998,7 @@
       const { data, error } = await sb
         .from('tickets')
         .insert([{
-          property_id: ACTIVE_PROPERTY_ID,
+          property_id: propertyId,
           room_id: loc,
           room_status: roomStatus,
           due_in_time: dueInTime || null,
@@ -3616,6 +4041,9 @@
 
     async function handleCreatePM(e) {
       e.preventDefault();
+      const propertyId = getActivePropertyId();
+      if (!propertyId) return;
+
       const title = document.getElementById("pmTitle").value.trim();
       const category = document.getElementById("pmCategory").value;
       const frequency = document.getElementById("pmFrequency").value;
@@ -3627,7 +4055,7 @@
       const { data, error } = await sb
         .from('pm_schedules')
         .insert([{
-          property_id: ACTIVE_PROPERTY_ID,
+          property_id: propertyId,
           title,
           category,
           frequency,
