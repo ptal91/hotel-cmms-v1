@@ -1123,7 +1123,7 @@
 
   <!-- APPLICATION SCRIPT & SUPABASE INTEGRATION -->
   <script>
-    // Supabase Credentials & Property Scope
+    // Supabase Credentials & Property Scope (Layer 1)
     const SUPABASE_URL = 'https://xgrovltfzxgykldqapld.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_SzDQ8-42eOS-6_dgH_Q4SA_BAt-1h2G';
     const ACTIVE_PROPERTY_ID = 'default_property';
@@ -1506,7 +1506,8 @@
           position: nextPosition,
           on_duty: isTech ? isTechOnDuty(profile) : false
         })
-        .eq('id', profile.id);
+        .eq('id', profile.id)
+        .eq('property_id', ACTIVE_PROPERTY_ID);
 
       if (error) {
         console.error("Profile update sync error:", error);
@@ -1548,7 +1549,8 @@
       const { error } = await sb
         .from('profiles')
         .update({ password: newPwd })
-        .eq('id', profile.id);
+        .eq('id', profile.id)
+        .eq('property_id', ACTIVE_PROPERTY_ID);
 
       if (error) {
         console.error("Password update sync error:", error);
@@ -1682,8 +1684,8 @@
       updateSyncStatusBadge("Syncing...", false);
       try {
         const [ticketsRes, profilesRes, invRes, auditRes] = await Promise.all([
-          sb.from('tickets').select('*').order('created_at', { ascending: false }),
-          sb.from('profiles').select('*').order('created_at', { ascending: true }),
+          sb.from('tickets').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('created_at', { ascending: false }),
+          sb.from('profiles').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('created_at', { ascending: true }),
           sb.from('inventory').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('name', { ascending: true }),
           sb.from('inventory_audit_logs').select('*').eq('property_id', ACTIVE_PROPERTY_ID).order('created_at', { ascending: false }).limit(50)
         ]);
@@ -1872,7 +1874,8 @@
       await sb
         .from('profiles')
         .update({ on_duty: nextDuty })
-        .eq('id', profile.id);
+        .eq('id', profile.id)
+        .eq('property_id', ACTIVE_PROPERTY_ID);
     }
 
     function renderTechDutyToggle() {
@@ -1928,7 +1931,8 @@
       await sb
         .from('tickets')
         .update({ status: 'In Progress', assigned_to: techName, started_at: new Date().toISOString() })
-        .eq('id', orderId);
+        .eq('id', orderId)
+        .eq('property_id', ACTIVE_PROPERTY_ID);
       refreshCurrentViews();
     }
 
@@ -2069,7 +2073,8 @@
       await sb
         .from('tickets')
         .update({ repair_note: value })
-        .eq('id', id);
+        .eq('id', id)
+        .eq('property_id', ACTIVE_PROPERTY_ID);
     }
 
     function renderTicketNoteBox(wo) {
@@ -2178,7 +2183,13 @@
       const isTech = position === "Maintenance Technician";
       const { data, error } = await sb
         .from('profiles')
-        .insert([{ username: username, password: password, position: position, on_duty: isTech ? true : false }])
+        .insert([{
+          property_id: ACTIVE_PROPERTY_ID,
+          username: username,
+          password: password,
+          position: position,
+          on_duty: isTech ? true : false
+        }])
         .select();
       if (error) {
         console.error("Supabase profile save error:", error);
@@ -2234,7 +2245,11 @@
       const profile = getActiveProfile();
       if (!profile) return;
       closeProfileDropdown();
-      await sb.from('profiles').delete().eq('id', profile.id);
+      await sb
+        .from('profiles')
+        .delete()
+        .eq('id', profile.id)
+        .eq('property_id', ACTIVE_PROPERTY_ID);
       appData.profiles = appData.profiles.filter(p => String(p.id) !== String(profile.id));
       saveData();
       logout();
@@ -2892,7 +2907,8 @@
       await sb
         .from('tickets')
         .update({ status: 'Completed', completed_by: tech, repair_note: finalNote, completed_at: completedAtIso })
-        .eq('id', id);
+        .eq('id', id)
+        .eq('property_id', ACTIVE_PROPERTY_ID);
       refreshCurrentViews();
     }
 
@@ -3423,7 +3439,8 @@
         await sb
           .from('tickets')
           .update({ status: newStatus, assigned_to: ticket.assignedTech, repair_note: ticket.notes, started_at: newStatus === 'In Progress' ? new Date().toISOString() : undefined })
-          .eq('id', id);
+          .eq('id', id)
+          .eq('property_id', ACTIVE_PROPERTY_ID);
         refreshCurrentViews();
       }
     }
@@ -3460,7 +3477,8 @@
         await sb
           .from('tickets')
           .update({ status: 'On Hold', repair_note: reason })
-          .eq('id', id);
+          .eq('id', id)
+          .eq('property_id', ACTIVE_PROPERTY_ID);
         refreshCurrentViews();
       }
     }
@@ -3479,7 +3497,15 @@
       const desc = document.getElementById("woDescription").value.trim();
       const { data, error } = await sb
         .from('tickets')
-        .insert([{ room_id: loc, room_status: 'Vacant', due_in_time: null, title: title, description: desc, status: 'Open' }])
+        .insert([{
+          property_id: ACTIVE_PROPERTY_ID,
+          room_id: loc,
+          room_status: 'Vacant',
+          due_in_time: null,
+          title: title,
+          description: desc,
+          status: 'Open'
+        }])
         .select();
       if (error) {
         console.error("Supabase insert error:", error);
@@ -3518,7 +3544,15 @@
       if (!loc || !issue) return;
       const { data, error } = await sb
         .from('tickets')
-        .insert([{ room_id: loc, room_status: roomStatus, due_in_time: dueInTime || null, title: issue, description: '', status: 'Open' }])
+        .insert([{
+          property_id: ACTIVE_PROPERTY_ID,
+          room_id: loc,
+          room_status: roomStatus,
+          due_in_time: dueInTime || null,
+          title: issue,
+          description: '',
+          status: 'Open'
+        }])
         .select();
       if (error) {
         console.error("Supabase intake insert error:", error);
