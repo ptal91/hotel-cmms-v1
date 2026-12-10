@@ -94,10 +94,10 @@
     <!-- SUB-HEADER TITLE & LIVE SYNC BAR -->
     <div id="appSubHeader" class="flex items-center justify-between gap-3 px-1">
       <h1 id="subHeaderTitle" class="font-bold text-lg sm:text-xl tracking-wide text-white">Hotel CMMS</h1>
-      <div class="flex items-center space-x-1.5 text-xs">
+      <button type="button" onclick="flushPendingSyncQueue(true)" class="flex items-center space-x-1.5 text-xs focus:outline-none" title="Click to retry sync">
         <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" id="syncDot"></span>
-        <span id="syncStatus" class="text-emerald-400 font-medium">Ready</span>
-      </div>
+        <span id="syncStatus" class="text-emerald-400 font-medium truncate">Ready</span>
+      </button>
     </div>
 
     <!-- 0. TABBED ENTRY SCREEN (EMPLOYEE TAB & PROPERTY TAB) -->
@@ -1270,10 +1270,14 @@
     const PROPERTY_SESSION_KEY = "cmms_active_property_v1";
     const PROFILE_SESSION_KEY_PREFIX = "cmms_active_profile_";
     const LEARNED_UPC_KEY_PREFIX = "cmms_learned_upc_";
+    const SYNC_QUEUE_KEY_PREFIX = "cmms_pending_sync_v1_";
     const PROPERTY_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
     let activeProperty = null; // { id, name, roomCount }
     let realtimeChannel = null;
+    let realtimeSyncTimer = null;
+    let isFlushingQueue = false;
+    const noteSaveTimers = new Map();
 
     function getActivePropertyId() {
       return activeProperty ? activeProperty.id : null;
@@ -1292,6 +1296,183 @@
     function getLearnedUpcKey() {
       const propId = getActivePropertyId() || 'unassigned';
       return `${LEARNED_UPC_KEY_PREFIX}${propId}`;
+    }
+
+    function getSyncQueueKey() {
+      const propId = getActivePropertyId() || 'unassigned';
+      return `${SYNC_QUEUE_KEY_PREFIX}${propId}`;
+    }
+
+    function loadPendingQueue() {
+      try {
+        const raw = localStorage.getItem(getSyncQueueKey());
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function savePendingQueue(queue) {
+      if (!getActivePropertyId()) return;
+      try {
+        localStorage.setItem(getSyncQueueKey(), JSON.stringify(queue));
+      } catch (e) {
+        console.error("Failed to save sync queue:", e);
+      }
+    }
+
+    function isOfflineTicketId(id) {
+      return String(id || "").startsWith("offline_");
+    }
+
+    function enqueueSyncOp(op) {
+      if (!getActivePropertyId()) return;
+      const queue = loadPendingQueue();
+      if (op.type === "updateTicket") {
+        // Merge successive updates for the same ticket ID
+        const existingIdx = queue.findIndex(item => item.type === "updateTicket" && String(item.ticketId) === String(op.ticketId));
+        if (existingIdx !== -1) {
+          queue[existingIdx].updates = { ...queue[existingIdx].updates, ...op.updates };
+          savePendingQueue(queue);
+          refreshSyncBadgeState();
+          return;
+        }
+      }
+      queue.push({ ...op, queuedAt: Date.now() });
+      savePendingQueue(queue);
+      refreshSyncBadgeState();
+    }
+
+    function remapQueuedTicketId(tempId, realId) {
+      const queue = loadPendingQueue();
+      let changed = false;
+      for (const item of queue) {
+        if (String(item.ticketId) === String(tempId)) {
+          item.ticketId = realId;
+          changed = true;
+        }
+      }
+      if (changed) savePendingQueue(queue);
+    }
+
+    function replaceLocalTicketId(tempId, realId) {
+      const active = appData.workOrders.find(w => String(w.id) === String(tempId));
+      if (active) active.id = realId;
+      const done = appData.completedWorkOrders.find(w => String(w.id) === String(tempId));
+      if (done) done.id = realId;
+      if (String(selectedCompletedOrderId) === String(tempId)) {
+        selectedCompletedOrderId = realId;
+      }
+      if (String(activeCompletingTicketId) === String(tempId)) {
+        activeCompletingTicketId = realId;
+      }
+      saveData();
+    }
+
+    async function flushPendingSyncQueue(force = false) {
+      const propertyId = getActivePropertyId();
+      if (!propertyId || isFlushingQueue) return;
+      if (!force && typeof navigator !== "undefined" && navigator.onLine === false) {
+        refreshSyncBadgeState();
+        return;
+      }
+
+      let queue = loadPendingQueue();
+      if (!queue.length) {
+        refreshSyncBadgeState();
+        return;
+      }
+
+      isFlushingQueue = true;
+      updateSyncStatusBadge(`Syncing ${queue.length} queued...`, false);
+
+      const remaining = [];
+      // Process ticket inserts first so subsequent updates can resolve real DB IDs
+      const inserts = queue.filter(q => q.type === "insertTicket");
+      const others = queue.filter(q => q.type !== "insertTicket");
+
+      for (const op of inserts) {
+        try {
+          const { data, error } = await sb
+            .from('tickets')
+            .insert([op.payload])
+            .select()
+            .single();
+          if (error) throw error;
+          if (data && data.id !== undefined && op.tempId) {
+            replaceLocalTicketId(op.tempId, data.id);
+            remapQueuedTicketId(op.tempId, data.id);
+          }
+        } catch (err) {
+          console.warn("Queued ticket insert deferred:", err);
+          remaining.push(op);
+        }
+      }
+
+      // Refresh latest queue after any ID remappings
+      const latestQueue = loadPendingQueue();
+      const pendingRemaps = latestQueue.filter(q => q.type === "insertTicket");
+      const activeOthers = latestQueue.filter(q => q.type !== "insertTicket");
+
+      for (const op of activeOthers) {
+        try {
+          if (op.type === "updateTicket") {
+            if (isOfflineTicketId(op.ticketId)) {
+              remaining.push(op);
+              continue;
+            }
+            const { error } = await sb
+              .from('tickets')
+              .update(op.updates)
+              .eq('id', op.ticketId)
+              .eq('property_id', op.propertyId || propertyId);
+            if (error) throw error;
+          } else if (op.type === "upsertInventory") {
+            const { error } = await sb.from('inventory').upsert(op.payload);
+            if (error) throw error;
+          } else if (op.type === "insertAuditLog") {
+            const { error } = await sb.from('inventory_audit_logs').insert(op.payload);
+            if (error) throw error;
+          } else if (op.type === "updateProfile") {
+            const { error } = await sb
+              .from('profiles')
+              .update(op.updates)
+              .eq('id', op.profileId)
+              .eq('property_id', op.propertyId || propertyId);
+            if (error) throw error;
+          }
+        } catch (err) {
+          console.warn("Queued op deferred:", op.type, err);
+          remaining.push(op);
+        }
+      }
+
+      const finalQueue = [...pendingRemaps, ...remaining];
+      savePendingQueue(finalQueue);
+      isFlushingQueue = false;
+      refreshSyncBadgeState();
+
+      if (finalQueue.length === 0) {
+        await fetchSupabaseData();
+      }
+    }
+
+    function refreshSyncBadgeState() {
+      const queue = loadPendingQueue();
+      const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+      if (queue.length > 0) {
+        const label = offline
+          ? `Offline • ${queue.length} queued`
+          : `Pending • ${queue.length} queued`;
+        updateSyncStatusBadge(label, true, `${queue.length} change(s) waiting to sync with Supabase. Tap to retry.`);
+      } else if (offline) {
+        updateSyncStatusBadge("Offline Mode", true, "No network connection; changes save locally and sync when reconnected.");
+      } else if (getActivePropertyId()) {
+        updateSyncStatusBadge("Live Sync Active", false);
+      } else {
+        updateSyncStatusBadge("Ready", false);
+      }
     }
 
     function cloneData(obj) {
@@ -1491,11 +1672,11 @@
       el.textContent = statusText;
       el.title = titleDetail || statusText;
       el.className = isError
-        ? "text-rose-400 font-medium cursor-pointer truncate"
+        ? "text-amber-400 font-medium cursor-pointer truncate"
         : "text-emerald-400 font-medium truncate";
       if (dot) {
         dot.className = isError
-          ? "w-2 h-2 rounded-full bg-rose-400 shrink-0"
+          ? "w-2 h-2 rounded-full bg-amber-400 shrink-0"
           : "w-2 h-2 rounded-full bg-emerald-400 shrink-0";
       }
     }
@@ -1687,6 +1868,7 @@
       document.getElementById("loginScreen").classList.remove("hidden");
 
       initRealtimeSync();
+      await flushPendingSyncQueue(false);
       await fetchSupabaseData(autoRestoreUser);
     }
 
@@ -2197,28 +2379,11 @@
       const isIntake = nextPosition === "Intake";
       const isChief = nextPosition === "Chief Engineer";
       const isTech = nextPosition === "Maintenance Technician";
-
-      try {
-        const { error } = await sb
-          .from('profiles')
-          .update({
-            username: nextName,
-            position: nextPosition,
-            on_duty: isTech ? isTechOnDuty(profile) : false
-          })
-          .eq('id', profile.id)
-          .eq('property_id', propertyId);
-
-        if (error) {
-          console.error("Profile update sync error:", error);
-          setSettingsStatus("settingsProfileStatus", formatSupabaseProfileError(error, nextName), true);
-          return;
-        }
-      } catch (err) {
-        console.error("Profile update network error:", err);
-        setSettingsStatus("settingsProfileStatus", formatSupabaseProfileError(err, nextName), true);
-        return;
-      }
+      const updates = {
+        username: nextName,
+        position: nextPosition,
+        on_duty: isTech ? isTechOnDuty(profile) : false
+      };
 
       profile.name = nextName;
       profile.position = nextPosition;
@@ -2233,6 +2398,27 @@
       updateHeaderBadge();
       renderSettingsHubSummary();
       refreshCurrentViews();
+
+      try {
+        const { error } = await sb
+          .from('profiles')
+          .update(updates)
+          .eq('id', profile.id)
+          .eq('property_id', propertyId);
+
+        if (error) {
+          console.error("Profile update sync error:", error);
+          enqueueSyncOp({ type: "updateProfile", profileId: profile.id, propertyId, updates });
+          setSettingsStatus("settingsProfileStatus", "Saved locally; queued to sync with Supabase.", false);
+          return;
+        }
+      } catch (err) {
+        console.error("Profile update network error:", err);
+        enqueueSyncOp({ type: "updateProfile", profileId: profile.id, propertyId, updates });
+        setSettingsStatus("settingsProfileStatus", "Saved locally; queued to sync when back online.", false);
+        return;
+      }
+
       setSettingsStatus("settingsProfileStatus", "Profile details saved.", false);
     }
 
@@ -2266,15 +2452,22 @@
       document.getElementById("settingsNewPassword").value = "";
       document.getElementById("settingsConfirmPassword").value = "";
 
-      const { error } = await sb
-        .from('profiles')
-        .update({ password: newPwd })
-        .eq('id', profile.id)
-        .eq('property_id', propertyId);
+      try {
+        const { error } = await sb
+          .from('profiles')
+          .update({ password: newPwd })
+          .eq('id', profile.id)
+          .eq('property_id', propertyId);
 
-      if (error) {
-        console.error("Password update sync error:", error);
-        setSettingsStatus("settingsPasswordStatus", "Password updated locally; cloud sync had an issue.", true);
+        if (error) {
+          console.error("Password update sync error:", error);
+          enqueueSyncOp({ type: "updateProfile", profileId: profile.id, propertyId, updates: { password: newPwd } });
+          setSettingsStatus("settingsPasswordStatus", "Password updated locally; queued for cloud sync.", false);
+          return;
+        }
+      } catch (err) {
+        enqueueSyncOp({ type: "updateProfile", profileId: profile.id, propertyId, updates: { password: newPwd } });
+        setSettingsStatus("settingsPasswordStatus", "Password updated locally; queued for cloud sync.", false);
         return;
       }
       setSettingsStatus("settingsPasswordStatus", "Password updated successfully.", false);
@@ -2284,7 +2477,7 @@
       const propertyId = getActivePropertyId();
       if (!propertyId) return;
       saveData();
-      const { error } = await sb.from('inventory').upsert({
+      const payload = {
         id: item.id,
         property_id: propertyId,
         name: item.name,
@@ -2296,14 +2489,23 @@
         min_qty: item.minQty,
         barcode: item.barcode || '',
         updated_at: new Date().toISOString()
-      });
-      if (error) console.error('Inventory sync error:', error);
+      };
+      try {
+        const { error } = await sb.from('inventory').upsert(payload);
+        if (error) {
+          console.error('Inventory sync error:', error);
+          enqueueSyncOp({ type: "upsertInventory", payload });
+        }
+      } catch (err) {
+        console.warn('Inventory network error, queued:', err);
+        enqueueSyncOp({ type: "upsertInventory", payload });
+      }
     }
 
     async function syncAuditEntry(entry) {
       const propertyId = getActivePropertyId();
       if (!propertyId) return;
-      const { error } = await sb.from('inventory_audit_logs').insert({
+      const payload = {
         id: entry.id,
         property_id: propertyId,
         time_label: entry.time,
@@ -2311,8 +2513,17 @@
         delta: entry.delta,
         reason: entry.reason,
         detail: entry.detail || ''
-      });
-      if (error) console.error('Audit log sync error:', error);
+      };
+      try {
+        const { error } = await sb.from('inventory_audit_logs').insert(payload);
+        if (error) {
+          console.error('Audit log sync error:', error);
+          enqueueSyncOp({ type: "insertAuditLog", payload });
+        }
+      } catch (err) {
+        console.warn('Audit log network error, queued:', err);
+        enqueueSyncOp({ type: "insertAuditLog", payload });
+      }
     }
 
     function logInventoryAudit(itemName, delta, reason, detail) {
@@ -2406,9 +2617,19 @@
       statusEl.classList.remove("hidden");
     }
 
+    function getFocusedRepairNoteTicketId() {
+      const activeEl = document.activeElement;
+      if (!activeEl || activeEl.tagName !== "TEXTAREA") return null;
+      const match = /^wo-note-(.+)$/.exec(activeEl.id || "");
+      return match ? match[1] : null;
+    }
+
     async function fetchSupabaseData(autoRestoreUser = true) {
       const propertyId = getActivePropertyId();
       if (!propertyId) return;
+
+      const focusedTicketId = getFocusedRepairNoteTicketId();
+      const focusedDraftText = focusedTicketId ? document.activeElement.value : null;
 
       updateSyncStatusBadge("Syncing...", false);
       try {
@@ -2480,10 +2701,14 @@
           });
         }
         if (ticketsRes.data) {
-          appData.workOrders = ticketsRes.data
+          // Keep any local offline-created tickets that haven't synced yet
+          const localOfflineOrders = appData.workOrders.filter(w => isOfflineTicketId(w.id));
+          const serverActive = ticketsRes.data
             .filter(t => t.status !== 'Completed')
             .map(t => {
               const rStatus = normalizeRoomStatus(t.room_status);
+              const existingLocal = appData.workOrders.find(w => String(w.id) === String(t.id));
+              const keepDraft = focusedTicketId && String(focusedTicketId) === String(t.id);
               return {
                 id: t.id,
                 location: t.room_id || 'General Area',
@@ -2492,7 +2717,7 @@
                 title: t.title,
                 priority: 'Normal',
                 description: t.description || '',
-                notes: t.repair_note || '',
+                notes: keepDraft ? focusedDraftText : (existingLocal && noteSaveTimers.has(t.id) ? existingLocal.notes : (t.repair_note || '')),
                 status: t.status,
                 assignedTech: t.assigned_to || '',
                 startedBy: t.assigned_to || '',
@@ -2501,6 +2726,8 @@
                 createdAt: t.created_at ? t.created_at.slice(0, 16).replace('T', ' ') : ''
               };
             });
+
+          appData.workOrders = [...localOfflineOrders, ...serverActive];
           appData.completedWorkOrders = ticketsRes.data
             .filter(t => t.status === 'Completed')
             .map(t => {
@@ -2540,12 +2767,31 @@
         }
 
         refreshCurrentViews();
-        updateSyncStatusBadge("Live Sync Active");
+
+        if (focusedTicketId && focusedDraftText !== null) {
+          const restoredEl = document.getElementById(`wo-note-${focusedTicketId}`);
+          if (restoredEl && document.activeElement !== restoredEl) {
+            restoredEl.value = focusedDraftText;
+            restoredEl.focus();
+          }
+        }
+
+        refreshSyncBadgeState();
       } catch (err) {
         console.warn("Supabase fetch warning, using local mode:", err);
-        const shortMsg = err && err.message ? err.message.slice(0, 28) : "Offline";
-        updateSyncStatusBadge(`Offline (${shortMsg})`, true, err && err.message ? err.message : "");
+        const queueLen = loadPendingQueue().length;
+        const suffix = queueLen > 0 ? ` • ${queueLen} queued` : "";
+        const shortMsg = err && err.message ? err.message.slice(0, 24) : "Offline";
+        updateSyncStatusBadge(`Offline (${shortMsg})${suffix}`, true, err && err.message ? err.message : "");
       }
+    }
+
+    function scheduleRealtimeRefresh() {
+      if (realtimeSyncTimer) clearTimeout(realtimeSyncTimer);
+      realtimeSyncTimer = setTimeout(() => {
+        flushPendingSyncQueue(false).catch(() => {});
+        fetchSupabaseData().catch(() => {});
+      }, 300);
     }
 
     function initRealtimeSync() {
@@ -2560,14 +2806,14 @@
       const filterExpr = `property_id=eq.${propertyId}`;
       realtimeChannel = sb
         .channel(`db-property-${propertyId}`)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'tickets', filter: filterExpr }, () => { fetchSupabaseData(); })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles', filter: filterExpr }, () => { fetchSupabaseData(); })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory', filter: filterExpr }, () => { fetchSupabaseData(); })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory_audit_logs', filter: filterExpr }, () => { fetchSupabaseData(); })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'pm_schedules', filter: filterExpr }, () => { fetchSupabaseData(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tickets', filter: filterExpr }, () => { scheduleRealtimeRefresh(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles', filter: filterExpr }, () => { scheduleRealtimeRefresh(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory', filter: filterExpr }, () => { scheduleRealtimeRefresh(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory_audit_logs', filter: filterExpr }, () => { scheduleRealtimeRefresh(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'pm_schedules', filter: filterExpr }, () => { scheduleRealtimeRefresh(); })
         .subscribe((status, err) => {
           if (status === 'SUBSCRIBED') {
-            updateSyncStatusBadge("Live Sync Active");
+            refreshSyncBadgeState();
           } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
             console.warn("Realtime channel status:", status, err);
             updateSyncStatusBadge(`Sync ${status}`, true, err ? String(err) : status);
@@ -2630,11 +2876,18 @@
       renderTechDutyToggle();
       updateHeaderBadge();
       renderTechsPage();
-      await sb
-        .from('profiles')
-        .update({ on_duty: nextDuty })
-        .eq('id', profile.id)
-        .eq('property_id', propertyId);
+      try {
+        const { error } = await sb
+          .from('profiles')
+          .update({ on_duty: nextDuty })
+          .eq('id', profile.id)
+          .eq('property_id', propertyId);
+        if (error) {
+          enqueueSyncOp({ type: "updateProfile", profileId: profile.id, propertyId, updates: { on_duty: nextDuty } });
+        }
+      } catch (_) {
+        enqueueSyncOp({ type: "updateProfile", profileId: profile.id, propertyId, updates: { on_duty: nextDuty } });
+      }
     }
 
     function renderTechDutyToggle() {
@@ -2683,17 +2936,27 @@
         alert("Please select a technician first.");
         return;
       }
-      const ticket = appData.workOrders.find(w => w.id === orderId);
+      const ticket = appData.workOrders.find(w => String(w.id) === String(orderId));
       if (!ticket) return;
       ticket.assignedTech = techName;
       ticket.startedBy = techName;
       ticket.status = "In Progress";
       saveData();
-      await sb
-        .from('tickets')
-        .update({ status: 'In Progress', assigned_to: techName, started_at: new Date().toISOString() })
-        .eq('id', orderId)
-        .eq('property_id', propertyId);
+      const updates = { status: 'In Progress', assigned_to: techName, started_at: new Date().toISOString() };
+      if (isOfflineTicketId(orderId)) {
+        enqueueSyncOp({ type: "updateTicket", ticketId: orderId, propertyId, updates });
+      } else {
+        try {
+          const { error } = await sb
+            .from('tickets')
+            .update(updates)
+            .eq('id', orderId)
+            .eq('property_id', propertyId);
+          if (error) enqueueSyncOp({ type: "updateTicket", ticketId: orderId, propertyId, updates });
+        } catch (_) {
+          enqueueSyncOp({ type: "updateTicket", ticketId: orderId, propertyId, updates });
+        }
+      }
       refreshCurrentViews();
     }
 
@@ -2728,10 +2991,10 @@
       const targetKey = normalizeLocationKey(wo.location);
       if (!targetKey) return [];
       const activeMatches = (appData.workOrders || [])
-        .filter(item => item.id !== wo.id && normalizeLocationKey(item.location) === targetKey)
+        .filter(item => String(item.id) !== String(wo.id) && normalizeLocationKey(item.location) === targetKey)
         .map(item => ({ ...item, _source: "active", _sortDate: item.createdAt || "" }));
       const completedMatches = (appData.completedWorkOrders || [])
-        .filter(item => item.id !== wo.id && normalizeLocationKey(item.location) === targetKey)
+        .filter(item => String(item.id) !== String(wo.id) && normalizeLocationKey(item.location) === targetKey)
         .map(item => ({ ...item, status: "Completed", _source: "completed", _sortDate: item.completedAt || item.createdAt || "" }));
       return [...activeMatches, ...completedMatches].sort((a, b) => String(b._sortDate).localeCompare(String(a._sortDate)));
     }
@@ -2826,38 +3089,74 @@
       }).join('');
     }
 
-    async function saveWorkOrderNote(id, value) {
+    function saveWorkOrderNote(id, value) {
       const propertyId = getActivePropertyId();
-      const ticket = appData.workOrders.find(w => w.id === id);
+      const ticket = appData.workOrders.find(w => String(w.id) === String(id));
       if (!ticket || !propertyId) return;
       ticket.notes = value;
       saveData();
-      await sb
-        .from('tickets')
-        .update({ repair_note: value })
-        .eq('id', id)
-        .eq('property_id', propertyId);
+
+      if (noteSaveTimers.has(id)) {
+        clearTimeout(noteSaveTimers.get(id));
+      }
+      const timer = setTimeout(async () => {
+        noteSaveTimers.delete(id);
+        if (isOfflineTicketId(id)) {
+          enqueueSyncOp({ type: "updateTicket", ticketId: id, propertyId, updates: { repair_note: value } });
+          return;
+        }
+        try {
+          const { error } = await sb
+            .from('tickets')
+            .update({ repair_note: value })
+            .eq('id', id)
+            .eq('property_id', propertyId);
+          if (error) {
+            enqueueSyncOp({ type: "updateTicket", ticketId: id, propertyId, updates: { repair_note: value } });
+          }
+        } catch (_) {
+          enqueueSyncOp({ type: "updateTicket", ticketId: id, propertyId, updates: { repair_note: value } });
+        }
+      }, 600);
+      noteSaveTimers.set(id, timer);
     }
 
     function renderTicketNoteBox(wo) {
       const noteVal = escapeHtml(wo.notes || "");
+      const safeIdArg = JSON.stringify(wo.id);
       return `
         <div class="space-y-1">
-          <label for="wo-note-${wo.id}" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <label for="wo-note-${escapeHtml(wo.id)}" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
             <i class="fa-solid fa-wrench mr-1 text-blue-400"></i>Repair Note (Saved for Room History)
           </label>
-          <textarea id="wo-note-${wo.id}" rows="2" oninput="saveWorkOrderNote(${wo.id}, this.value)" placeholder="Write how you fixed it or tips for the next tech..." class="w-full px-3 py-2 bg-slate-800/90 border border-slate-700/80 rounded-lg text-xs text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:outline-none">${noteVal}</textarea>
+          <textarea id="wo-note-${escapeHtml(wo.id)}" rows="2" oninput='saveWorkOrderNote(${safeIdArg}, this.value)' placeholder="Write how you fixed it or tips for the next tech..." class="w-full px-3 py-2 bg-slate-800/90 border border-slate-700/80 rounded-lg text-xs text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:outline-none">${noteVal}</textarea>
         </div>
       `;
     }
 
     document.addEventListener("DOMContentLoaded", () => {
       handleIntakeRoomStatusChange();
+
+      window.addEventListener("online", () => {
+        flushPendingSyncQueue(true).catch(() => {});
+      });
+
+      window.addEventListener("offline", () => {
+        refreshSyncBadgeState();
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && getActivePropertyId()) {
+          flushPendingSyncQueue(false).catch(() => {});
+          fetchSupabaseData().catch(() => {});
+        }
+      });
+
       const savedProp = getSavedPropertySession();
       if (savedProp && savedProp.id) {
         activatePropertyWorkspace(savedProp, true, false).catch(err => {
           console.warn("Initial property restore warning:", err);
-          updateSyncStatusBadge("Offline", true);
+          refreshSyncBadgeState();
         });
       } else {
         updateSyncStatusBadge("Ready", false);
@@ -3556,9 +3855,9 @@
     }
 
     function openTicketLikelyParts(ticketId) {
-      const ticket = appData.workOrders.find(w => w.id === ticketId);
+      const ticket = appData.workOrders.find(w => String(w.id) === String(ticketId));
       if (!ticket) return;
-      activeCompletingTicketId = ticketId;
+      activeCompletingTicketId = ticket.id;
       customAddedPartIds.clear();
       const trade = detectTicketTrade(ticket);
       const titleEl = document.getElementById("completionModalTitle");
@@ -3582,7 +3881,7 @@
     function completeWorkOrder(id) {
       activeCompletingTicketId = id;
       customAddedPartIds.clear();
-      const ticket = appData.workOrders.find(w => w.id === id);
+      const ticket = appData.workOrders.find(w => String(w.id) === String(id));
       if (!ticket) return;
       const trade = detectTicketTrade(ticket);
       const titleEl = document.getElementById("completionModalTitle");
@@ -3606,7 +3905,7 @@
     function addExtraPartToChecklist() {
       const selectEl = document.getElementById("extraPartSelect");
       const id = selectEl.value;
-      const ticket = appData.workOrders.find(w => w.id === activeCompletingTicketId);
+      const ticket = appData.workOrders.find(w => String(w.id) === String(activeCompletingTicketId));
       if (!id || !ticket) return;
       customAddedPartIds.add(id);
       renderCompletionChecklist(ticket);
@@ -3647,8 +3946,12 @@
       const profile = getActiveProfile();
       const propertyId = getActivePropertyId();
       const id = activeCompletingTicketId;
-      const index = appData.workOrders.findIndex(w => w.id === id);
+      const index = appData.workOrders.findIndex(w => String(w.id) === String(id));
       if (index === -1 || !propertyId) return;
+      if (noteSaveTimers.has(id)) {
+        clearTimeout(noteSaveTimers.get(id));
+        noteSaveTimers.delete(id);
+      }
       const ticket = appData.workOrders[index];
       const noteInput = document.getElementById(`wo-note-${id}`);
       const notesValue = noteInput ? noteInput.value : (ticket.notes || "");
@@ -3710,11 +4013,22 @@
       for (const a of auditsToLog) {
         logInventoryAudit(a.name, a.delta, a.reason, a.detail);
       }
-      await sb
-        .from('tickets')
-        .update({ status: 'Completed', completed_by: tech, repair_note: finalNote, completed_at: completedAtIso })
-        .eq('id', id)
-        .eq('property_id', propertyId);
+
+      const completionUpdates = { status: 'Completed', completed_by: tech, repair_note: finalNote, completed_at: completedAtIso };
+      if (isOfflineTicketId(id)) {
+        enqueueSyncOp({ type: "updateTicket", ticketId: id, propertyId, updates: completionUpdates });
+      } else {
+        try {
+          const { error } = await sb
+            .from('tickets')
+            .update(completionUpdates)
+            .eq('id', id)
+            .eq('property_id', propertyId);
+          if (error) enqueueSyncOp({ type: "updateTicket", ticketId: id, propertyId, updates: completionUpdates });
+        } catch (_) {
+          enqueueSyncOp({ type: "updateTicket", ticketId: id, propertyId, updates: completionUpdates });
+        }
+      }
       refreshCurrentViews();
     }
 
@@ -3756,12 +4070,14 @@
       const techOptions = techs.length
         ? `<option value="">Select Tech...</option>` + techs.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}${isTechOnDuty(t) ? ' (On Duty)' : ' (Off Duty)'}</option>`).join('')
         : `<option value="">No Tech Profiles Available</option>`;
-      listEl.innerHTML = openUnstarted.map(wo => `
+      listEl.innerHTML = openUnstarted.map(wo => {
+        const safeIdArg = JSON.stringify(wo.id);
+        return `
         <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3">
           <div class="flex items-start justify-between gap-4">
             <div>
               <div class="flex items-center space-x-2">
-                <span class="text-xs font-black text-slate-400">#${wo.id}</span>
+                <span class="text-xs font-black text-slate-400">#${escapeHtml(wo.id)}</span>
                 <h4 class="text-sm font-bold text-white">${escapeHtml(wo.title)}</h4>
               </div>
               <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400 mt-1">
@@ -3775,15 +4091,16 @@
           ${wo.notes ? `<div class="p-2 bg-slate-800/80 border border-slate-700/60 rounded-lg text-xs text-slate-300"><strong class="text-blue-400">Repair Note:</strong> ${escapeHtml(wo.notes)}</div>` : ''}
           ${renderConditionalHistoryBlock(wo)}
           <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-800">
-            <select id="assign-tech-${wo.id}" ${techs.length ? '' : 'disabled'} class="px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs text-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <select id="assign-tech-${escapeHtml(wo.id)}" ${techs.length ? '' : 'disabled'} class="px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs text-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
               ${techOptions}
             </select>
-            <button type="button" onclick="assignOpenWorkOrder(${wo.id})" ${techs.length ? '' : 'disabled'} class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold transition-all shadow-sm">
+            <button type="button" onclick='assignOpenWorkOrder(${safeIdArg})' ${techs.length ? '' : 'disabled'} class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold transition-all shadow-sm">
               Assign to Tech
             </button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function renderTechsPage() {
@@ -3876,7 +4193,7 @@
             <div class="flex items-start justify-between gap-3">
               <div>
                 <div class="flex items-center space-x-2">
-                  <span class="text-xs font-black text-slate-400">#${wo.id}</span>
+                  <span class="text-xs font-black text-slate-400">#${escapeHtml(wo.id)}</span>
                   <h4 class="text-sm font-bold text-white">${escapeHtml(wo.title)}</h4>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400 mt-1">
@@ -3990,12 +4307,13 @@
         else if (wo.status === 'On Hold') statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">ON HOLD</span>`;
         const ownerName = getTicketOwnerName(wo);
         const techLabel = ownerName ? `<span class="text-blue-400 font-semibold">${escapeHtml(ownerName)}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
+        const safeIdArg = JSON.stringify(wo.id);
         return `
           <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3 shadow-sm">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="flex items-center space-x-2">
-                  <span class="text-xs font-black text-slate-400">#${wo.id}</span>
+                  <span class="text-xs font-black text-slate-400">#${escapeHtml(wo.id)}</span>
                   <h4 class="text-sm font-bold text-white">${escapeHtml(wo.title)}</h4>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400 mt-1">
@@ -4012,12 +4330,12 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 text-xs text-slate-400">
               <div>Assigned: ${techLabel}</div>
               <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="openTicketLikelyParts(${wo.id})" class="px-2.5 py-1 bg-amber-600/20 hover:bg-amber-600/40 text-amber-300 rounded-lg text-[11px] font-semibold border border-amber-500/30">
+                <button type="button" onclick='openTicketLikelyParts(${safeIdArg})' class="px-2.5 py-1 bg-amber-600/20 hover:bg-amber-600/40 text-amber-300 rounded-lg text-[11px] font-semibold border border-amber-500/30">
                   <i class="fa-solid fa-screwdriver-wrench mr-1"></i>Likely Parts
                 </button>
-                ${wo.status !== 'In Progress' ? `<button type="button" onclick="updateWorkOrderStatus(${wo.id}, 'In Progress')" class="px-2.5 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 rounded-lg text-[11px] font-semibold border border-blue-500/30">Start Work</button>` : ''}
-                ${wo.status !== 'On Hold' ? `<button type="button" onclick="triggerHoldModal(${wo.id})" class="px-2.5 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 rounded-lg text-[11px] font-semibold border border-rose-500/30">Hold</button>` : ''}
-                <button type="button" onclick="completeWorkOrder(${wo.id})" class="px-2.5 py-1 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 rounded-lg text-[11px] font-semibold border border-emerald-500/30">Complete</button>
+                ${wo.status !== 'In Progress' ? `<button type="button" onclick='updateWorkOrderStatus(${safeIdArg}, "In Progress")' class="px-2.5 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-300 rounded-lg text-[11px] font-semibold border border-blue-500/30">Start Work</button>` : ''}
+                ${wo.status !== 'On Hold' ? `<button type="button" onclick='triggerHoldModal(${safeIdArg})' class="px-2.5 py-1 bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 rounded-lg text-[11px] font-semibold border border-rose-500/30">Hold</button>` : ''}
+                <button type="button" onclick='completeWorkOrder(${safeIdArg})' class="px-2.5 py-1 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 rounded-lg text-[11px] font-semibold border border-emerald-500/30">Complete</button>
               </div>
             </div>
           </div>
@@ -4049,12 +4367,13 @@
       }
       listEl.innerHTML = completed.map(wo => {
         const techLabel = wo.assignedTech ? `<span class="text-emerald-300 font-semibold">${escapeHtml(wo.assignedTech)}</span>` : `<span class="text-slate-500 italic">Unassigned</span>`;
+        const safeIdArg = JSON.stringify(wo.id);
         return `
-          <div onclick="openCompletedOrderDetailPage(${wo.id})" class="bg-slate-900/90 hover:bg-slate-900 border border-slate-700/80 hover:border-emerald-500/60 rounded-xl p-4 space-y-2.5 cursor-pointer transition-all group">
+          <div onclick='openCompletedOrderDetailPage(${safeIdArg})' class="bg-slate-900/90 hover:bg-slate-900 border border-slate-700/80 hover:border-emerald-500/60 rounded-xl p-4 space-y-2.5 cursor-pointer transition-all group">
             <div class="flex items-start justify-between gap-3">
               <div>
                 <div class="flex items-center space-x-2">
-                  <span class="text-xs font-black text-slate-400">#${wo.id}</span>
+                  <span class="text-xs font-black text-slate-400">#${escapeHtml(wo.id)}</span>
                   <h4 class="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">${escapeHtml(wo.title)}</h4>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400 mt-1">
@@ -4062,16 +4381,12 @@
                   ${renderRoomStatusBadge(wo)}
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">COMPLETED</span>
+              <span class="px-2.5 py-1 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">COMPLETED</span>
             </div>
-            ${wo.notes ? `<div class="p-2 bg-slate-800/80 border border-slate-700/60 rounded-lg text-xs text-slate-200"><strong class="text-blue-400">Repair Note:</strong> ${escapeHtml(wo.notes)}</div>` : ''}
-            <div>${renderConditionalHistoryBlock(wo)}</div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 text-xs text-slate-400">
-              <div>Completed by: ${techLabel}</div>
-              <div class="flex items-center space-x-2 text-[11px]">
-                <span>${wo.completedAt ? `Completed: ${escapeHtml(wo.completedAt)}` : ''}</span>
-                <span class="text-emerald-400 font-semibold">View Details →</span>
-              </div>
+            ${renderConditionalHistoryBlock(wo)}
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+              <div>Completed by: ${techLabel} • ${escapeHtml(wo.completedAt || wo.createdAt || '')}</div>
+              <span class="font-semibold text-emerald-400 group-hover:translate-x-0.5 transition-transform">View Details →</span>
             </div>
           </div>
         `;
@@ -4079,24 +4394,25 @@
     }
 
     function renderCompletedOrderDetailPage() {
+      const detailBody = document.getElementById("completedOrderDetailBody");
       const titleEl = document.getElementById("completedDetailTitle");
       const subEl = document.getElementById("completedDetailSubtitle");
-      const bodyEl = document.getElementById("completedOrderDetailBody");
-      if (!bodyEl) return;
-      const wo = (appData.completedWorkOrders || []).find(w => w.id === selectedCompletedOrderId);
+      if (!detailBody) return;
+      const wo = appData.completedWorkOrders.find(w => String(w.id) === String(selectedCompletedOrderId));
       if (!wo) {
-        titleEl.innerText = "Completed Work Order Details";
-        subEl.innerText = "Work order not found";
-        bodyEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">Selected completed work order could not be found.</div>`;
+        detailBody.innerHTML = `<div class="p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">Completed work order not found.</div>`;
         return;
       }
-      titleEl.innerText = `Work Order #${wo.id} — ${wo.title}`;
-      subEl.innerText = `Completed ${wo.completedAt || ''}`.trim();
-      bodyEl.innerHTML = `
-        <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-4">
-          <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+      if (titleEl) titleEl.innerText = `Completed #${wo.id} — ${wo.location}`;
+      if (subEl) subEl.innerText = wo.title;
+      detailBody.innerHTML = `
+        <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3">
             <div>
-              <h4 class="text-base font-bold text-white">${escapeHtml(wo.title)}</h4>
+              <div class="flex items-center space-x-2">
+                <span class="text-xs font-black text-slate-400">#${escapeHtml(wo.id)}</span>
+                <h4 class="text-base font-bold text-white">${escapeHtml(wo.title)}</h4>
+              </div>
               <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400 mt-1">
                 <span><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(wo.location)}</span>
                 ${renderRoomStatusBadge(wo)}
@@ -4104,159 +4420,212 @@
             </div>
             <span class="px-2.5 py-1 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">COMPLETED</span>
           </div>
-          ${wo.description ? `<div class="p-3 bg-slate-800/80 border border-slate-700/60 rounded-xl text-xs text-slate-200"><strong class="uppercase text-[10px] tracking-wider block text-slate-400 mb-1">Description</strong>${escapeHtml(wo.description)}</div>` : ''}
-          ${wo.notes ? `<div class="p-3 bg-blue-950/30 border border-blue-800/50 rounded-xl text-xs text-blue-200"><strong class="uppercase text-[10px] tracking-wider block text-blue-400 mb-1">Repair Note</strong>${escapeHtml(wo.notes)}</div>` : ''}
-          ${wo.holdReason ? `<div class="p-3 bg-rose-950/40 border border-rose-800/50 rounded-xl text-xs text-rose-300"><strong class="uppercase text-[10px] tracking-wider block text-rose-400 mb-1">Hold Reason</strong>${escapeHtml(wo.holdReason)}</div>` : ''}
+          ${wo.description ? `<div class="p-3 bg-slate-800/80 border border-slate-700/60 rounded-lg text-xs text-slate-200"><strong class="uppercase text-[10px] tracking-wider block text-slate-400 mb-1">Description</strong>${escapeHtml(wo.description)}</div>` : ''}
+          ${wo.notes ? `<div class="p-3 bg-emerald-950/30 border border-emerald-800/50 rounded-lg text-xs text-emerald-200"><strong class="uppercase text-[10px] tracking-wider block text-emerald-400 mb-1">Repair Notes &amp; Parts Used</strong>${escapeHtml(wo.notes)}</div>` : `<div class="p-3 bg-slate-800/50 border border-slate-700/50 rounded-lg text-xs text-slate-400 italic">No repair notes recorded.</div>`}
           ${renderConditionalHistoryBlock(wo)}
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs">
-            <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
-              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Priority</span>
-              <span class="text-slate-100 font-semibold mt-0.5 block">${escapeHtml(wo.priority || 'Normal')}</span>
-            </div>
-            <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
-              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Completed By</span>
-              <span class="text-emerald-300 font-semibold mt-0.5 block">${escapeHtml(wo.assignedTech || 'Unassigned')}</span>
-            </div>
-            <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
-              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Submitted By</span>
-              <span class="text-slate-100 font-semibold mt-0.5 block">${escapeHtml(wo.requestedBy || 'Intake')}</span>
-            </div>
-            <div class="bg-slate-800/60 border border-slate-700/50 rounded-xl p-3">
-              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Timestamps</span>
-              <span class="text-slate-100 font-semibold mt-0.5 block">Created: ${escapeHtml(wo.createdAt || '—')}</span>
-              <span class="text-emerald-300 font-semibold mt-0.5 block">Done: ${escapeHtml(wo.completedAt || '—')}</span>
-            </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-800 text-xs text-slate-400">
+            <div><span class="text-slate-500 block text-[11px]">Priority</span><span class="text-slate-200 font-semibold">${escapeHtml(wo.priority || 'Normal')}</span></div>
+            <div><span class="text-slate-500 block text-[11px]">Completed By</span><span class="text-emerald-300 font-semibold">${escapeHtml(wo.assignedTech || 'Unassigned')}</span></div>
+            <div><span class="text-slate-500 block text-[11px]">Submitted By</span><span class="text-slate-200 font-semibold">${escapeHtml(wo.requestedBy || 'Intake')}</span></div>
+            <div><span class="text-slate-500 block text-[11px]">Completed At</span><span class="text-slate-200 font-semibold">${escapeHtml(wo.completedAt || wo.createdAt || '—')}</span></div>
           </div>
         </div>
       `;
     }
 
-    function getPMItems(pm) {
-      return Array.isArray(pm.items) && pm.items.length
-        ? pm.items
-        : String(pm.instructions || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    }
+    function openNewWorkOrderModal() { document.getElementById("newWorkOrderModal").classList.remove("hidden"); }
+    function closeNewWorkOrderModal() { document.getElementById("newWorkOrderModal").classList.add("hidden"); }
 
-    async function togglePMItem(pmId, idx) {
+    async function handleCreateWorkOrder(e) {
+      e.preventDefault();
       const propertyId = getActivePropertyId();
-      const pm = appData.pmSchedules.find(p => String(p.id) === String(pmId));
-      if (!pm || !propertyId) return;
-      if (!pm.checkedItems || typeof pm.checkedItems !== 'object') {
-        pm.checkedItems = {};
+      if (!propertyId) return;
+      const location = document.getElementById("woLocation").value.trim();
+      const title = document.getElementById("woTitle").value.trim();
+      const priority = document.getElementById("woPriority").value;
+      const description = document.getElementById("woDescription").value.trim();
+      const profile = getActiveProfile();
+      const requestedBy = profile ? profile.name : 'Staff';
+      const nowIso = new Date().toISOString();
+      const payload = {
+        property_id: propertyId,
+        room_id: location,
+        room_status: "Vacant",
+        due_in_time: "",
+        title: title,
+        description: description,
+        status: 'Open',
+        assigned_to: null,
+        created_at: nowIso
+      };
+
+      const tempId = "offline_" + Date.now();
+      let assignedId = tempId;
+      let queued = false;
+
+      try {
+        const { data, error } = await sb
+          .from('tickets')
+          .insert([payload])
+          .select()
+          .single();
+        if (error) {
+          console.error('Supabase insert error, queuing offline:', error);
+          queued = true;
+          enqueueSyncOp({ type: "insertTicket", tempId, propertyId, payload });
+        } else if (data && data.id !== undefined) {
+          assignedId = data.id;
+        }
+      } catch (err) {
+        console.warn('Network error creating work order, queuing offline:', err);
+        queued = true;
+        enqueueSyncOp({ type: "insertTicket", tempId, propertyId, payload });
       }
-      pm.checkedItems[idx] = !pm.checkedItems[idx];
+
+      appData.workOrders.unshift({
+        id: assignedId,
+        location,
+        roomStatus: "Vacant",
+        dueInTime: "",
+        title,
+        priority,
+        description,
+        notes: "",
+        status: 'Open',
+        assignedTech: "",
+        startedBy: "",
+        requestedBy,
+        holdReason: "",
+        createdAt: nowIso.slice(0, 16).replace('T', ' ')
+      });
       saveData();
-      renderPMs();
-      renderChiefPMPage();
-      renderChiefDashboard();
-
-      const { error } = await sb
-        .from('pm_schedules')
-        .update({ checked_items: pm.checkedItems })
-        .eq('id', pm.id)
-        .eq('property_id', propertyId);
-      if (error) console.error("PM checklist toggle sync error:", error);
+      closeNewWorkOrderModal();
+      e.target.reset();
+      if (!queued) {
+        await fetchSupabaseData();
+      }
+      refreshCurrentViews();
     }
 
-    function formatChecklistItems(pm, interactive = false) {
-      const rawItems = getPMItems(pm);
-      if (!rawItems.length) {
-        return `<p class="text-xs text-slate-500 italic">No checklist items listed.</p>`;
-      }
-      const checkedMap = pm.checkedItems || {};
-      const safePmId = JSON.stringify(pm.id);
-      return `<ul class="space-y-1.5 text-xs text-slate-200">${rawItems.map((item, idx) => {
-        const isChecked = Boolean(checkedMap[idx]);
-        const inputId = `pm-${interactive ? 'mgr' : 'tech'}-${pm.id}-${idx}`;
-        return `
-          <li class="flex items-start space-x-2">
-            <input type="checkbox" id="${inputId}" ${isChecked ? 'checked' : ''} onchange='togglePMItem(${safePmId}, ${idx})' class="mt-0.5 rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500 cursor-pointer">
-            <label for="${inputId}" class="leading-snug cursor-pointer ${isChecked ? 'line-through text-slate-400' : ''}">${escapeHtml(item)}</label>
-          </li>
-        `;
-      }).join('')}</ul>`;
-    }
+    async function handleIntakeCreateWorkOrder(e) {
+      e.preventDefault();
+      const propertyId = getActivePropertyId();
+      if (!propertyId) return;
+      const location = document.getElementById("intakeLocation").value.trim();
+      const roomStatus = normalizeRoomStatus(document.getElementById("intakeRoomStatus").value);
+      const dueInTime = roomStatus === "Due In" ? String(document.getElementById("intakeDueInTime").value || "").trim() : "";
+      const title = document.getElementById("intakeTitle").value.trim();
+      const profile = getActiveProfile();
+      const requestedBy = profile ? profile.name : 'Intake';
+      const nowIso = new Date().toISOString();
+      const payload = {
+        property_id: propertyId,
+        room_id: location,
+        room_status: roomStatus,
+        due_in_time: dueInTime,
+        title: title,
+        description: '',
+        status: 'Open',
+        assigned_to: null,
+        created_at: nowIso
+      };
 
-    function renderPMs() {
-      const listEl = document.getElementById("pmScheduleList");
-      if (!listEl) return;
-      if (!appData.pmSchedules.length) {
-        listEl.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-800/40 rounded-xl border border-slate-800">No PM checklists created yet.</div>`;
-        return;
-      }
-      listEl.innerHTML = appData.pmSchedules.map(pm => `
-        <div class="bg-slate-800 border border-slate-700/70 rounded-xl p-4 space-y-3">
-          <div class="flex items-start justify-between">
-            <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/50">${escapeHtml(pm.frequency)}</span>
-              <h4 class="text-sm font-bold text-white mt-1.5">${escapeHtml(pm.title)}</h4>
-            </div>
-            <span class="text-xs text-slate-400">${escapeHtml(pm.category)}</span>
-          </div>
-          ${formatChecklistItems(pm, false)}
-          <div class="pt-2 border-t border-slate-700/50 text-xs text-slate-400">
-            <span>Location: ${escapeHtml(pm.location || 'General')}</span>
-          </div>
-        </div>
-      `).join('');
-    }
+      const tempId = "offline_" + Date.now();
+      let assignedId = tempId;
+      let queued = false;
 
-    function renderChiefPMPage() {
-      const listEl = document.getElementById("chiefPMTrackingList");
-      if (!listEl) return;
-      if (!appData.pmSchedules.length) {
-        listEl.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No PM checklists created yet. Click "New PM Checklist" to add one.</div>`;
-        return;
+      try {
+        const { data, error } = await sb
+          .from('tickets')
+          .insert([payload])
+          .select()
+          .single();
+        if (error) {
+          console.error('Intake Supabase insert error, queuing offline:', error);
+          queued = true;
+          enqueueSyncOp({ type: "insertTicket", tempId, propertyId, payload });
+        } else if (data && data.id !== undefined) {
+          assignedId = data.id;
+        }
+      } catch (err) {
+        console.warn('Network error in intake create, queuing offline:', err);
+        queued = true;
+        enqueueSyncOp({ type: "insertTicket", tempId, propertyId, payload });
       }
-      listEl.innerHTML = appData.pmSchedules.map(pm => {
-        const items = getPMItems(pm);
-        const checkedMap = pm.checkedItems || {};
-        const doneCount = items.filter((_, idx) => Boolean(checkedMap[idx])).length;
-        const isComplete = items.length > 0 && doneCount === items.length;
-        const statusBadge = isComplete
-          ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">COMPLETED (${doneCount}/${items.length})</span>`
-          : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">IN TRACKING (${doneCount}/${items.length})</span>`;
-        return `
-          <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center space-x-2">
-                  <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/50">${escapeHtml(pm.frequency)}</span>
-                  <span class="text-xs text-slate-400">${escapeHtml(pm.category)}</span>
-                </div>
-                <h4 class="text-sm font-bold text-white mt-1.5">${escapeHtml(pm.title)}</h4>
-              </div>
-              <div class="shrink-0">${statusBadge}</div>
-            </div>
-            ${formatChecklistItems(pm, true)}
-            <div class="pt-2 border-t border-slate-800 text-xs text-slate-400">
-              <span>Location: ${escapeHtml(pm.location || 'General')}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
+
+      appData.workOrders.unshift({
+        id: assignedId,
+        location,
+        roomStatus,
+        dueInTime,
+        title,
+        priority: 'Normal',
+        description: '',
+        notes: "",
+        status: 'Open',
+        assignedTech: "",
+        startedBy: "",
+        requestedBy,
+        holdReason: "",
+        createdAt: nowIso.slice(0, 16).replace('T', ' ')
+      });
+      saveData();
+      document.getElementById("intakeLocation").value = "";
+      document.getElementById("intakeRoomStatus").value = "Vacant";
+      document.getElementById("intakeDueInTime").value = "";
+      handleIntakeRoomStatusChange();
+      document.getElementById("intakeTitle").value = "";
+      const statusEl = document.getElementById("intakeStatus");
+      statusEl.innerText = queued
+        ? `Saved offline (#${assignedId}) for ${location} (${roomStatus}${dueInTime ? ` • ${dueInTime}` : ''}) — will sync when online.`
+        : `Work order submitted for ${location} (${roomStatus}${dueInTime ? ` • ${dueInTime}` : ''}).`;
+      statusEl.classList.remove("hidden");
+      setTimeout(() => statusEl.classList.add("hidden"), 4000);
+      if (!queued) {
+        await fetchSupabaseData();
+      }
+      refreshCurrentViews();
     }
 
     async function updateWorkOrderStatus(id, newStatus) {
-      const profile = getActiveProfile();
       const propertyId = getActivePropertyId();
-      const ticket = appData.workOrders.find(w => w.id === id);
-      if (!ticket || !propertyId) return;
-      const techName = profile ? profile.name : (ticket.assignedTech || "Staff");
-      ticket.status = newStatus;
-      if (newStatus === 'In Progress') {
-        ticket.holdReason = "";
-        ticket.startedBy = techName;
-        if (!ticket.assignedTech) ticket.assignedTech = techName;
+      if (!propertyId) return;
+      const ticket = appData.workOrders.find(w => String(w.id) === String(id));
+      const profile = getActiveProfile();
+      const noteInput = document.getElementById(`wo-note-${id}`);
+      const repairNote = noteInput ? noteInput.value : (ticket ? ticket.notes || '' : '');
+      const updates = { status: newStatus, repair_note: repairNote };
+      if (ticket) {
+        ticket.status = newStatus;
+        ticket.notes = repairNote;
+        if (newStatus === 'In Progress') {
+          const actorName = profile ? profile.name : (ticket.assignedTech || '');
+          if (actorName) {
+            ticket.assignedTech = actorName;
+            ticket.startedBy = actorName;
+            updates.assigned_to = actorName;
+            updates.started_at = new Date().toISOString();
+          }
+        }
+        if (newStatus !== 'On Hold') {
+          ticket.holdReason = "";
+        }
       }
       saveData();
-      const updates = { status: newStatus, assigned_to: ticket.assignedTech };
-      if (newStatus === 'In Progress') updates.started_at = new Date().toISOString();
-      await sb
-        .from('tickets')
-        .update(updates)
-        .eq('id', id)
-        .eq('property_id', propertyId);
+      if (isOfflineTicketId(id)) {
+        enqueueSyncOp({ type: "updateTicket", ticketId: id, propertyId, updates });
+      } else {
+        try {
+          const { error } = await sb
+            .from('tickets')
+            .update(updates)
+            .eq('id', id)
+            .eq('property_id', propertyId);
+          if (error) enqueueSyncOp({ type: "updateTicket", ticketId: id, propertyId, updates });
+        } catch (_) {
+          enqueueSyncOp({ type: "updateTicket", ticketId: id, propertyId, updates });
+        }
+      }
       refreshCurrentViews();
     }
 
@@ -4269,128 +4638,38 @@
     function closeHoldModal() { document.getElementById("holdReasonModal").classList.add("hidden"); }
 
     async function confirmHoldAction() {
-      const profile = getActiveProfile();
       const propertyId = getActivePropertyId();
-      const id = parseInt(document.getElementById("holdTicketId").value, 10);
+      const id = document.getElementById("holdTicketId").value;
       const reason = document.getElementById("holdReasonText").value.trim();
-      if (!reason || !propertyId) return;
-      const ticket = appData.workOrders.find(w => w.id === id);
+      if (!reason) { alert("Please provide a hold reason."); return; }
+      const ticket = appData.workOrders.find(w => String(w.id) === String(id));
+      const noteInput = document.getElementById(`wo-note-${id}`);
+      const notesVal = noteInput ? noteInput.value : (ticket ? ticket.notes || "" : "");
       if (ticket) {
         ticket.status = "On Hold";
         ticket.holdReason = reason;
-        if (!ticket.assignedTech && profile) ticket.assignedTech = profile.name;
+        ticket.notes = notesVal;
       }
       saveData();
       closeHoldModal();
-      await sb
-        .from('tickets')
-        .update({ status: 'On Hold', repair_note: reason, assigned_to: ticket ? ticket.assignedTech : null })
-        .eq('id', id)
-        .eq('property_id', propertyId);
-      refreshCurrentViews();
-    }
-
-    async function handleIntakeCreateWorkOrder(e) {
-      e.preventDefault();
-      const profile = getActiveProfile();
-      const propertyId = getActivePropertyId();
-      if (!propertyId) return;
-      const locInput = document.getElementById("intakeLocation");
-      const roomStatusSelect = document.getElementById("intakeRoomStatus");
-      const dueInTimeSelect = document.getElementById("intakeDueInTime");
-      const titleInput = document.getElementById("intakeTitle");
-      const statusMsg = document.getElementById("intakeStatus");
-      const locationVal = locInput.value.trim();
-      const roomStatusVal = normalizeRoomStatus(roomStatusSelect ? roomStatusSelect.value : "Vacant");
-      const dueInTimeVal = roomStatusVal === "Due In" && dueInTimeSelect ? dueInTimeSelect.value.trim() : "";
-      const titleVal = titleInput.value.trim();
-      if (!locationVal || !titleVal) return;
-
-      const { data, error } = await sb.from('tickets').insert([{
-        property_id: propertyId,
-        room_id: locationVal,
-        room_status: roomStatusVal,
-        due_in_time: dueInTimeVal,
-        title: titleVal,
-        description: "",
-        status: 'Open'
-      }]).select();
-
-      const newId = (data && data[0]) ? data[0].id : Date.now();
-      appData.workOrders.unshift({
-        id: newId,
-        location: locationVal,
-        roomStatus: roomStatusVal,
-        dueInTime: dueInTimeVal,
-        title: titleVal,
-        priority: "Normal",
-        description: "",
-        notes: "",
-        status: "Open",
-        assignedTech: "",
-        startedBy: "",
-        requestedBy: profile ? profile.name : "Intake",
-        holdReason: "",
-        createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
-      });
-      saveData();
-      locInput.value = "";
-      if (roomStatusSelect) roomStatusSelect.value = "Vacant";
-      if (dueInTimeSelect) dueInTimeSelect.value = "";
-      handleIntakeRoomStatusChange();
-      titleInput.value = "";
-      statusMsg.textContent = error
-        ? `Ticket #${newId} saved locally (cloud sync warning: ${error.message}).`
-        : `Work order #${newId} (${roomStatusVal}${dueInTimeVal ? ` • ${dueInTimeVal}` : ''}) submitted and synced!`;
-      statusMsg.classList.remove("hidden");
-      setTimeout(() => { statusMsg.classList.add("hidden"); }, 3500);
-      refreshCurrentViews();
-    }
-
-    function openNewWorkOrderModal() { document.getElementById("newWorkOrderModal").classList.remove("hidden"); }
-    function closeNewWorkOrderModal() { document.getElementById("newWorkOrderModal").classList.add("hidden"); }
-
-    async function handleCreateWorkOrder(e) {
-      e.preventDefault();
-      const profile = getActiveProfile();
-      const propertyId = getActivePropertyId();
-      if (!propertyId) return;
-      const locVal = document.getElementById("woLocation").value.trim();
-      const titleVal = document.getElementById("woTitle").value.trim();
-      const descVal = document.getElementById("woDescription").value.trim();
-      const prioVal = document.getElementById("woPriority").value;
-      if (!locVal || !titleVal) return;
-
-      const { data } = await sb.from('tickets').insert([{
-        property_id: propertyId,
-        room_id: locVal,
-        room_status: "Vacant",
-        due_in_time: "",
-        title: titleVal,
-        description: descVal,
-        status: 'Open'
-      }]).select();
-
-      const newId = (data && data[0]) ? data[0].id : Date.now();
-      appData.workOrders.unshift({
-        id: newId,
-        location: locVal,
-        roomStatus: "Vacant",
-        dueInTime: "",
-        title: titleVal,
-        priority: prioVal,
-        description: descVal,
-        notes: "",
-        status: "Open",
-        assignedTech: "",
-        startedBy: "",
-        requestedBy: profile ? profile.name : "Staff",
-        holdReason: "",
-        createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
-      });
-      saveData();
-      e.target.reset();
-      closeNewWorkOrderModal();
+      const combinedNote = notesVal ? `${notesVal} [Hold: ${reason}]` : reason;
+      const updates = { status: 'On Hold', repair_note: combinedNote };
+      if (propertyId) {
+        if (isOfflineTicketId(id)) {
+          enqueueSyncOp({ type: "updateTicket", ticketId: id, propertyId, updates });
+        } else {
+          try {
+            const { error } = await sb
+              .from('tickets')
+              .update(updates)
+              .eq('id', id)
+              .eq('property_id', propertyId);
+            if (error) enqueueSyncOp({ type: "updateTicket", ticketId: id, propertyId, updates });
+          } catch (_) {
+            enqueueSyncOp({ type: "updateTicket", ticketId: id, propertyId, updates });
+          }
+        }
+      }
       refreshCurrentViews();
     }
 
@@ -4404,39 +4683,132 @@
       const title = document.getElementById("pmTitle").value.trim();
       const category = document.getElementById("pmCategory").value;
       const frequency = document.getElementById("pmFrequency").value;
-      const location = document.getElementById("pmLocation").value.trim() || "General Facility";
+      const location = document.getElementById("pmLocation").value.trim();
       const instructions = document.getElementById("pmInstructions").value.trim();
       const items = instructions.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
       const pmId = "pm_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-
-      const newPM = {
-        id: pmId,
-        title,
-        category,
-        frequency,
-        location,
-        instructions,
-        items,
-        checkedItems: {}
-      };
+      const checkedItems = {};
+      const newPM = { id: pmId, title, category, frequency, location, instructions, items, checkedItems };
       appData.pmSchedules.unshift(newPM);
       saveData();
-      e.target.reset();
       closeNewPMModal();
+      e.target.reset();
       refreshCurrentViews();
 
-      const { error } = await sb.from('pm_schedules').insert([{
-        id: pmId,
-        property_id: propertyId,
-        title,
-        category,
-        frequency,
-        location,
-        instructions,
-        items,
-        checked_items: {}
-      }]);
-      if (error) console.error("PM create sync error:", error);
+      try {
+        await sb.from('pm_schedules').upsert([{
+          id: pmId,
+          property_id: propertyId,
+          title,
+          category,
+          frequency,
+          location,
+          instructions,
+          items,
+          checked_items: checkedItems
+        }]);
+      } catch (err) {
+        console.warn("PM schedule sync warning:", err);
+      }
+    }
+
+    function getPMItems(pm) {
+      if (Array.isArray(pm.items) && pm.items.length) return pm.items;
+      return String(pm.instructions || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    }
+
+    async function togglePMChecklistItem(pmId, itemIndex) {
+      const propertyId = getActivePropertyId();
+      const pm = appData.pmSchedules.find(p => String(p.id) === String(pmId));
+      if (!pm) return;
+      if (!pm.checkedItems || typeof pm.checkedItems !== 'object') pm.checkedItems = {};
+      pm.checkedItems[itemIndex] = !pm.checkedItems[itemIndex];
+      saveData();
+      refreshCurrentViews();
+
+      if (propertyId) {
+        try {
+          await sb
+            .from('pm_schedules')
+            .update({ checked_items: pm.checkedItems })
+            .eq('id', pmId)
+            .eq('property_id', propertyId);
+        } catch (err) {
+          console.warn("PM checklist sync warning:", err);
+        }
+      }
+    }
+
+    function renderPMs() {
+      const container = document.getElementById("pmScheduleList");
+      if (!container) return;
+      if (!appData.pmSchedules.length) {
+        container.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-800/50 rounded-2xl border border-slate-700/60">No PM checklists created yet.</div>`;
+        return;
+      }
+      container.innerHTML = appData.pmSchedules.map(pm => {
+        const items = getPMItems(pm);
+        const checkedMap = pm.checkedItems || {};
+        const doneCount = items.filter((_, idx) => Boolean(checkedMap[idx])).length;
+        const allDone = items.length > 0 && doneCount === items.length;
+        return `
+          <div class="bg-slate-800/90 border ${allDone ? 'border-emerald-500/40' : 'border-slate-700/80'} rounded-2xl p-4 space-y-3 shadow-md">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-900 text-emerald-400 border border-slate-700">${escapeHtml(pm.category)} • ${escapeHtml(pm.frequency)}</span>
+                <h4 class="text-sm font-bold text-white mt-1.5">${escapeHtml(pm.title)}</h4>
+                ${pm.location ? `<div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(pm.location)}</div>` : ''}
+              </div>
+              <span class="px-2.5 py-1 rounded text-[10px] font-bold ${allDone ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-slate-700 text-slate-300'}">${doneCount}/${items.length}</span>
+            </div>
+            <div class="space-y-1.5 pt-2 border-t border-slate-700/60">
+              ${items.map((line, idx) => {
+                const checked = Boolean(checkedMap[idx]);
+                const safeId = JSON.stringify(pm.id);
+                return `
+                  <label class="flex items-center space-x-2.5 text-xs cursor-pointer p-1.5 rounded-lg hover:bg-slate-900/60">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange='togglePMChecklistItem(${safeId}, ${idx})' class="w-4 h-4 accent-emerald-500 rounded cursor-pointer">
+                    <span class="${checked ? 'line-through text-slate-500' : 'text-slate-200'}">${escapeHtml(line)}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChiefPMPage() {
+      const container = document.getElementById("chiefPMTrackingList");
+      if (!container) return;
+      if (!appData.pmSchedules.length) {
+        container.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No PM checklists created yet. Click "+ New PM Checklist" to add one.</div>`;
+        return;
+      }
+      container.innerHTML = appData.pmSchedules.map(pm => {
+        const items = getPMItems(pm);
+        const checkedMap = pm.checkedItems || {};
+        const doneCount = items.filter((_, idx) => Boolean(checkedMap[idx])).length;
+        const allDone = items.length > 0 && doneCount === items.length;
+        return `
+          <div class="bg-slate-900/90 border ${allDone ? 'border-emerald-500/40' : 'border-slate-700/80'} rounded-xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-emerald-400 border border-slate-700">${escapeHtml(pm.category)} • ${escapeHtml(pm.frequency)}</span>
+                <h4 class="text-sm font-bold text-white mt-1.5">${escapeHtml(pm.title)}</h4>
+                ${pm.location ? `<div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(pm.location)}</div>` : ''}
+              </div>
+              <span class="px-2.5 py-1 rounded text-[10px] font-bold ${allDone ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'}">${allDone ? 'COMPLETE' : `${doneCount}/${items.length} DONE`}</span>
+            </div>
+            <ul class="space-y-1 text-xs text-slate-300 border-t border-slate-800 pt-2.5">
+              ${items.map((line, idx) => {
+                const checked = Boolean(checkedMap[idx]);
+                return `<li class="flex items-center space-x-2"><i class="fa-solid ${checked ? 'fa-square-check text-emerald-400' : 'fa-square text-slate-600'} text-xs"></i><span class="${checked ? 'line-through text-slate-500' : ''}">${escapeHtml(line)}</span></li>`;
+              }).join('')}
+            </ul>
+          </div>
+        `;
+      }).join('');
     }
   </script>
 </body>
