@@ -100,82 +100,170 @@
       </div>
     </div>
 
-    <!-- 0A. PROPERTY LOGIN SCREEN (STEP 1) -->
-    <section id="propertyLoginScreen" class="max-w-md mx-auto my-6 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
+    <!-- 0. TABBED ENTRY SCREEN (EMPLOYEE TAB & PROPERTY TAB) -->
+    <section id="entryPortalScreen" class="max-w-md mx-auto my-6 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
       <div class="text-center space-y-1">
         <div class="w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center text-xl mx-auto mb-2">
+          <i class="fa-solid fa-hotel"></i>
+        </div>
+        <h2 class="text-2xl font-extrabold text-white">Hotel CMMS</h2>
+        <p class="text-xs text-slate-400">Choose Employee or Property access to sign in or register</p>
+      </div>
+
+      <!-- TOP-LEVEL TABS: EMPLOYEE | PROPERTY -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-900/90 p-1.5 rounded-xl border border-slate-700/80">
+        <button type="button" id="tabBtnEmployee" onclick="switchEntryTab('employee')" class="py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1.5 bg-blue-600 text-white shadow-sm">
+          <i class="fa-solid fa-id-badge"></i>
+          <span>Employee</span>
+        </button>
+        <button type="button" id="tabBtnProperty" onclick="switchEntryTab('property')" class="py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1.5 text-slate-400 hover:text-white">
           <i class="fa-solid fa-building"></i>
-        </div>
-        <h2 class="text-2xl font-extrabold text-white">Property Portal</h2>
-        <p class="text-xs text-slate-400">Sign in to your property workspace to manage staff &amp; work orders</p>
-      </div>
-      <form onsubmit="handlePropertyLogin(event)" class="space-y-3.5">
-        <div>
-          <label for="propertyLoginId" class="block text-xs font-semibold text-slate-300 mb-1">Property ID</label>
-          <input type="text" id="propertyLoginId" required autocomplete="organization" placeholder="e.g. ithaca-grand-01" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-        </div>
-        <div>
-          <label for="propertyLoginPassword" class="block text-xs font-semibold text-slate-300 mb-1">Property Password</label>
-          <input type="password" id="propertyLoginPassword" required autocomplete="current-password" placeholder="Enter property password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-        </div>
-        <p id="propertyLoginStatus" class="hidden text-xs font-medium"></p>
-        <button type="submit" id="propertySignInBtn" class="w-full py-3 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-blue-600/20">
-          Access Property
-        </button>
-        <button type="button" onclick="openCreatePropertyPage()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-xs transition-all shadow-md shadow-emerald-600/20">
-          Create Property Account
-        </button>
-      </form>
-    </section>
-
-    <!-- 0B. CREATE PROPERTY ACCOUNT SCREEN -->
-    <section id="createPropertyScreen" class="hidden max-w-md mx-auto my-6 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
-        <div>
-          <h2 class="text-xl font-extrabold text-white">Create Property</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">Set up an isolated workspace for a hotel or facility</p>
-        </div>
-        <button type="button" onclick="backToPropertyLogin()" class="text-xs font-semibold text-slate-400 hover:text-white flex items-center space-x-1 shrink-0">
-          <i class="fa-solid fa-arrow-left"></i>
-          <span>Back</span>
+          <span>Property</span>
         </button>
       </div>
-      <form onsubmit="handleCreatePropertySubmit(event)" class="space-y-3.5">
-        <div>
-          <label for="newPropertyName" class="block text-xs font-semibold text-slate-300 mb-1">Property Name *</label>
-          <input type="text" id="newPropertyName" required oninput="suggestPropertyIdFromName(this.value)" placeholder="e.g. Cayuga Lake Hotel" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+
+      <!-- EMPLOYEE TAB PANEL -->
+      <div id="entryEmployeePanel" class="space-y-4">
+        <div class="grid grid-cols-2 gap-1 bg-slate-900/60 p-1 rounded-xl border border-slate-700/60">
+          <button type="button" id="empModeLoginBtn" onclick="switchEmployeeAuthMode('login')" class="py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-slate-700 text-white transition-all">
+            Sign In
+          </button>
+          <button type="button" id="empModeCreateBtn" onclick="switchEmployeeAuthMode('create')" class="py-1.5 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-all">
+            Create Profile
+          </button>
         </div>
-        <div>
-          <label for="newPropertyId" class="block text-xs font-semibold text-slate-300 mb-1">Property ID *</label>
-          <input type="text" id="newPropertyId" required oninput="markPropertyIdManuallyEdited()" placeholder="e.g. cayuga-lake-hotel" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-mono text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-          <p class="text-[11px] text-slate-400 mt-1">Staff will use this Property ID &amp; password to reach this building's login.</p>
+
+        <!-- EMPLOYEE SIGN IN FORM -->
+        <form id="employeeTabLoginForm" onsubmit="handleEmployeeTabLogin(event)" class="space-y-3.5">
+          <div>
+            <label for="empLoginPropertyCode" class="block text-xs font-semibold text-slate-300 mb-1">Property Code *</label>
+            <input type="text" id="empLoginPropertyCode" required maxlength="6" oninput="this.value = this.value.toUpperCase()" placeholder="e.g. K7M9P2" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-mono uppercase tracking-widest text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label for="empLoginUsername" class="block text-xs font-semibold text-slate-300 mb-1">Username *</label>
+            <input type="text" id="empLoginUsername" required autocomplete="username" placeholder="Enter your username" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label for="empLoginPassword" class="block text-xs font-semibold text-slate-300 mb-1">Password *</label>
+            <input type="password" id="empLoginPassword" required autocomplete="current-password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <p id="empTabLoginStatus" class="hidden text-xs font-medium"></p>
+          <button type="submit" id="empTabSignInBtn" class="w-full py-3 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-blue-600/20">
+            Sign In to Shift
+          </button>
+        </form>
+
+        <!-- EMPLOYEE CREATE PROFILE FORM -->
+        <form id="employeeTabCreateForm" onsubmit="handleEmployeeTabCreate(event)" class="hidden space-y-3.5">
+          <div>
+            <label for="empCreatePropertyCode" class="block text-xs font-semibold text-slate-300 mb-1">Property Code *</label>
+            <input type="text" id="empCreatePropertyCode" required maxlength="6" oninput="this.value = this.value.toUpperCase()" placeholder="6-character property code" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-mono uppercase tracking-widest text-white placeholder-slate-500 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label for="empCreateUsername" class="block text-xs font-semibold text-slate-300 mb-1">Username *</label>
+            <input type="text" id="empCreateUsername" required autocomplete="off" placeholder="Choose a username" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label for="empCreatePassword" class="block text-xs font-semibold text-slate-300 mb-1">Password *</label>
+            <input type="password" id="empCreatePassword" required autocomplete="new-password" placeholder="Create password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label for="empCreatePosition" class="block text-xs font-semibold text-slate-300 mb-1">Position *</label>
+            <select id="empCreatePosition" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="Maintenance Technician">Maintenance Technician</option>
+              <option value="Chief Engineer">Chief Engineer</option>
+              <option value="Intake">Intake (Front Desk / Housekeeping / Staff)</option>
+            </select>
+          </div>
+          <p id="empTabCreateStatus" class="hidden text-xs font-medium"></p>
+          <button type="submit" id="empTabCreateBtn" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-emerald-600/20">
+            Create Employee Profile
+          </button>
+        </form>
+      </div>
+
+      <!-- PROPERTY TAB PANEL -->
+      <div id="entryPropertyPanel" class="hidden space-y-4">
+        <div class="grid grid-cols-2 gap-1 bg-slate-900/60 p-1 rounded-xl border border-slate-700/60">
+          <button type="button" id="propModeLoginBtn" onclick="switchPropertyAuthMode('login')" class="py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-slate-700 text-white transition-all">
+            Property Sign In
+          </button>
+          <button type="button" id="propModeCreateBtn" onclick="switchPropertyAuthMode('create')" class="py-1.5 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-all">
+            Create Property
+          </button>
         </div>
-        <div>
-          <label for="newPropertyPassword" class="block text-xs font-semibold text-slate-300 mb-1">Property Password *</label>
-          <input type="password" id="newPropertyPassword" required autocomplete="new-password" placeholder="Create property password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-        </div>
-        <div>
-          <label for="newPropertyConfirmPassword" class="block text-xs font-semibold text-slate-300 mb-1">Confirm Property Password *</label>
-          <input type="password" id="newPropertyConfirmPassword" required autocomplete="new-password" placeholder="Re-enter property password" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-        </div>
-        <p id="createPropertyStatus" class="hidden text-xs font-medium"></p>
-        <button type="submit" id="createPropertySubmitBtn" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-emerald-600/20">
-          Create Property &amp; Continue
-        </button>
-      </form>
+
+        <!-- PROPERTY SIGN IN FORM -->
+        <form id="propertyTabLoginForm" onsubmit="handlePropertyLogin(event)" class="space-y-3.5">
+          <div>
+            <label for="propertyLoginId" class="block text-xs font-semibold text-slate-300 mb-1">Property Code *</label>
+            <input type="text" id="propertyLoginId" required maxlength="6" oninput="this.value = this.value.toUpperCase()" autocomplete="organization" placeholder="e.g. K7M9P2" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-mono uppercase tracking-widest text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label for="propertyLoginPassword" class="block text-xs font-semibold text-slate-300 mb-1">Property PIN *</label>
+            <input type="password" id="propertyLoginPassword" required inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="current-password" placeholder="Enter property PIN" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm tracking-widest text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <p id="propertyLoginStatus" class="hidden text-xs font-medium"></p>
+          <button type="submit" id="propertySignInBtn" class="w-full py-3 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-blue-600/20">
+            Access Property
+          </button>
+        </form>
+
+        <!-- PROPERTY CREATE FORM (RANDOM CODE ASSIGNED) -->
+        <form id="propertyTabCreateForm" onsubmit="handleCreatePropertySubmit(event)" class="hidden space-y-3.5">
+          <div>
+            <label for="newPropertyName" class="block text-xs font-semibold text-slate-300 mb-1">Property Name *</label>
+            <input type="text" id="newPropertyName" required placeholder="e.g. Cayuga Lake Hotel" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label for="newPropertyRooms" class="block text-xs font-semibold text-slate-300 mb-1">Number of Rooms *</label>
+            <input type="number" id="newPropertyRooms" required min="1" max="5000" placeholder="e.g. 171" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <div>
+            <label for="newPropertyPin" class="block text-xs font-semibold text-slate-300 mb-1">Create Property PIN (4–6 digits) *</label>
+            <input type="password" id="newPropertyPin" required inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="new-password" placeholder="e.g. 4829" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm tracking-widest text-white placeholder-slate-500 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          </div>
+          <p class="text-[11px] text-slate-400">
+            <i class="fa-solid fa-wand-magic-sparkles text-emerald-400 mr-1"></i>A unique 6-character Property Code will be automatically assigned when created.
+          </p>
+          <p id="createPropertyStatus" class="hidden text-xs font-medium"></p>
+          <button type="submit" id="createPropertySubmitBtn" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-emerald-600/20">
+            Create Property &amp; Assign Code
+          </button>
+        </form>
+      </div>
     </section>
 
-    <!-- 1. USER PROFILE LOGIN SCREEN (STEP 2) -->
+    <!-- 1. USER PROFILE LOGIN SCREEN (STEP 2 AFTER PROPERTY SIGN IN) -->
     <section id="loginScreen" class="hidden max-w-md mx-auto my-6 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between bg-slate-900/90 border border-slate-700/80 rounded-xl px-3.5 py-2.5 gap-2">
         <div class="min-w-0">
           <div class="text-[10px] font-bold uppercase tracking-wider text-blue-400">Active Property</div>
           <div id="loginPropertyTitle" class="text-sm font-bold text-white truncate">Property Name</div>
-          <div id="loginPropertyIdDisplay" class="text-[11px] font-mono text-slate-400 truncate">property-id</div>
+          <div class="flex items-center space-x-2 mt-0.5">
+            <span id="loginPropertyIdDisplay" class="text-xs font-mono font-bold text-emerald-400 tracking-wider">CODE</span>
+            <button type="button" onclick="copyActivePropertyCode()" class="px-1.5 py-0.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded text-[10px] font-semibold text-slate-200 transition-all">
+              <i class="fa-regular fa-copy mr-0.5"></i>Copy
+            </button>
+          </div>
         </div>
         <button type="button" onclick="switchPropertyAccount()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 rounded-lg text-[11px] font-semibold shrink-0 transition-all">
           Switch Property
         </button>
+      </div>
+
+      <!-- NEWLY ASSIGNED PROPERTY CODE CALLOUT -->
+      <div id="assignedPropertyCodeBanner" class="hidden bg-emerald-950/60 border border-emerald-500/40 rounded-xl p-3.5 space-y-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-emerald-300"><i class="fa-solid fa-circle-check mr-1"></i>Assigned Property Code</span>
+          <button type="button" id="copyAssignedCodeBtn" onclick="copyActivePropertyCode()" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[11px] font-bold transition-all">
+            Copy Code
+          </button>
+        </div>
+        <div id="assignedPropertyCodeValue" class="text-center font-mono text-2xl font-black tracking-[0.25em] text-white bg-slate-900/90 border border-emerald-500/30 rounded-lg py-2">
+          ------
+        </div>
+        <p class="text-[11px] text-emerald-200/90">Share this code with your staff so they can create profiles and sign in under the Employee tab.</p>
       </div>
 
       <div class="text-center">
@@ -199,7 +287,7 @@
       </form>
     </section>
 
-    <!-- 1B. CREATE USER PROFILE PAGE -->
+    <!-- 1B. CREATE USER PROFILE PAGE (INSIDE ACTIVE PROPERTY) -->
     <section id="createProfileScreen" class="hidden max-w-md mx-auto my-6 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between border-b border-slate-700 pb-3">
         <div>
@@ -1074,64 +1162,29 @@
               <label for="newInvRack" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Rack</label>
               <select id="newInvRack" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                 <option value="">Rack...</option>
-                <option value="A">A</option>
-                <option value="B">B</option>
-                <option value="C">C</option>
-                <option value="D">D</option>
-                <option value="E">E</option>
-                <option value="F">F</option>
-                <option value="G">G</option>
-                <option value="H">H</option>
-                <option value="I">I</option>
-                <option value="J">J</option>
-                <option value="K">K</option>
-                <option value="L">L</option>
-                <option value="M">M</option>
-                <option value="N">N</option>
-                <option value="O">O</option>
-                <option value="P">P</option>
-                <option value="Q">Q</option>
-                <option value="R">R</option>
-                <option value="S">S</option>
-                <option value="T">T</option>
-                <option value="U">U</option>
-                <option value="V">V</option>
-                <option value="W">W</option>
-                <option value="X">X</option>
-                <option value="Y">Y</option>
-                <option value="Z">Z</option>
+                <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+                <option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option>
+                <option value="I">I</option><option value="J">J</option><option value="K">K</option><option value="L">L</option>
+                <option value="M">M</option><option value="N">N</option><option value="O">O</option><option value="P">P</option>
+                <option value="Q">Q</option><option value="R">R</option><option value="S">S</option><option value="T">T</option>
+                <option value="U">U</option><option value="V">V</option><option value="W">W</option><option value="X">X</option>
+                <option value="Y">Y</option><option value="Z">Z</option>
               </select>
             </div>
             <div>
               <label for="newInvShelf" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Shelf</label>
               <select id="newInvShelf" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                 <option value="">Shelf...</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-                <option value="7">7</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10">10</option>
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+                <option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
               </select>
             </div>
             <div>
               <label for="newInvSection" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Section</label>
               <select id="newInvSection" class="w-full px-2.5 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                 <option value="">Section...</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-                <option value="7">7</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10">10</option>
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+                <option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
               </select>
             </div>
           </div>
@@ -1217,10 +1270,10 @@
     const PROPERTY_SESSION_KEY = "cmms_active_property_v1";
     const PROFILE_SESSION_KEY_PREFIX = "cmms_active_profile_";
     const LEARNED_UPC_KEY_PREFIX = "cmms_learned_upc_";
+    const PROPERTY_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
-    let activeProperty = null; // { id, name }
+    let activeProperty = null; // { id, name, roomCount }
     let realtimeChannel = null;
-    let propertyIdManuallyEdited = false;
 
     function getActivePropertyId() {
       return activeProperty ? activeProperty.id : null;
@@ -1389,7 +1442,11 @@
         if (!propObj) {
           localStorage.removeItem(PROPERTY_SESSION_KEY);
         } else {
-          localStorage.setItem(PROPERTY_SESSION_KEY, JSON.stringify({ id: propObj.id, name: propObj.name }));
+          localStorage.setItem(PROPERTY_SESSION_KEY, JSON.stringify({
+            id: propObj.id,
+            name: propObj.name,
+            roomCount: propObj.roomCount || null
+          }));
         }
       } catch (e) {
         console.error("Failed to save property session:", e);
@@ -1443,81 +1500,125 @@
       }
     }
 
-    // PROPERTY GATE FUNCTIONS (CREATE / SIGN IN / SWITCH)
-    function slugifyPropertyId(text) {
-      return String(text || "")
+    // ENTRY PORTAL TABS (EMPLOYEE | PROPERTY) & RANDOM PROPERTY CODE GENERATOR
+    function normalizePropertyCode(code) {
+      return String(code || "")
         .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "")
-        .slice(0, 40);
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "");
     }
 
-    function suggestPropertyIdFromName(nameVal) {
-      if (propertyIdManuallyEdited) return;
-      const idInput = document.getElementById("newPropertyId");
-      if (idInput) {
-        idInput.value = slugifyPropertyId(nameVal);
+    function generateRandomPropertyCode(length = 6) {
+      let result = "";
+      for (let i = 0; i < length; i++) {
+        const idx = Math.floor(Math.random() * PROPERTY_CODE_ALPHABET.length);
+        result += PROPERTY_CODE_ALPHABET[idx];
       }
+      return result;
     }
 
-    function markPropertyIdManuallyEdited() {
-      propertyIdManuallyEdited = true;
+    function setEntryStatus(elementId, msg, isError = true) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      if (!msg) {
+        el.textContent = "";
+        el.classList.add("hidden");
+      } else {
+        el.textContent = msg;
+        el.className = `text-xs font-medium ${isError ? "text-rose-400" : "text-emerald-400"}`;
+        el.classList.remove("hidden");
+      }
     }
 
     function setPropertyLoginStatus(msg, isError = true) {
-      const el = document.getElementById("propertyLoginStatus");
-      if (!el) return;
-      if (!msg) {
-        el.textContent = "";
-        el.classList.add("hidden");
-      } else {
-        el.textContent = msg;
-        el.className = `text-xs font-medium ${isError ? "text-rose-400" : "text-emerald-400"}`;
-        el.classList.remove("hidden");
-      }
+      setEntryStatus("propertyLoginStatus", msg, isError);
     }
 
     function setCreatePropertyStatus(msg, isError = true) {
-      const el = document.getElementById("createPropertyStatus");
-      if (!el) return;
-      if (!msg) {
-        el.textContent = "";
-        el.classList.add("hidden");
+      setEntryStatus("createPropertyStatus", msg, isError);
+    }
+
+    function switchEntryTab(tabName) {
+      const empPanel = document.getElementById("entryEmployeePanel");
+      const propPanel = document.getElementById("entryPropertyPanel");
+      const empBtn = document.getElementById("tabBtnEmployee");
+      const propBtn = document.getElementById("tabBtnProperty");
+
+      if (tabName === "property") {
+        empPanel.classList.add("hidden");
+        propPanel.classList.remove("hidden");
+        propBtn.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1.5 bg-blue-600 text-white shadow-sm";
+        empBtn.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1.5 text-slate-400 hover:text-white";
       } else {
-        el.textContent = msg;
-        el.className = `text-xs font-medium ${isError ? "text-rose-400" : "text-emerald-400"}`;
-        el.classList.remove("hidden");
+        propPanel.classList.add("hidden");
+        empPanel.classList.remove("hidden");
+        empBtn.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1.5 bg-blue-600 text-white shadow-sm";
+        propBtn.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1.5 text-slate-400 hover:text-white";
       }
     }
 
-    function openCreatePropertyPage() {
-      propertyIdManuallyEdited = false;
-      setPropertyLoginStatus("", false);
-      setCreatePropertyStatus("", false);
-      document.getElementById("newPropertyName").value = "";
-      document.getElementById("newPropertyId").value = "";
-      document.getElementById("newPropertyPassword").value = "";
-      document.getElementById("newPropertyConfirmPassword").value = "";
-      document.getElementById("propertyLoginScreen").classList.add("hidden");
-      document.getElementById("createPropertyScreen").classList.remove("hidden");
+    function switchEmployeeAuthMode(mode) {
+      const loginForm = document.getElementById("employeeTabLoginForm");
+      const createForm = document.getElementById("employeeTabCreateForm");
+      const loginBtn = document.getElementById("empModeLoginBtn");
+      const createBtn = document.getElementById("empModeCreateBtn");
+
+      setEntryStatus("empTabLoginStatus", "", false);
+      setEntryStatus("empTabCreateStatus", "", false);
+
+      if (mode === "create") {
+        loginForm.classList.add("hidden");
+        createForm.classList.remove("hidden");
+        createBtn.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white transition-all";
+        loginBtn.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-all";
+      } else {
+        createForm.classList.add("hidden");
+        loginForm.classList.remove("hidden");
+        loginBtn.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-slate-700 text-white transition-all";
+        createBtn.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-all";
+      }
     }
 
-    function backToPropertyLogin(statusMsg = "", isError = false) {
-      document.getElementById("createPropertyScreen").classList.add("hidden");
+    function switchPropertyAuthMode(mode) {
+      const loginForm = document.getElementById("propertyTabLoginForm");
+      const createForm = document.getElementById("propertyTabCreateForm");
+      const loginBtn = document.getElementById("propModeLoginBtn");
+      const createBtn = document.getElementById("propModeCreateBtn");
+
+      setPropertyLoginStatus("", false);
+      setCreatePropertyStatus("", false);
+
+      if (mode === "create") {
+        loginForm.classList.add("hidden");
+        createForm.classList.remove("hidden");
+        createBtn.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white transition-all";
+        loginBtn.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-all";
+      } else {
+        createForm.classList.add("hidden");
+        loginForm.classList.remove("hidden");
+        loginBtn.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-slate-700 text-white transition-all";
+        createBtn.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-all";
+      }
+    }
+
+    function backToEntryPortal(statusMsg = "", isError = false, defaultTab = "employee") {
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("createProfileScreen").classList.add("hidden");
       document.getElementById("dashboardContainer").classList.add("hidden");
       document.getElementById("headerActions").classList.add("hidden");
-      document.getElementById("headerPropertyBadge").classList.add("hidden");
+      const banner = document.getElementById("assignedPropertyCodeBanner");
+      if (banner) banner.classList.add("hidden");
       document.getElementById("subHeaderTitle").textContent = "Hotel CMMS";
-      document.getElementById("propertyLoginScreen").classList.remove("hidden");
-      setPropertyLoginStatus(statusMsg, isError);
+      document.getElementById("entryPortalScreen").classList.remove("hidden");
+      switchEntryTab(defaultTab);
+      if (defaultTab === "property") {
+        setPropertyLoginStatus(statusMsg, isError);
+      } else {
+        setEntryStatus("empTabLoginStatus", statusMsg, isError);
+      }
     }
 
     function updatePropertyBranding() {
-      const badge = document.getElementById("headerPropertyBadge");
-      const headerName = document.getElementById("headerPropertyName");
       const subTitle = document.getElementById("subHeaderTitle");
       const loginTitle = document.getElementById("loginPropertyTitle");
       const loginIdDisp = document.getElementById("loginPropertyIdDisplay");
@@ -1525,78 +1626,126 @@
       const dropdownPropLabel = document.getElementById("dropdownPropertyLabel");
 
       if (!activeProperty) {
-        if (badge) badge.classList.add("hidden");
         if (subTitle) subTitle.textContent = "Hotel CMMS";
         return;
       }
 
-      if (badge) badge.classList.remove("hidden");
-      if (headerName) headerName.textContent = activeProperty.name;
+      const roomSuffix = activeProperty.roomCount ? ` • ${activeProperty.roomCount} Rooms` : "";
       if (subTitle) subTitle.textContent = activeProperty.name;
       if (loginTitle) loginTitle.textContent = activeProperty.name;
-      if (loginIdDisp) loginIdDisp.textContent = `ID: ${activeProperty.id}`;
+      if (loginIdDisp) loginIdDisp.textContent = `Code: ${activeProperty.id}${roomSuffix}`;
       if (createProfSub) createProfSub.textContent = `${activeProperty.name} (${activeProperty.id})`;
-      if (dropdownPropLabel) dropdownPropLabel.textContent = `Property: ${activeProperty.name}`;
+      if (dropdownPropLabel) dropdownPropLabel.textContent = `${activeProperty.name} (${activeProperty.id})`;
     }
 
-    async function activatePropertyWorkspace(propObj, autoRestoreUser = true) {
-      activeProperty = { id: propObj.id, name: propObj.name || propObj.id };
+    async function copyActivePropertyCode() {
+      const code = getActivePropertyId();
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        const btn = document.getElementById("copyAssignedCodeBtn");
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        }
+      } catch (_) {
+        // Ignore clipboard errors on restricted contexts
+      }
+    }
+
+    async function activatePropertyWorkspace(propObj, autoRestoreUser = true, showAssignedCode = false) {
+      activeProperty = {
+        id: normalizePropertyCode(propObj.id),
+        name: propObj.name || propObj.id,
+        roomCount: propObj.roomCount || propObj.room_count || null
+      };
       savePropertySession(activeProperty);
       currentProfileId = null;
       appData = loadAppData();
       updatePropertyBranding();
 
-      document.getElementById("propertyLoginScreen").classList.add("hidden");
-      document.getElementById("createPropertyScreen").classList.add("hidden");
+      document.getElementById("entryPortalScreen").classList.add("hidden");
       document.getElementById("createProfileScreen").classList.add("hidden");
       document.getElementById("dashboardContainer").classList.add("hidden");
       document.getElementById("headerActions").classList.add("hidden");
       document.getElementById("loginUsername").value = "";
       document.getElementById("loginPassword").value = "";
       setLoginStatus("", false);
+
+      const banner = document.getElementById("assignedPropertyCodeBanner");
+      const bannerCode = document.getElementById("assignedPropertyCodeValue");
+      if (banner && bannerCode) {
+        if (showAssignedCode) {
+          bannerCode.textContent = activeProperty.id;
+          banner.classList.remove("hidden");
+        } else {
+          banner.classList.add("hidden");
+        }
+      }
+
       document.getElementById("loginScreen").classList.remove("hidden");
 
       initRealtimeSync();
       await fetchSupabaseData(autoRestoreUser);
     }
 
+    async function lookupPropertyByCode(rawCode) {
+      const cleanCode = normalizePropertyCode(rawCode);
+      if (!cleanCode) return { data: null, error: null };
+      let res = await sb
+        .from('properties')
+        .select('id, name, password, room_count')
+        .eq('id', cleanCode)
+        .maybeSingle();
+
+      if (res.error && String(res.error.message || "").toLowerCase().includes("room_count")) {
+        res = await sb
+          .from('properties')
+          .select('id, name, password')
+          .eq('id', cleanCode)
+          .maybeSingle();
+      }
+      return res;
+    }
+
     async function handlePropertyLogin(e) {
       e.preventDefault();
-      const rawId = document.getElementById("propertyLoginId").value.trim().toLowerCase();
-      const password = document.getElementById("propertyLoginPassword").value;
+      const rawCode = normalizePropertyCode(document.getElementById("propertyLoginId").value);
+      const pin = document.getElementById("propertyLoginPassword").value.trim();
       const btn = document.getElementById("propertySignInBtn");
-      if (!rawId || !password) return;
+      if (!rawCode || !pin) return;
 
       btn.disabled = true;
       btn.textContent = "Checking Property...";
       setPropertyLoginStatus("", false);
 
       try {
-        const { data, error } = await sb
-          .from('properties')
-          .select('id, name, password')
-          .eq('id', rawId)
-          .maybeSingle();
+        const { data, error } = await lookupPropertyByCode(rawCode);
 
         if (error) {
           setPropertyLoginStatus(`Error checking property: ${error.message}`, true);
           return;
         }
         if (!data) {
-          setPropertyLoginStatus("Property ID not found. Check the ID or create a new property account.", true);
+          setPropertyLoginStatus("Property Code not found. Check the code or create a new property.", true);
           return;
         }
         if (!data.password) {
-          setPropertyLoginStatus("This property does not have a password set yet in Supabase.", true);
+          setPropertyLoginStatus("This property does not have a PIN set in Supabase.", true);
           return;
         }
-        if (data.password !== password) {
-          setPropertyLoginStatus("Incorrect property password.", true);
+        if (String(data.password) !== pin) {
+          setPropertyLoginStatus("Incorrect property PIN.", true);
           return;
         }
 
         document.getElementById("propertyLoginPassword").value = "";
-        await activatePropertyWorkspace({ id: data.id, name: data.name || data.id }, true);
+        await activatePropertyWorkspace({
+          id: data.id,
+          name: data.name || data.id,
+          roomCount: data.room_count || null
+        }, true, false);
       } catch (err) {
         setPropertyLoginStatus(`Network error: ${err.message || "Unable to connect"}`, true);
       } finally {
@@ -1608,62 +1757,223 @@
     async function handleCreatePropertySubmit(e) {
       e.preventDefault();
       const name = document.getElementById("newPropertyName").value.trim();
-      const rawId = slugifyPropertyId(document.getElementById("newPropertyId").value);
-      const password = document.getElementById("newPropertyPassword").value;
-      const confirmPwd = document.getElementById("newPropertyConfirmPassword").value;
+      const roomCount = parseInt(document.getElementById("newPropertyRooms").value, 10);
+      const pin = document.getElementById("newPropertyPin").value.trim();
       const btn = document.getElementById("createPropertySubmitBtn");
 
-      if (!name || !rawId) {
-        setCreatePropertyStatus("Enter a valid Property Name and Property ID (letters, numbers, hyphens).", true);
+      if (!name) {
+        setCreatePropertyStatus("Enter a valid Property Name.", true);
         return;
       }
-      if (!password.trim()) {
-        setCreatePropertyStatus("Property password cannot be blank.", true);
+      if (!Number.isFinite(roomCount) || roomCount < 1) {
+        setCreatePropertyStatus("Enter the number of rooms (1 or more).", true);
         return;
       }
-      if (password !== confirmPwd) {
-        setCreatePropertyStatus("Passwords do not match.", true);
+      if (!/^[0-9]{4,6}$/.test(pin)) {
+        setCreatePropertyStatus("Property PIN must be 4 to 6 digits.", true);
         return;
       }
 
       btn.disabled = true;
-      btn.textContent = "Creating Property...";
+      btn.textContent = "Assigning Property Code...";
       setCreatePropertyStatus("", false);
 
       try {
-        const { data: existing, error: checkErr } = await sb
+        let assignedCode = "";
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const candidate = generateRandomPropertyCode(6);
+          const { data: existing, error: checkErr } = await sb
+            .from('properties')
+            .select('id')
+            .eq('id', candidate)
+            .maybeSingle();
+
+          if (checkErr) {
+            setCreatePropertyStatus(`Lookup error: ${checkErr.message}`, true);
+            return;
+          }
+          if (!existing) {
+            assignedCode = candidate;
+            break;
+          }
+        }
+
+        if (!assignedCode) {
+          setCreatePropertyStatus("Could not generate a unique property code. Please try again.", true);
+          return;
+        }
+
+        let insertRes = await sb
           .from('properties')
-          .select('id')
-          .eq('id', rawId)
-          .maybeSingle();
+          .insert([{ id: assignedCode, name: name, password: pin, room_count: roomCount }])
+          .select('id, name, room_count');
 
-        if (checkErr) {
-          setCreatePropertyStatus(`Lookup error: ${checkErr.message}`, true);
-          return;
-        }
-        if (existing) {
-          setCreatePropertyStatus(`Property ID "${rawId}" is already taken. Choose another ID.`, true);
-          return;
+        if (insertRes.error && String(insertRes.error.message || "").toLowerCase().includes("room_count")) {
+          insertRes = await sb
+            .from('properties')
+            .insert([{ id: assignedCode, name: name, password: pin }])
+            .select('id, name');
         }
 
-        const { data, error } = await sb
-          .from('properties')
-          .insert([{ id: rawId, name: name, password: password }])
-          .select('id, name');
-
-        if (error) {
-          setCreatePropertyStatus(`Could not create property: ${error.message}`, true);
+        if (insertRes.error) {
+          setCreatePropertyStatus(`Could not create property: ${insertRes.error.message}`, true);
           return;
         }
 
-        const created = (data && data[0]) ? data[0] : { id: rawId, name: name };
-        await activatePropertyWorkspace(created, false);
-        setLoginStatus(`Property "${created.name}" ready. Add your first staff profile below.`, false);
+        const row = (insertRes.data && insertRes.data[0]) ? insertRes.data[0] : { id: assignedCode, name: name };
+        const created = {
+          id: row.id || assignedCode,
+          name: row.name || name,
+          roomCount: row.room_count || roomCount
+        };
+
+        document.getElementById("newPropertyName").value = "";
+        document.getElementById("newPropertyRooms").value = "";
+        document.getElementById("newPropertyPin").value = "";
+
+        await activatePropertyWorkspace(created, false, true);
+        setLoginStatus(`Property "${created.name}" (${created.roomCount} rooms) created. Add your first staff profile below.`, false);
       } catch (err) {
         setCreatePropertyStatus(`Network error: ${err.message || "Unable to save property"}`, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Create Property & Continue";
+        btn.textContent = "Create Property & Assign Code";
+      }
+    }
+
+    async function handleEmployeeTabLogin(e) {
+      e.preventDefault();
+      const propCode = normalizePropertyCode(document.getElementById("empLoginPropertyCode").value);
+      const username = document.getElementById("empLoginUsername").value.trim();
+      const password = document.getElementById("empLoginPassword").value.trim();
+      const btn = document.getElementById("empTabSignInBtn");
+
+      if (!propCode || !username || !password) return;
+
+      btn.disabled = true;
+      btn.textContent = "Signing In...";
+      setEntryStatus("empTabLoginStatus", "", false);
+
+      try {
+        const { data: propData, error: propErr } = await lookupPropertyByCode(propCode);
+        if (propErr) {
+          setEntryStatus("empTabLoginStatus", `Error checking property: ${propErr.message}`, true);
+          return;
+        }
+        if (!propData) {
+          setEntryStatus("empTabLoginStatus", `Property Code "${propCode}" was not found.`, true);
+          return;
+        }
+
+        const { data: profilesData, error: profErr } = await sb
+          .from('profiles')
+          .select('*')
+          .eq('property_id', propCode);
+
+        if (profErr) {
+          setEntryStatus("empTabLoginStatus", `Error loading staff profiles: ${profErr.message}`, true);
+          return;
+        }
+
+        const match = (profilesData || []).find(
+          p => String(p.username || "").trim().toLowerCase() === username.toLowerCase() && p.password === password
+        );
+
+        if (!match) {
+          setEntryStatus("empTabLoginStatus", "Username or password does not match a profile at that property.", true);
+          return;
+        }
+
+        document.getElementById("empLoginPassword").value = "";
+        await activatePropertyWorkspace({
+          id: propData.id,
+          name: propData.name || propData.id,
+          roomCount: propData.room_count || null
+        }, false, false);
+        selectProfile(match.id);
+      } catch (err) {
+        setEntryStatus("empTabLoginStatus", `Network error: ${err.message || "Unable to sign in"}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In to Shift";
+      }
+    }
+
+    async function handleEmployeeTabCreate(e) {
+      e.preventDefault();
+      const propCode = normalizePropertyCode(document.getElementById("empCreatePropertyCode").value);
+      const username = document.getElementById("empCreateUsername").value.trim();
+      const password = document.getElementById("empCreatePassword").value.trim();
+      const position = document.getElementById("empCreatePosition").value || "Maintenance Technician";
+      const btn = document.getElementById("empTabCreateBtn");
+
+      if (!propCode || !username || !password) {
+        setEntryStatus("empTabCreateStatus", "Fill in Property Code, Username, and Password.", true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Creating Profile...";
+      setEntryStatus("empTabCreateStatus", "", false);
+
+      try {
+        const { data: propData, error: propErr } = await lookupPropertyByCode(propCode);
+        if (propErr) {
+          setEntryStatus("empTabCreateStatus", `Error checking property: ${propErr.message}`, true);
+          return;
+        }
+        if (!propData) {
+          setEntryStatus("empTabCreateStatus", `Property Code "${propCode}" was not found.`, true);
+          return;
+        }
+
+        const { data: existingProfiles, error: listErr } = await sb
+          .from('profiles')
+          .select('username')
+          .eq('property_id', propCode);
+
+        if (listErr) {
+          setEntryStatus("empTabCreateStatus", `Lookup error: ${listErr.message}`, true);
+          return;
+        }
+
+        const duplicate = (existingProfiles || []).some(
+          p => String(p.username || "").trim().toLowerCase() === username.toLowerCase()
+        );
+        if (duplicate) {
+          setEntryStatus("empTabCreateStatus", `Username "${username}" is already taken at ${propData.name}.`, true);
+          return;
+        }
+
+        const isTech = position === "Maintenance Technician";
+        const { error: insertErr } = await sb
+          .from('profiles')
+          .insert([{
+            property_id: propCode,
+            username: username,
+            password: password,
+            position: position,
+            on_duty: isTech ? true : false
+          }]);
+
+        if (insertErr) {
+          setEntryStatus("empTabCreateStatus", formatSupabaseProfileError(insertErr, username), true);
+          return;
+        }
+
+        document.getElementById("empCreateUsername").value = "";
+        document.getElementById("empCreatePassword").value = "";
+        document.getElementById("empLoginPropertyCode").value = propCode;
+        document.getElementById("empLoginUsername").value = username;
+        document.getElementById("empLoginPassword").value = "";
+
+        switchEmployeeAuthMode("login");
+        setEntryStatus("empTabLoginStatus", `Profile "${username}" created for ${propData.name}. Enter password to sign in.`, false);
+      } catch (err) {
+        setEntryStatus("empTabCreateStatus", formatSupabaseProfileError(err, username), true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create Employee Profile";
       }
     }
 
@@ -1687,8 +1997,8 @@
       selectedCompletedOrderId = null;
       preSettingsViewId = null;
       updateHeaderBadge();
-      updateSyncStatusBadge("Select Property", false);
-      backToPropertyLogin("", false);
+      updateSyncStatusBadge("Ready", false);
+      backToEntryPortal("", false, "employee");
     }
 
     // PROFILE DROPDOWN & TWO-STEP DELETE CONTROLS
@@ -2545,12 +2855,12 @@
       handleIntakeRoomStatusChange();
       const savedProp = getSavedPropertySession();
       if (savedProp && savedProp.id) {
-        activatePropertyWorkspace(savedProp, true).catch(err => {
+        activatePropertyWorkspace(savedProp, true, false).catch(err => {
           console.warn("Initial property restore warning:", err);
           updateSyncStatusBadge("Offline", true);
         });
       } else {
-        updateSyncStatusBadge("Select Property", false);
+        updateSyncStatusBadge("Ready", false);
       }
     });
 
@@ -2712,8 +3022,7 @@
       currentProfileId = profile.id;
       saveSession(profile.id);
       closeProfileDropdown();
-      document.getElementById("propertyLoginScreen").classList.add("hidden");
-      document.getElementById("createPropertyScreen").classList.add("hidden");
+      document.getElementById("entryPortalScreen").classList.add("hidden");
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("createProfileScreen").classList.add("hidden");
       document.getElementById("dashboardContainer").classList.remove("hidden");
@@ -2777,6 +3086,7 @@
       preSettingsViewId = null;
       document.getElementById("loginPassword").value = "";
       setLoginStatus("", false);
+      document.getElementById("entryPortalScreen").classList.add("hidden");
       document.getElementById("createProfileScreen").classList.add("hidden");
       document.getElementById("loginScreen").classList.remove("hidden");
       document.getElementById("dashboardContainer").classList.add("hidden");
@@ -3931,115 +4241,52 @@
       const profile = getActiveProfile();
       const propertyId = getActivePropertyId();
       const ticket = appData.workOrders.find(w => w.id === id);
-      if (ticket && propertyId) {
-        const noteInput = document.getElementById(`wo-note-${id}`);
-        if (noteInput) ticket.notes = noteInput.value;
-        ticket.status = newStatus;
-        if (newStatus === 'In Progress' && profile) {
-          ticket.startedBy = profile.name;
-          ticket.assignedTech = profile.name;
-        } else if (profile && !ticket.assignedTech) {
-          ticket.assignedTech = profile.name;
-        }
-        saveData();
-        await sb
-          .from('tickets')
-          .update({ status: newStatus, assigned_to: ticket.assignedTech, repair_note: ticket.notes, started_at: newStatus === 'In Progress' ? new Date().toISOString() : undefined })
-          .eq('id', id)
-          .eq('property_id', propertyId);
-        refreshCurrentViews();
+      if (!ticket || !propertyId) return;
+      const techName = profile ? profile.name : (ticket.assignedTech || "Staff");
+      ticket.status = newStatus;
+      if (newStatus === 'In Progress') {
+        ticket.holdReason = "";
+        ticket.startedBy = techName;
+        if (!ticket.assignedTech) ticket.assignedTech = techName;
       }
+      saveData();
+      const updates = { status: newStatus, assigned_to: ticket.assignedTech };
+      if (newStatus === 'In Progress') updates.started_at = new Date().toISOString();
+      await sb
+        .from('tickets')
+        .update(updates)
+        .eq('id', id)
+        .eq('property_id', propertyId);
+      refreshCurrentViews();
     }
 
     function triggerHoldModal(id) {
-      const noteInput = document.getElementById(`wo-note-${id}`);
-      const ticket = appData.workOrders.find(w => w.id === id);
-      if (ticket && noteInput) {
-        ticket.notes = noteInput.value;
-        saveData();
-      }
       document.getElementById("holdTicketId").value = id;
       document.getElementById("holdReasonText").value = "";
       document.getElementById("holdReasonModal").classList.remove("hidden");
     }
 
-    function closeHoldModal() {
-      document.getElementById("holdReasonModal").classList.add("hidden");
-    }
+    function closeHoldModal() { document.getElementById("holdReasonModal").classList.add("hidden"); }
 
     async function confirmHoldAction() {
+      const profile = getActiveProfile();
       const propertyId = getActivePropertyId();
       const id = parseInt(document.getElementById("holdTicketId").value, 10);
       const reason = document.getElementById("holdReasonText").value.trim();
-      if (!reason) {
-        alert("Please provide a reason for placing this work order on hold.");
-        return;
-      }
+      if (!reason || !propertyId) return;
       const ticket = appData.workOrders.find(w => w.id === id);
-      if (ticket && propertyId) {
+      if (ticket) {
         ticket.status = "On Hold";
         ticket.holdReason = reason;
-        saveData();
-        closeHoldModal();
-        await sb
-          .from('tickets')
-          .update({ status: 'On Hold', repair_note: reason })
-          .eq('id', id)
-          .eq('property_id', propertyId);
-        refreshCurrentViews();
+        if (!ticket.assignedTech && profile) ticket.assignedTech = profile.name;
       }
-    }
-
-    function openNewWorkOrderModal() { document.getElementById("newWorkOrderModal").classList.remove("hidden"); }
-    function closeNewWorkOrderModal() { document.getElementById("newWorkOrderModal").classList.add("hidden"); }
-    function openNewPMModal() { document.getElementById("newPMModal").classList.remove("hidden"); }
-    function closeNewPMModal() { document.getElementById("newPMModal").classList.add("hidden"); }
-
-    async function handleCreateWorkOrder(e) {
-      e.preventDefault();
-      const profile = getActiveProfile();
-      const propertyId = getActivePropertyId();
-      if (!propertyId) return;
-
-      const loc = document.getElementById("woLocation").value.trim();
-      const title = document.getElementById("woTitle").value.trim();
-      const priority = document.getElementById("woPriority").value;
-      const desc = document.getElementById("woDescription").value.trim();
-      const { data, error } = await sb
-        .from('tickets')
-        .insert([{
-          property_id: propertyId,
-          room_id: loc,
-          room_status: 'Vacant',
-          due_in_time: null,
-          title: title,
-          description: desc,
-          status: 'Open'
-        }])
-        .select();
-      if (error) {
-        console.error("Supabase insert error:", error);
-      }
-      const generatedId = (data && data[0]) ? data[0].id : Math.floor(100 + Math.random() * 900);
-      const newTicket = {
-        id: generatedId,
-        location: loc,
-        roomStatus: "Vacant",
-        dueInTime: "",
-        title: title,
-        priority: priority,
-        description: desc,
-        notes: "",
-        status: "Open",
-        assignedTech: "",
-        startedBy: "",
-        requestedBy: profile ? profile.name : "Intake",
-        holdReason: "",
-        createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
-      };
-      appData.workOrders.unshift(newTicket);
       saveData();
-      closeNewWorkOrderModal();
+      closeHoldModal();
+      await sb
+        .from('tickets')
+        .update({ status: 'On Hold', repair_note: reason, assigned_to: ticket ? ticket.assignedTech : null })
+        .eq('id', id)
+        .eq('property_id', propertyId);
       refreshCurrentViews();
     }
 
@@ -4048,35 +4295,34 @@
       const profile = getActiveProfile();
       const propertyId = getActivePropertyId();
       if (!propertyId) return;
-
-      const loc = document.getElementById("intakeLocation").value.trim();
-      const roomStatus = normalizeRoomStatus(document.getElementById("intakeRoomStatus").value);
+      const locInput = document.getElementById("intakeLocation");
+      const roomStatusSelect = document.getElementById("intakeRoomStatus");
       const dueInTimeSelect = document.getElementById("intakeDueInTime");
-      const dueInTime = roomStatus === "Due In" && dueInTimeSelect ? dueInTimeSelect.value.trim() : "";
-      const issue = document.getElementById("intakeTitle").value.trim();
-      if (!loc || !issue) return;
-      const { data, error } = await sb
-        .from('tickets')
-        .insert([{
-          property_id: propertyId,
-          room_id: loc,
-          room_status: roomStatus,
-          due_in_time: dueInTime || null,
-          title: issue,
-          description: '',
-          status: 'Open'
-        }])
-        .select();
-      if (error) {
-        console.error("Supabase intake insert error:", error);
-      }
-      const generatedId = (data && data[0]) ? data[0].id : Math.floor(100 + Math.random() * 900);
-      const newTicket = {
-        id: generatedId,
-        location: loc,
-        roomStatus: roomStatus,
-        dueInTime: dueInTime,
-        title: issue,
+      const titleInput = document.getElementById("intakeTitle");
+      const statusMsg = document.getElementById("intakeStatus");
+      const locationVal = locInput.value.trim();
+      const roomStatusVal = normalizeRoomStatus(roomStatusSelect ? roomStatusSelect.value : "Vacant");
+      const dueInTimeVal = roomStatusVal === "Due In" && dueInTimeSelect ? dueInTimeSelect.value.trim() : "";
+      const titleVal = titleInput.value.trim();
+      if (!locationVal || !titleVal) return;
+
+      const { data, error } = await sb.from('tickets').insert([{
+        property_id: propertyId,
+        room_id: locationVal,
+        room_status: roomStatusVal,
+        due_in_time: dueInTimeVal,
+        title: titleVal,
+        description: "",
+        status: 'Open'
+      }]).select();
+
+      const newId = (data && data[0]) ? data[0].id : Date.now();
+      appData.workOrders.unshift({
+        id: newId,
+        location: locationVal,
+        roomStatus: roomStatusVal,
+        dueInTime: dueInTimeVal,
+        title: titleVal,
         priority: "Normal",
         description: "",
         notes: "",
@@ -4086,68 +4332,111 @@
         requestedBy: profile ? profile.name : "Intake",
         holdReason: "",
         createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
-      };
-      appData.workOrders.unshift(newTicket);
+      });
       saveData();
-      document.getElementById("intakeLocation").value = "";
-      document.getElementById("intakeRoomStatus").value = "Vacant";
+      locInput.value = "";
+      if (roomStatusSelect) roomStatusSelect.value = "Vacant";
+      if (dueInTimeSelect) dueInTimeSelect.value = "";
       handleIntakeRoomStatusChange();
-      document.getElementById("intakeTitle").value = "";
-      const statusEl = document.getElementById("intakeStatus");
-      statusEl.textContent = `Work order submitted for ${loc} (${roomStatus}${dueInTime ? ` • ${dueInTime}` : ""}).`;
-      statusEl.classList.remove("hidden");
+      titleInput.value = "";
+      statusMsg.textContent = error
+        ? `Ticket #${newId} saved locally (cloud sync warning: ${error.message}).`
+        : `Work order #${newId} (${roomStatusVal}${dueInTimeVal ? ` • ${dueInTimeVal}` : ''}) submitted and synced!`;
+      statusMsg.classList.remove("hidden");
+      setTimeout(() => { statusMsg.classList.add("hidden"); }, 3500);
       refreshCurrentViews();
     }
+
+    function openNewWorkOrderModal() { document.getElementById("newWorkOrderModal").classList.remove("hidden"); }
+    function closeNewWorkOrderModal() { document.getElementById("newWorkOrderModal").classList.add("hidden"); }
+
+    async function handleCreateWorkOrder(e) {
+      e.preventDefault();
+      const profile = getActiveProfile();
+      const propertyId = getActivePropertyId();
+      if (!propertyId) return;
+      const locVal = document.getElementById("woLocation").value.trim();
+      const titleVal = document.getElementById("woTitle").value.trim();
+      const descVal = document.getElementById("woDescription").value.trim();
+      const prioVal = document.getElementById("woPriority").value;
+      if (!locVal || !titleVal) return;
+
+      const { data } = await sb.from('tickets').insert([{
+        property_id: propertyId,
+        room_id: locVal,
+        room_status: "Vacant",
+        due_in_time: "",
+        title: titleVal,
+        description: descVal,
+        status: 'Open'
+      }]).select();
+
+      const newId = (data && data[0]) ? data[0].id : Date.now();
+      appData.workOrders.unshift({
+        id: newId,
+        location: locVal,
+        roomStatus: "Vacant",
+        dueInTime: "",
+        title: titleVal,
+        priority: prioVal,
+        description: descVal,
+        notes: "",
+        status: "Open",
+        assignedTech: "",
+        startedBy: "",
+        requestedBy: profile ? profile.name : "Staff",
+        holdReason: "",
+        createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+      });
+      saveData();
+      e.target.reset();
+      closeNewWorkOrderModal();
+      refreshCurrentViews();
+    }
+
+    function openNewPMModal() { document.getElementById("newPMModal").classList.remove("hidden"); }
+    function closeNewPMModal() { document.getElementById("newPMModal").classList.add("hidden"); }
 
     async function handleCreatePM(e) {
       e.preventDefault();
       const propertyId = getActivePropertyId();
       if (!propertyId) return;
-
       const title = document.getElementById("pmTitle").value.trim();
       const category = document.getElementById("pmCategory").value;
       const frequency = document.getElementById("pmFrequency").value;
-      const location = document.getElementById("pmLocation").value.trim();
-      const rawInstructions = document.getElementById("pmInstructions").value.trim();
-      const items = rawInstructions.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      const checkedItems = {};
+      const location = document.getElementById("pmLocation").value.trim() || "General Facility";
+      const instructions = document.getElementById("pmInstructions").value.trim();
+      const items = instructions.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const pmId = "pm_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
 
-      const { data, error } = await sb
-        .from('pm_schedules')
-        .insert([{
-          property_id: propertyId,
-          title,
-          category,
-          frequency,
-          location,
-          instructions: rawInstructions,
-          items,
-          checked_items: checkedItems
-        }])
-        .select();
-
-      if (error) {
-        console.error("Supabase PM insert error:", error);
-      }
-
-      const assignedId = (data && data[0]) ? data[0].id : Date.now();
       const newPM = {
-        id: assignedId,
+        id: pmId,
         title,
         category,
         frequency,
         location,
-        instructions: rawInstructions,
+        instructions,
         items,
-        checkedItems
+        checkedItems: {}
       };
       appData.pmSchedules.unshift(newPM);
       saveData();
+      e.target.reset();
       closeNewPMModal();
-      renderPMs();
-      renderTechDashboard();
-      renderChiefPMPage();
-      renderChiefDashboard();
+      refreshCurrentViews();
+
+      const { error } = await sb.from('pm_schedules').insert([{
+        id: pmId,
+        property_id: propertyId,
+        title,
+        category,
+        frequency,
+        location,
+        instructions,
+        items,
+        checked_items: {}
+      }]);
+      if (error) console.error("PM create sync error:", error);
     }
   </script>
 </body>
