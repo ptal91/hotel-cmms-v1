@@ -233,7 +233,7 @@
           </select>
         </div>
         <p id="createProfileStatus" class="hidden text-xs font-medium"></p>
-        <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-emerald-600/20">
+        <button type="submit" id="createProfileSubmitBtn" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-emerald-600/20">
           Save Profile
         </button>
       </form>
@@ -1843,6 +1843,28 @@
       }
     }
 
+    function formatSupabaseProfileError(err, username = "") {
+      const code = String(err?.code || err?.cause?.code || "");
+      const status = Number(err?.status || 0);
+      const msg = String(err?.message || "").toLowerCase();
+
+      if (code === "23505" || msg.includes("duplicate key") || msg.includes("unique")) {
+        return username
+          ? `Username "${username}" is already in use at this property.`
+          : "That username is already in use at this property.";
+      }
+
+      if (status === 401 || status === 403 || code === "42501" || msg.includes("permission") || msg.includes("row-level security") || msg.includes("jwt")) {
+        return "Permission denied by Supabase while saving this profile. Check your table RLS policies or session.";
+      }
+
+      if (err instanceof TypeError || msg.includes("fetch") || msg.includes("network") || (typeof navigator !== "undefined" && navigator.onLine === false)) {
+        return "Network error while connecting to Supabase. Check your connection and try again.";
+      }
+
+      return err?.message ? `Could not save profile: ${err.message}` : "Unexpected error while saving profile.";
+    }
+
     async function handleUpdateProfileDetails(e) {
       e.preventDefault();
       const profile = getActiveProfile();
@@ -1870,6 +1892,28 @@
       const isChief = nextPosition === "Chief Engineer";
       const isTech = nextPosition === "Maintenance Technician";
 
+      try {
+        const { error } = await sb
+          .from('profiles')
+          .update({
+            username: nextName,
+            position: nextPosition,
+            on_duty: isTech ? isTechOnDuty(profile) : false
+          })
+          .eq('id', profile.id)
+          .eq('property_id', propertyId);
+
+        if (error) {
+          console.error("Profile update sync error:", error);
+          setSettingsStatus("settingsProfileStatus", formatSupabaseProfileError(error, nextName), true);
+          return;
+        }
+      } catch (err) {
+        console.error("Profile update network error:", err);
+        setSettingsStatus("settingsProfileStatus", formatSupabaseProfileError(err, nextName), true);
+        return;
+      }
+
       profile.name = nextName;
       profile.position = nextPosition;
       profile.isIntakeProfile = isIntake;
@@ -1883,22 +1927,6 @@
       updateHeaderBadge();
       renderSettingsHubSummary();
       refreshCurrentViews();
-
-      const { error } = await sb
-        .from('profiles')
-        .update({
-          username: nextName,
-          position: nextPosition,
-          on_duty: isTech ? isTechOnDuty(profile) : false
-        })
-        .eq('id', profile.id)
-        .eq('property_id', propertyId);
-
-      if (error) {
-        console.error("Profile update sync error:", error);
-        setSettingsStatus("settingsProfileStatus", "Saved locally; cloud sync had an issue.", true);
-        return;
-      }
       setSettingsStatus("settingsProfileStatus", "Profile details saved.", false);
     }
 
@@ -2588,62 +2616,98 @@
     async function handleCreateProfileSubmit(e) {
       e.preventDefault();
       const propertyId = getActivePropertyId();
-      if (!propertyId) return;
+      if (!propertyId) {
+        setCreateProfileStatus("Select or sign in to a property first.", true);
+        return;
+      }
 
       const userInput = document.getElementById("newProfileUsername");
       const passInput = document.getElementById("newProfilePassword");
       const posSelect = document.getElementById("profilePosition");
+      const submitBtn = document.getElementById("createProfileSubmitBtn");
+
       const username = userInput.value.trim();
       const password = passInput.value.trim();
       const position = posSelect ? posSelect.value : "Maintenance Technician";
+
+      setCreateProfileStatus("", false);
+
       if (!username || !password) {
         setCreateProfileStatus("Enter both a username and a password.", true);
         return;
       }
+
+      const normalizedUsername = username.toLowerCase();
       const duplicate = appData.profiles.some(
-        p => p.name.toLowerCase() === username.toLowerCase()
+        p => String(p.name || "").trim().toLowerCase() === normalizedUsername
       );
       if (duplicate) {
-        setCreateProfileStatus("That username is already in use at this property.", true);
+        setCreateProfileStatus(`Username "${username}" is already in use at this property.`, true);
+        userInput.focus();
         return;
       }
+
       const isIntake = position === "Intake" || position === "Front Desk" || position === "Housekeeping";
       const isChief = position === "Chief Engineer";
       const isTech = position === "Maintenance Technician";
-      const { data, error } = await sb
-        .from('profiles')
-        .insert([{
-          property_id: propertyId,
-          username: username,
-          password: password,
-          position: position,
-          on_duty: isTech ? true : false
-        }])
-        .select();
-      if (error) {
-        console.error("Supabase profile save error:", error);
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Saving Profile...";
       }
-      const assignedId = (data && data[0]) ? data[0].id : Date.now() + Math.floor(Math.random() * 1000);
-      const newProfile = {
-        id: assignedId,
-        name: username,
-        password,
-        position,
-        onDuty: isTech ? true : undefined,
-        isIntakeProfile: isIntake,
-        isChiefProfile: isChief
-      };
-      appData.profiles.push(newProfile);
-      if (isTech && appData.weeklyCompletions[newProfile.name] === undefined) {
-        appData.weeklyCompletions[newProfile.name] = 0;
+
+      try {
+        const { data, error } = await sb
+          .from('profiles')
+          .insert([{
+            property_id: propertyId,
+            username: username,
+            password: password,
+            position: position,
+            on_duty: isTech ? true : false
+          }])
+          .select()
+          .single();
+
+        if (error) {
+          console.error("Supabase profile save error:", error);
+          setCreateProfileStatus(formatSupabaseProfileError(error, username), true);
+          return;
+        }
+
+        const assignedId = data?.id ?? (Date.now() + Math.floor(Math.random() * 1000));
+        const newProfile = {
+          id: assignedId,
+          name: username,
+          password,
+          position,
+          onDuty: isTech ? true : undefined,
+          isIntakeProfile: isIntake,
+          isChiefProfile: isChief
+        };
+
+        appData.profiles.push(newProfile);
+        if (isTech && appData.weeklyCompletions[newProfile.name] === undefined) {
+          appData.weeklyCompletions[newProfile.name] = 0;
+        }
+
+        saveData();
+        renderTechDashboard();
+        renderChiefDashboard();
+        renderTechsPage();
+
+        document.getElementById("loginUsername").value = username;
+        document.getElementById("loginPassword").value = "";
+        backToLogin(`Profile "${newProfile.name}" (${position}) created. Enter password to sign in.`, false);
+      } catch (err) {
+        console.error("Profile creation network/unexpected error:", err);
+        setCreateProfileStatus(formatSupabaseProfileError(err, username), true);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Save Profile";
+        }
       }
-      saveData();
-      renderTechDashboard();
-      renderChiefDashboard();
-      renderTechsPage();
-      document.getElementById("loginUsername").value = username;
-      document.getElementById("loginPassword").value = "";
-      backToLogin(`Profile "${newProfile.name}" (${position}) created. Enter password to sign in.`, false);
     }
 
     function selectProfile(id) {
