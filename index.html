@@ -100,40 +100,16 @@
       </button>
     </div>
 
-    <!-- 0. TABBED ENTRY SCREEN (EMPLOYEE TAB & PROPERTY TAB) -->
+    <!-- 0. THREE-VIEW ENTRY SCREEN (SIGN IN | JOIN A PROPERTY | CREATE A PROPERTY) -->
     <section id="entryPortalScreen" class="max-w-md mx-auto my-6 bg-slate-800 border border-slate-700 rounded-2xl p-6 shadow-2xl space-y-5">
-      <div class="text-center space-y-1">
-        <div class="w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center text-xl mx-auto mb-2">
-          <i class="fa-solid fa-hotel"></i>
-        </div>
-        <h2 class="text-2xl font-extrabold text-white">Hotel CMMS</h2>
-        <p class="text-xs text-slate-400">Choose Employee or Property access to sign in or register</p>
-      </div>
 
-      <!-- TOP-LEVEL TABS: EMPLOYEE | PROPERTY -->
-      <div class="grid grid-cols-2 gap-1.5 bg-slate-900/90 p-1.5 rounded-xl border border-slate-700/80">
-        <button type="button" id="tabBtnEmployee" onclick="switchEntryTab('employee')" class="py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1.5 bg-blue-600 text-white shadow-sm">
-          <i class="fa-solid fa-id-badge"></i>
-          <span>Employee</span>
-        </button>
-        <button type="button" id="tabBtnProperty" onclick="switchEntryTab('property')" class="py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1.5 text-slate-400 hover:text-white">
-          <i class="fa-solid fa-building"></i>
-          <span>Property</span>
-        </button>
-      </div>
-
-      <!-- EMPLOYEE TAB PANEL -->
-      <div id="entryEmployeePanel" class="space-y-4">
-        <div class="grid grid-cols-2 gap-1 bg-slate-900/60 p-1 rounded-xl border border-slate-700/60">
-          <button type="button" id="empModeLoginBtn" onclick="switchEmployeeAuthMode('login')" class="py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-slate-700 text-white transition-all">
-            Sign In
-          </button>
-          <button type="button" id="empModeCreateBtn" onclick="switchEmployeeAuthMode('create')" class="py-1.5 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-all">
-            Create Profile
-          </button>
+      <!-- VIEW 1: SIGN IN (Default) -->
+      <div id="entryViewSignIn" class="space-y-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-white">Sign In</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Enter your property code and staff credentials</p>
         </div>
 
-        <!-- EMPLOYEE SIGN IN FORM -->
         <form id="employeeTabLoginForm" onsubmit="handleEmployeeTabLogin(event)" class="space-y-3.5">
           <div>
             <label for="empLoginPropertyCode" class="block text-xs font-semibold text-slate-300 mb-1">Property Code *</label>
@@ -153,8 +129,40 @@
           </button>
         </form>
 
-        <!-- EMPLOYEE CREATE PROFILE FORM -->
-        <form id="employeeTabCreateForm" onsubmit="handleEmployeeTabCreate(event)" class="hidden space-y-3.5">
+        <div class="pt-4 border-t border-slate-700/70 space-y-2 text-center text-xs text-slate-400">
+          <div>
+            New employee?
+            <button type="button" onclick="showEntryView('join')" class="text-blue-400 hover:text-blue-300 font-semibold ml-1">
+              Join a property
+            </button>
+          </div>
+          <div>
+            Manager / Owner?
+            <button type="button" onclick="showEntryView('createProperty')" class="text-slate-200 hover:text-white font-semibold ml-1">
+              Create a new property
+            </button>
+          </div>
+          <div class="pt-1">
+            <button type="button" onclick="showEntryView('propertyLogin')" class="text-[11px] text-slate-500 hover:text-slate-300">
+              Access property with PIN
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: JOIN A PROPERTY (Employee Profile Creation) -->
+      <div id="entryViewJoin" class="hidden space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-extrabold text-white">Join a Property</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Use the 6-character code from your Chief Engineer</p>
+          </div>
+          <button type="button" onclick="showEntryView('signin')" class="text-xs font-semibold text-slate-400 hover:text-white shrink-0 pt-1">
+            ← Back
+          </button>
+        </div>
+
+        <form id="employeeTabCreateForm" onsubmit="handleEmployeeTabCreate(event)" class="space-y-3.5">
           <div>
             <label for="empCreatePropertyCode" class="block text-xs font-semibold text-slate-300 mb-1">Property Code *</label>
             <input type="text" id="empCreatePropertyCode" required maxlength="6" oninput="this.value = this.value.toUpperCase()" placeholder="6-character property code" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-mono uppercase tracking-widest text-white placeholder-slate-500 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
@@ -182,35 +190,19 @@
         </form>
       </div>
 
-      <!-- PROPERTY TAB PANEL -->
-      <div id="entryPropertyPanel" class="hidden space-y-4">
-        <div class="grid grid-cols-2 gap-1 bg-slate-900/60 p-1 rounded-xl border border-slate-700/60">
-          <button type="button" id="propModeLoginBtn" onclick="switchPropertyAuthMode('login')" class="py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-slate-700 text-white transition-all">
-            Property Sign In
-          </button>
-          <button type="button" id="propModeCreateBtn" onclick="switchPropertyAuthMode('create')" class="py-1.5 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-all">
-            Create Property
+      <!-- VIEW 3: CREATE A PROPERTY (One-Time Setup) -->
+      <div id="entryViewCreateProperty" class="hidden space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-extrabold text-white">Create a Property</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Set up your hotel to get a shareable 6-character code</p>
+          </div>
+          <button type="button" onclick="showEntryView('signin')" class="text-xs font-semibold text-slate-400 hover:text-white shrink-0 pt-1">
+            ← Back
           </button>
         </div>
 
-        <!-- PROPERTY SIGN IN FORM -->
-        <form id="propertyTabLoginForm" onsubmit="handlePropertyLogin(event)" class="space-y-3.5">
-          <div>
-            <label for="propertyLoginId" class="block text-xs font-semibold text-slate-300 mb-1">Property Code *</label>
-            <input type="text" id="propertyLoginId" required maxlength="6" oninput="this.value = this.value.toUpperCase()" autocomplete="organization" placeholder="e.g. K7M9P2" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-mono uppercase tracking-widest text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-          </div>
-          <div>
-            <label for="propertyLoginPassword" class="block text-xs font-semibold text-slate-300 mb-1">Property PIN *</label>
-            <input type="password" id="propertyLoginPassword" required inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="current-password" placeholder="Enter property PIN" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm tracking-widest text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-          </div>
-          <p id="propertyLoginStatus" class="hidden text-xs font-medium"></p>
-          <button type="submit" id="propertySignInBtn" class="w-full py-3 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-blue-600/20">
-            Access Property
-          </button>
-        </form>
-
-        <!-- PROPERTY CREATE FORM (RANDOM CODE ASSIGNED) -->
-        <form id="propertyTabCreateForm" onsubmit="handleCreatePropertySubmit(event)" class="hidden space-y-3.5">
+        <form id="propertyTabCreateForm" onsubmit="handleCreatePropertySubmit(event)" class="space-y-3.5">
           <div>
             <label for="newPropertyName" class="block text-xs font-semibold text-slate-300 mb-1">Property Name *</label>
             <input type="text" id="newPropertyName" required placeholder="e.g. Cayuga Lake Hotel" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
@@ -232,6 +224,35 @@
           </button>
         </form>
       </div>
+
+      <!-- SECONDARY VIEW: PROPERTY PIN SIGN IN (Optional) -->
+      <div id="entryViewPropertyLogin" class="hidden space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-extrabold text-white">Property Sign In</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Access your property using its Code and Admin PIN</p>
+          </div>
+          <button type="button" onclick="showEntryView('signin')" class="text-xs font-semibold text-slate-400 hover:text-white shrink-0 pt-1">
+            ← Back
+          </button>
+        </div>
+
+        <form id="propertyTabLoginForm" onsubmit="handlePropertyLogin(event)" class="space-y-3.5">
+          <div>
+            <label for="propertyLoginId" class="block text-xs font-semibold text-slate-300 mb-1">Property Code *</label>
+            <input type="text" id="propertyLoginId" required maxlength="6" oninput="this.value = this.value.toUpperCase()" autocomplete="organization" placeholder="e.g. K7M9P2" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-mono uppercase tracking-widest text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <div>
+            <label for="propertyLoginPassword" class="block text-xs font-semibold text-slate-300 mb-1">Property PIN *</label>
+            <input type="password" id="propertyLoginPassword" required inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="current-password" placeholder="Enter property PIN" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm tracking-widest text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          </div>
+          <p id="propertyLoginStatus" class="hidden text-xs font-medium"></p>
+          <button type="submit" id="propertySignInBtn" class="w-full py-3 bg-blue-600 hover:bg-blue-500 font-semibold text-white rounded-xl text-sm transition-all shadow-lg shadow-blue-600/20">
+            Access Property
+          </button>
+        </form>
+      </div>
+
     </section>
 
     <!-- 1. USER PROFILE LOGIN SCREEN (STEP 2 AFTER PROPERTY SIGN IN) -->
@@ -263,7 +284,7 @@
         <div id="assignedPropertyCodeValue" class="text-center font-mono text-2xl font-black tracking-[0.25em] text-white bg-slate-900/90 border border-emerald-500/30 rounded-lg py-2">
           ------
         </div>
-        <p class="text-[11px] text-emerald-200/90">Share this code with your staff so they can create profiles and sign in under the Employee tab.</p>
+        <p class="text-[11px] text-emerald-200/90">Share this code with your staff so they can create profiles and sign in under the Join a Property screen.</p>
       </div>
 
       <div class="text-center">
@@ -1268,6 +1289,7 @@
 
     const STORAGE_KEY_PREFIX = "v1_clean_prop_";
     const PROPERTY_SESSION_KEY = "cmms_active_property_v1";
+    const LAST_PROP_CODE_KEY = "cmms_last_property_code_v1";
     const PROFILE_SESSION_KEY_PREFIX = "cmms_active_profile_";
     const LEARNED_UPC_KEY_PREFIX = "cmms_learned_upc_";
     const SYNC_QUEUE_KEY_PREFIX = "cmms_pending_sync_v1_";
@@ -1680,7 +1702,7 @@
       }
     }
 
-    // ENTRY PORTAL TABS (EMPLOYEE | PROPERTY) & RANDOM PROPERTY CODE GENERATOR
+    // THREE-VIEW ENTRY PORTAL & RANDOM PROPERTY CODE GENERATOR
     function normalizePropertyCode(code) {
       return String(code || "")
         .trim()
@@ -1718,67 +1740,42 @@
       setEntryStatus("createPropertyStatus", msg, isError);
     }
 
-    function switchEntryTab(tabName) {
-      const empPanel = document.getElementById("entryEmployeePanel");
-      const propPanel = document.getElementById("entryPropertyPanel");
-      const empBtn = document.getElementById("tabBtnEmployee");
-      const propBtn = document.getElementById("tabBtnProperty");
-
-      if (tabName === "property") {
-        empPanel.classList.add("hidden");
-        propPanel.classList.remove("hidden");
-        propBtn.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1.5 bg-blue-600 text-white shadow-sm";
-        empBtn.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1.5 text-slate-400 hover:text-white";
-      } else {
-        propPanel.classList.add("hidden");
-        empPanel.classList.remove("hidden");
-        empBtn.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1.5 bg-blue-600 text-white shadow-sm";
-        propBtn.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center space-x-1.5 text-slate-400 hover:text-white";
-      }
-    }
-
-    function switchEmployeeAuthMode(mode) {
-      const loginForm = document.getElementById("employeeTabLoginForm");
-      const createForm = document.getElementById("employeeTabCreateForm");
-      const loginBtn = document.getElementById("empModeLoginBtn");
-      const createBtn = document.getElementById("empModeCreateBtn");
-
+    function showEntryView(viewName) {
+      const views = {
+        signin: document.getElementById("entryViewSignIn"),
+        join: document.getElementById("entryViewJoin"),
+        createProperty: document.getElementById("entryViewCreateProperty"),
+        propertyLogin: document.getElementById("entryViewPropertyLogin")
+      };
+      Object.values(views).forEach(v => v && v.classList.add("hidden"));
       setEntryStatus("empTabLoginStatus", "", false);
       setEntryStatus("empTabCreateStatus", "", false);
-
-      if (mode === "create") {
-        loginForm.classList.add("hidden");
-        createForm.classList.remove("hidden");
-        createBtn.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white transition-all";
-        loginBtn.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-all";
-      } else {
-        createForm.classList.add("hidden");
-        loginForm.classList.remove("hidden");
-        loginBtn.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-slate-700 text-white transition-all";
-        createBtn.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-all";
-      }
-    }
-
-    function switchPropertyAuthMode(mode) {
-      const loginForm = document.getElementById("propertyTabLoginForm");
-      const createForm = document.getElementById("propertyTabCreateForm");
-      const loginBtn = document.getElementById("propModeLoginBtn");
-      const createBtn = document.getElementById("propModeCreateBtn");
-
       setPropertyLoginStatus("", false);
       setCreatePropertyStatus("", false);
 
-      if (mode === "create") {
-        loginForm.classList.add("hidden");
-        createForm.classList.remove("hidden");
-        createBtn.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-emerald-600 text-white transition-all";
-        loginBtn.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-all";
-      } else {
-        createForm.classList.add("hidden");
-        loginForm.classList.remove("hidden");
-        loginBtn.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold bg-slate-700 text-white transition-all";
-        createBtn.className = "py-1.5 px-2.5 rounded-lg text-[11px] font-bold text-slate-400 hover:text-white transition-all";
+      if (views[viewName]) views[viewName].classList.remove("hidden");
+
+      const savedCode = localStorage.getItem(LAST_PROP_CODE_KEY) || "";
+      if (savedCode) {
+        const signInCodeEl = document.getElementById("empLoginPropertyCode");
+        const joinCodeEl = document.getElementById("empCreatePropertyCode");
+        const propCodeEl = document.getElementById("propertyLoginId");
+        if (viewName === "signin" && signInCodeEl && !signInCodeEl.value) signInCodeEl.value = savedCode;
+        if (viewName === "join" && joinCodeEl && !joinCodeEl.value) joinCodeEl.value = savedCode;
+        if (viewName === "propertyLogin" && propCodeEl && !propCodeEl.value) propCodeEl.value = savedCode;
       }
+    }
+
+    function switchEntryTab(tabName) {
+      showEntryView(tabName === "property" ? "propertyLogin" : "signin");
+    }
+
+    function switchEmployeeAuthMode(mode) {
+      showEntryView(mode === "create" ? "join" : "signin");
+    }
+
+    function switchPropertyAuthMode(mode) {
+      showEntryView(mode === "create" ? "createProperty" : "propertyLogin");
     }
 
     function backToEntryPortal(statusMsg = "", isError = false, defaultTab = "employee") {
@@ -1790,7 +1787,7 @@
       if (banner) banner.classList.add("hidden");
       document.getElementById("subHeaderTitle").textContent = "Hotel CMMS";
       document.getElementById("entryPortalScreen").classList.remove("hidden");
-      switchEntryTab(defaultTab);
+      showEntryView(defaultTab === "property" ? "propertyLogin" : "signin");
       if (defaultTab === "property") {
         setPropertyLoginStatus(statusMsg, isError);
       } else {
@@ -1841,6 +1838,7 @@
         roomCount: propObj.roomCount || propObj.room_count || null
       };
       savePropertySession(activeProperty);
+      localStorage.setItem(LAST_PROP_CODE_KEY, activeProperty.id);
       currentProfileId = null;
       appData = loadAppData();
       updatePropertyBranding();
@@ -2147,8 +2145,9 @@
         document.getElementById("empLoginPropertyCode").value = propCode;
         document.getElementById("empLoginUsername").value = username;
         document.getElementById("empLoginPassword").value = "";
+        localStorage.setItem(LAST_PROP_CODE_KEY, propCode);
 
-        switchEmployeeAuthMode("login");
+        showEntryView("signin");
         setEntryStatus("empTabLoginStatus", `Profile "${username}" created for ${propData.name}. Enter password to sign in.`, false);
       } catch (err) {
         setEntryStatus("empTabCreateStatus", formatSupabaseProfileError(err, username), true);
@@ -3158,6 +3157,7 @@
           refreshSyncBadgeState();
         });
       } else {
+        showEntryView("signin");
         updateSyncStatusBadge("Ready", false);
       }
     });
@@ -4419,306 +4419,29 @@
             </div>
             <span class="px-2.5 py-1 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">COMPLETED</span>
           </div>
-          ${wo.description ? `<div class="p-3 bg-slate-800/80 border border-slate-700/60 rounded-xl text-xs text-slate-200"><strong class="uppercase text-[10px] tracking-wider block text-slate-400 mb-1">Issue Description</strong>${escapeHtml(wo.description)}</div>` : ''}
-          <div class="p-3 bg-emerald-950/30 border border-emerald-800/50 rounded-xl text-xs text-emerald-200">
-            <strong class="uppercase text-[10px] tracking-wider block text-emerald-400 mb-1">Repair Note / Parts Used</strong>
-            ${escapeHtml(wo.notes || "No repair notes recorded.")}
-          </div>
+          ${wo.description ? `<div class="p-3 bg-slate-800/80 border border-slate-700/60 rounded-lg text-xs text-slate-200"><strong class="uppercase text-[10px] tracking-wider block text-slate-400 mb-1">Description</strong>${escapeHtml(wo.description)}</div>` : ''}
+          ${wo.notes ? `<div class="p-3 bg-blue-950/30 border border-blue-800/50 rounded-lg text-xs text-blue-200"><strong class="uppercase text-[10px] tracking-wider block text-blue-400 mb-1">Repair Note</strong>${escapeHtml(wo.notes)}</div>` : ''}
           ${renderConditionalHistoryBlock(wo)}
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-slate-800 text-xs">
-            <div><span class="text-slate-500 block text-[11px]">Priority</span><span class="text-slate-200 font-semibold">${escapeHtml(wo.priority || 'Normal')}</span></div>
-            <div><span class="text-slate-500 block text-[11px]">Completed By</span><span class="text-emerald-300 font-semibold">${escapeHtml(wo.assignedTech || 'Unassigned')}</span></div>
-            <div><span class="text-slate-500 block text-[11px]">Submitted By</span><span class="text-slate-200 font-semibold">${escapeHtml(wo.requestedBy || 'Intake')}</span></div>
-            <div><span class="text-slate-500 block text-[11px]">Completed Time</span><span class="text-slate-200 font-semibold">${escapeHtml(wo.completedAt || wo.createdAt || '—')}</span></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-800 text-xs">
+            <div class="bg-slate-800/60 rounded-lg p-2.5">
+              <span class="text-[10px] text-slate-400 block uppercase tracking-wider">Priority</span>
+              <span class="text-slate-100 font-semibold">${escapeHtml(wo.priority || 'Normal')}</span>
+            </div>
+            <div class="bg-slate-800/60 rounded-lg p-2.5">
+              <span class="text-[10px] text-slate-400 block uppercase tracking-wider">Completed By</span>
+              <span class="text-emerald-300 font-semibold">${escapeHtml(wo.assignedTech || 'Unassigned')}</span>
+            </div>
+            <div class="bg-slate-800/60 rounded-lg p-2.5">
+              <span class="text-[10px] text-slate-400 block uppercase tracking-wider">Submitted By</span>
+              <span class="text-slate-100 font-semibold">${escapeHtml(wo.requestedBy || 'Intake')}</span>
+            </div>
+            <div class="bg-slate-800/60 rounded-lg p-2.5">
+              <span class="text-[10px] text-slate-400 block uppercase tracking-wider">Completed At</span>
+              <span class="text-slate-100 font-semibold">${escapeHtml(wo.completedAt || wo.createdAt || '—')}</span>
+            </div>
           </div>
         </div>
       `;
-    }
-
-    function getPMItems(pm) {
-      if (Array.isArray(pm.items) && pm.items.length > 0) return pm.items;
-      return String(pm.instructions || "")
-        .split(/\r?\n/)
-        .map(s => s.trim())
-        .filter(Boolean);
-    }
-
-    async function persistPMChecklistState(pm) {
-      const propertyId = getActivePropertyId();
-      if (!propertyId || !pm) return;
-      saveData();
-      if (String(pm.id || "").startsWith("pm_")) return;
-      const items = getPMItems(pm);
-      const checkedMap = pm.checkedItems || {};
-      const isComplete = items.length > 0 ? items.every((_, idx) => Boolean(checkedMap[idx])) : Boolean(pm.completed);
-      try {
-        await sb
-          .from('pm_schedules')
-          .update({
-            checked_items: checkedMap,
-            completed: isComplete
-          })
-          .eq('id', pm.id)
-          .eq('property_id', propertyId);
-      } catch (err) {
-        console.warn("PM checklist sync warning:", err);
-      }
-    }
-
-    async function togglePMChecklistItem(pmId, itemIndex) {
-      const pm = appData.pmSchedules.find(p => String(p.id) === String(pmId));
-      if (!pm) return;
-      const items = getPMItems(pm);
-      const currentChecked = pm.checkedItems && typeof pm.checkedItems === 'object' ? { ...pm.checkedItems } : {};
-      const nextVal = !Boolean(currentChecked[itemIndex]);
-      if (nextVal) {
-        currentChecked[itemIndex] = true;
-      } else {
-        delete currentChecked[itemIndex];
-      }
-      pm.checkedItems = currentChecked;
-      pm.completed = items.length > 0 ? items.every((_, idx) => Boolean(currentChecked[idx])) : nextVal;
-      await persistPMChecklistState(pm);
-      renderPMs();
-      renderChiefPMPage();
-      renderChiefDashboard();
-    }
-
-    function renderPMs() {
-      const pmList = document.getElementById("pmScheduleList");
-      if (!pmList) return;
-      if (!appData.pmSchedules.length) {
-        pmList.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-800/50 rounded-2xl border border-slate-700/60">No PM checklists yet. Chief Engineer can create one under PM Checklists &amp; Tracking.</div>`;
-        return;
-      }
-      pmList.innerHTML = appData.pmSchedules.map(pm => {
-        const items = getPMItems(pm);
-        const checkedMap = pm.checkedItems && typeof pm.checkedItems === 'object' ? pm.checkedItems : {};
-        const checkedCount = items.filter((_, idx) => Boolean(checkedMap[idx])).length;
-        const isDone = items.length > 0 ? checkedCount === items.length : Boolean(pm.completed);
-        const safeIdArg = JSON.stringify(pm.id);
-
-        const itemsHtml = items.length
-          ? `<div class="space-y-2 pt-2 border-t border-slate-700/50">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Checklist Items (${checkedCount}/${items.length})</div>
-              ${items.map((line, idx) => {
-                const checked = Boolean(checkedMap[idx]);
-                return `
-                  <label class="flex items-start space-x-2.5 p-2 rounded-lg bg-slate-900/70 hover:bg-slate-900 border border-slate-700/60 cursor-pointer transition-colors">
-                    <input type="checkbox" ${checked ? 'checked' : ''} onchange='togglePMChecklistItem(${safeIdArg}, ${idx})' class="mt-0.5 w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0">
-                    <span class="text-xs ${checked ? 'line-through text-slate-400' : 'text-slate-200'}">${escapeHtml(line)}</span>
-                  </label>
-                `;
-              }).join('')}
-            </div>`
-          : `<p class="text-xs text-slate-300 bg-slate-900/60 p-3 rounded-xl border border-slate-700/50">${escapeHtml(pm.instructions)}</p>`;
-
-        return `
-          <div class="bg-slate-800/80 border ${isDone ? 'border-emerald-500/40' : 'border-slate-700/70'} rounded-2xl p-5 space-y-3 shadow-md">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center space-x-2">
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">${escapeHtml(pm.category)}</span>
-                  <span class="text-xs text-slate-400">• ${escapeHtml(pm.frequency)}</span>
-                </div>
-                <h4 class="text-sm font-bold text-white mt-1">${escapeHtml(pm.title)}</h4>
-                <div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(pm.location || 'General Property')}</div>
-              </div>
-              <span class="px-2.5 py-1 rounded text-[10px] font-bold ${isDone ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'}">${isDone ? 'COMPLETED' : `${checkedCount}/${items.length || 1} DONE`}</span>
-            </div>
-            ${itemsHtml}
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderChiefPMPage() {
-      const listEl = document.getElementById("chiefPMTrackingList");
-      if (!listEl) return;
-      if (!appData.pmSchedules.length) {
-        listEl.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No PM checklists created yet. Click "+ New PM Checklist" to add one.</div>`;
-        return;
-      }
-      listEl.innerHTML = appData.pmSchedules.map(pm => {
-        const items = getPMItems(pm);
-        const checkedMap = pm.checkedItems && typeof pm.checkedItems === 'object' ? pm.checkedItems : {};
-        const checkedCount = items.filter((_, idx) => Boolean(checkedMap[idx])).length;
-        const isDone = items.length > 0 ? checkedCount === items.length : Boolean(pm.completed);
-        const safeIdArg = JSON.stringify(pm.id);
-
-        const itemsHtml = items.length
-          ? `<div class="space-y-1.5 pt-2 border-t border-slate-800">
-              ${items.map((line, idx) => {
-                const checked = Boolean(checkedMap[idx]);
-                return `
-                  <label class="flex items-start space-x-2 p-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-800 cursor-pointer text-xs">
-                    <input type="checkbox" ${checked ? 'checked' : ''} onchange='togglePMChecklistItem(${safeIdArg}, ${idx})' class="mt-0.5 w-3.5 h-3.5 accent-emerald-500 rounded cursor-pointer shrink-0">
-                    <span class="${checked ? 'line-through text-slate-400' : 'text-slate-200'}">${escapeHtml(line)}</span>
-                  </label>
-                `;
-              }).join('')}
-            </div>`
-          : `<p class="text-xs text-slate-300 bg-slate-800/60 p-2.5 rounded-lg">${escapeHtml(pm.instructions)}</p>`;
-
-        return `
-          <div class="bg-slate-900/90 border ${isDone ? 'border-emerald-500/40' : 'border-slate-700/80'} rounded-xl p-4 space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center space-x-2">
-                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">${escapeHtml(pm.category)}</span>
-                  <span class="text-xs text-slate-400">• ${escapeHtml(pm.frequency)}</span>
-                </div>
-                <h4 class="text-sm font-bold text-white mt-1">${escapeHtml(pm.title)}</h4>
-                <div class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(pm.location || 'General Property')}</div>
-              </div>
-              <span class="px-2.5 py-1 rounded text-[10px] font-bold ${isDone ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'}">${isDone ? 'COMPLETED' : `${checkedCount}/${items.length || 1} DONE`}</span>
-            </div>
-            ${itemsHtml}
-            <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-400">
-              <span>Status: <strong class="${isDone ? 'text-emerald-400' : 'text-amber-400'}">${isDone ? `Completed (${checkedCount}/${items.length || 1})` : `In Progress (${checkedCount}/${items.length || 1})`}</strong></span>
-              <span>${escapeHtml(pm.frequency)} Schedule</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openNewWorkOrderModal() {
-      document.getElementById("newWorkOrderModal").classList.remove("hidden");
-    }
-
-    function closeNewWorkOrderModal() {
-      document.getElementById("newWorkOrderModal").classList.add("hidden");
-    }
-
-    async function handleCreateWorkOrder(e) {
-      e.preventDefault();
-      const profile = getActiveProfile();
-      const propertyId = getActivePropertyId();
-      if (!propertyId) return;
-      const loc = document.getElementById("woLocation").value.trim();
-      const title = document.getElementById("woTitle").value.trim();
-      const priority = document.getElementById("woPriority").value;
-      const desc = document.getElementById("woDescription").value.trim();
-      if (!loc || !title) return;
-      const tempId = "offline_wo_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-      const localRecord = {
-        id: tempId,
-        location: loc,
-        roomStatus: "Vacant",
-        dueInTime: "",
-        title,
-        priority,
-        description: desc,
-        notes: "",
-        status: "Open",
-        assignedTech: "",
-        startedBy: "",
-        requestedBy: profile ? profile.name : "Staff",
-        holdReason: "",
-        createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
-      };
-      const payload = {
-        property_id: propertyId,
-        room_id: loc,
-        room_status: "Vacant",
-        due_in_time: null,
-        title,
-        description: desc,
-        status: 'Open',
-        assigned_to: ''
-      };
-
-      closeNewWorkOrderModal();
-      e.target.reset();
-
-      try {
-        const { data, error } = await sb
-          .from('tickets')
-          .insert([payload])
-          .select()
-          .single();
-        if (error) throw error;
-        localRecord.id = data && data.id !== undefined ? data.id : tempId;
-        appData.workOrders.unshift(localRecord);
-        saveData();
-      } catch (err) {
-        console.warn("Ticket insert offline/queued:", err);
-        appData.workOrders.unshift(localRecord);
-        saveData();
-        enqueueSyncOp({ type: "insertTicket", tempId, payload, propertyId });
-      }
-      refreshCurrentViews();
-    }
-
-    async function handleIntakeCreateWorkOrder(e) {
-      e.preventDefault();
-      const profile = getActiveProfile();
-      const propertyId = getActivePropertyId();
-      if (!propertyId) return;
-      const loc = document.getElementById("intakeLocation").value.trim();
-      const roomStatus = normalizeRoomStatus(document.getElementById("intakeRoomStatus").value);
-      const dueInTime = roomStatus === "Due In" ? document.getElementById("intakeDueInTime").value.trim() : "";
-      const title = document.getElementById("intakeTitle").value.trim();
-      if (!loc || !title) return;
-      const tempId = "offline_in_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-      const localRecord = {
-        id: tempId,
-        location: loc,
-        roomStatus,
-        dueInTime,
-        title,
-        priority: "Normal",
-        description: "",
-        notes: "",
-        status: "Open",
-        assignedTech: "",
-        startedBy: "",
-        requestedBy: profile ? profile.name : "Intake",
-        holdReason: "",
-        createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
-      };
-      const payload = {
-        property_id: propertyId,
-        room_id: loc,
-        room_status: roomStatus,
-        due_in_time: dueInTime || null,
-        title,
-        description: "",
-        status: 'Open',
-        assigned_to: ''
-      };
-
-      document.getElementById("intakeLocation").value = "";
-      document.getElementById("intakeRoomStatus").value = "Vacant";
-      document.getElementById("intakeDueInTime").value = "";
-      handleIntakeRoomStatusChange();
-      document.getElementById("intakeTitle").value = "";
-
-      const statusEl = document.getElementById("intakeStatus");
-      try {
-        const { data, error } = await sb
-          .from('tickets')
-          .insert([payload])
-          .select()
-          .single();
-        if (error) throw error;
-        localRecord.id = data && data.id !== undefined ? data.id : tempId;
-        appData.workOrders.unshift(localRecord);
-        saveData();
-        statusEl.textContent = "Work order submitted!";
-        statusEl.className = "text-xs font-medium text-emerald-400";
-      } catch (err) {
-        console.warn("Intake ticket insert queued offline:", err);
-        appData.workOrders.unshift(localRecord);
-        saveData();
-        enqueueSyncOp({ type: "insertTicket", tempId, payload, propertyId });
-        statusEl.textContent = "Saved locally — will sync when online.";
-        statusEl.className = "text-xs font-medium text-amber-400";
-      }
-      statusEl.classList.remove("hidden");
-      setTimeout(() => { statusEl.classList.add("hidden"); }, 3000);
-      refreshCurrentViews();
     }
 
     async function updateWorkOrderStatus(id, newStatus) {
@@ -4728,11 +4451,14 @@
       if (!ticket || !propertyId) return;
       ticket.status = newStatus;
       const updates = { status: newStatus };
-      if (newStatus === "In Progress") {
-        const techName = profile ? profile.name : (ticket.assignedTech || "Unassigned");
-        ticket.assignedTech = techName;
-        ticket.startedBy = techName;
-        updates.assigned_to = techName;
+      if (newStatus === 'In Progress') {
+        ticket.holdReason = "";
+        if (profile && isTechProfile(profile)) {
+          ticket.assignedTech = profile.name;
+          ticket.startedBy = profile.name;
+          updates.assigned_to = profile.name;
+        }
+        updates.started_at = new Date().toISOString();
       }
       saveData();
       if (isOfflineTicketId(id)) {
@@ -4763,104 +4489,346 @@
     }
 
     async function confirmHoldAction() {
-      const profile = getActiveProfile();
       const propertyId = getActivePropertyId();
-      const id = document.getElementById("holdTicketId").value;
+      const idVal = document.getElementById("holdTicketId").value;
       const reason = document.getElementById("holdReasonText").value.trim();
-      if (!reason) {
-        alert("Please provide a reason for placing this work order on hold.");
-        return;
-      }
-      const ticket = appData.workOrders.find(w => String(w.id) === String(id));
-      if (!ticket || !propertyId) return;
-      ticket.status = "On Hold";
-      ticket.holdReason = reason;
-      if (profile && !ticket.assignedTech) {
-        ticket.assignedTech = profile.name;
-      }
-      saveData();
-      closeHoldModal();
-      const updates = { status: 'On Hold', repair_note: reason };
-      if (isOfflineTicketId(id)) {
-        enqueueSyncOp({ type: "updateTicket", ticketId: id, propertyId, updates });
-      } else {
-        try {
-          const { error } = await sb
-            .from('tickets')
-            .update(updates)
-            .eq('id', id)
-            .eq('property_id', propertyId);
-          if (error) enqueueSyncOp({ type: "updateTicket", ticketId: id, propertyId, updates });
-        } catch (_) {
-          enqueueSyncOp({ type: "updateTicket", ticketId: id, propertyId, updates });
+      if (!reason || !propertyId) return;
+      const ticket = appData.workOrders.find(w => String(w.id) === String(idVal));
+      if (ticket) {
+        ticket.status = 'On Hold';
+        ticket.holdReason = reason;
+        ticket.notes = reason;
+        saveData();
+        const updates = { status: 'On Hold', repair_note: reason };
+        if (isOfflineTicketId(ticket.id)) {
+          enqueueSyncOp({ type: "updateTicket", ticketId: ticket.id, propertyId, updates });
+        } else {
+          try {
+            const { error } = await sb
+              .from('tickets')
+              .update(updates)
+              .eq('id', ticket.id)
+              .eq('property_id', propertyId);
+            if (error) enqueueSyncOp({ type: "updateTicket", ticketId: ticket.id, propertyId, updates });
+          } catch (_) {
+            enqueueSyncOp({ type: "updateTicket", ticketId: ticket.id, propertyId, updates });
+          }
         }
+      }
+      closeHoldModal();
+      refreshCurrentViews();
+    }
+
+    function openNewWorkOrderModal() { document.getElementById("newWorkOrderModal").classList.remove("hidden"); }
+    function closeNewWorkOrderModal() { document.getElementById("newWorkOrderModal").classList.add("hidden"); }
+
+    async function handleCreateWorkOrder(e) {
+      e.preventDefault();
+      const propertyId = getActivePropertyId();
+      if (!propertyId) return;
+      const locationVal = document.getElementById("woLocation").value.trim();
+      const titleVal = document.getElementById("woTitle").value.trim();
+      const descVal = document.getElementById("woDescription").value.trim();
+      const priorityVal = document.getElementById("woPriority").value;
+      const payload = {
+        property_id: propertyId,
+        room_id: locationVal,
+        room_status: 'Vacant',
+        due_in_time: '',
+        title: titleVal,
+        description: descVal,
+        status: 'Open'
+      };
+
+      const tempId = "offline_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      const localTicket = {
+        id: tempId,
+        location: locationVal,
+        roomStatus: 'Vacant',
+        dueInTime: '',
+        title: titleVal,
+        priority: priorityVal,
+        description: descVal,
+        notes: "",
+        status: 'Open',
+        assignedTech: "",
+        startedBy: "",
+        requestedBy: (getActiveProfile() ? getActiveProfile().name : 'Staff'),
+        holdReason: "",
+        createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+      };
+
+      appData.workOrders.unshift(localTicket);
+      saveData();
+      closeNewWorkOrderModal();
+      document.getElementById("woLocation").value = "";
+      document.getElementById("woTitle").value = "";
+      document.getElementById("woDescription").value = "";
+      refreshCurrentViews();
+
+      try {
+        const { data, error } = await sb
+          .from('tickets')
+          .insert([payload])
+          .select()
+          .single();
+        if (error) throw error;
+        if (data && data.id !== undefined) {
+          replaceLocalTicketId(tempId, data.id);
+        }
+      } catch (err) {
+        console.warn("Ticket saved offline & queued:", err);
+        enqueueSyncOp({ type: "insertTicket", tempId, payload });
       }
       refreshCurrentViews();
     }
 
-    function openNewPMModal() {
-      document.getElementById("newPMModal").classList.remove("hidden");
+    async function handleIntakeCreateWorkOrder(e) {
+      e.preventDefault();
+      const propertyId = getActivePropertyId();
+      if (!propertyId) return;
+      const locationVal = document.getElementById("intakeLocation").value.trim();
+      const roomStatusVal = normalizeRoomStatus(document.getElementById("intakeRoomStatus").value);
+      const dueInTimeVal = roomStatusVal === "Due In" ? (document.getElementById("intakeDueInTime").value || "") : "";
+      const titleVal = document.getElementById("intakeTitle").value.trim();
+      const statusEl = document.getElementById("intakeStatus");
+      if (!locationVal || !titleVal) return;
+
+      const payload = {
+        property_id: propertyId,
+        room_id: locationVal,
+        room_status: roomStatusVal,
+        due_in_time: dueInTimeVal,
+        title: titleVal,
+        description: '',
+        status: 'Open'
+      };
+
+      const tempId = "offline_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      const localTicket = {
+        id: tempId,
+        location: locationVal,
+        roomStatus: roomStatusVal,
+        dueInTime: dueInTimeVal,
+        title: titleVal,
+        priority: "Normal",
+        description: "",
+        notes: "",
+        status: "Open",
+        assignedTech: "",
+        startedBy: "",
+        requestedBy: (getActiveProfile() ? getActiveProfile().name : 'Intake'),
+        holdReason: "",
+        createdAt: new Date().toISOString().slice(0, 16).replace('T', ' ')
+      };
+
+      appData.workOrders.unshift(localTicket);
+      saveData();
+
+      document.getElementById("intakeLocation").value = "";
+      document.getElementById("intakeRoomStatus").value = "Vacant";
+      document.getElementById("intakeDueInTime").value = "";
+      handleIntakeRoomStatusChange();
+      document.getElementById("intakeTitle").value = "";
+      refreshCurrentViews();
+
+      let syncedOnline = false;
+      try {
+        const { data, error } = await sb
+          .from('tickets')
+          .insert([payload])
+          .select()
+          .single();
+        if (error) throw error;
+        if (data && data.id !== undefined) {
+          replaceLocalTicketId(tempId, data.id);
+          syncedOnline = true;
+        }
+      } catch (err) {
+        console.warn("Intake ticket saved offline & queued:", err);
+        enqueueSyncOp({ type: "insertTicket", tempId, payload });
+      }
+
+      statusEl.innerText = syncedOnline
+        ? "Work order submitted and synced!"
+        : "Saved locally — queued to sync when online.";
+      statusEl.classList.remove("hidden");
+      setTimeout(() => { statusEl.classList.add("hidden"); }, 3500);
+      refreshCurrentViews();
     }
 
-    function closeNewPMModal() {
-      document.getElementById("newPMModal").classList.add("hidden");
+    function openNewPMModal() { document.getElementById("newPMModal").classList.remove("hidden"); }
+    function closeNewPMModal() { document.getElementById("newPMModal").classList.add("hidden"); }
+
+    function getPMItems(pm) {
+      if (Array.isArray(pm.items) && pm.items.length) return pm.items;
+      return (pm.instructions || "").split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    }
+
+    async function togglePMItem(pmId, itemIndex) {
+      const propertyId = getActivePropertyId();
+      const pm = appData.pmSchedules.find(p => String(p.id) === String(pmId));
+      if (!pm || !propertyId) return;
+      if (!pm.checkedItems) pm.checkedItems = {};
+      pm.checkedItems[itemIndex] = !pm.checkedItems[itemIndex];
+      saveData();
+      renderPMs();
+      renderChiefPMPage();
+      renderChiefDashboard();
+
+      const { error } = await sb
+        .from('pm_schedules')
+        .update({ checked_items: pm.checkedItems })
+        .eq('id', pm.id)
+        .eq('property_id', propertyId);
+      if (error) console.warn("PM checklist sync error:", error.message);
     }
 
     async function handleCreatePM(e) {
       e.preventDefault();
       const propertyId = getActivePropertyId();
       if (!propertyId) return;
-      const title = document.getElementById("pmTitle").value.trim();
-      const category = document.getElementById("pmCategory").value;
-      const frequency = document.getElementById("pmFrequency").value;
-      const location = document.getElementById("pmLocation").value.trim();
-      const instructions = document.getElementById("pmInstructions").value.trim();
-      if (!title || !instructions) return;
-      const parsedItems = instructions.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-      const localPM = {
-        id: "pm_" + Date.now(),
-        title,
-        category,
-        frequency,
-        location,
-        instructions,
-        items: parsedItems,
-        checkedItems: {},
-        completed: false
+      const instructionsText = document.getElementById("pmInstructions").value.trim();
+      const items = instructionsText.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      const pmId = "pm_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+      const newPM = {
+        id: pmId,
+        title: document.getElementById("pmTitle").value.trim(),
+        category: document.getElementById("pmCategory").value,
+        frequency: document.getElementById("pmFrequency").value,
+        location: document.getElementById("pmLocation").value.trim(),
+        instructions: instructionsText,
+        items,
+        checkedItems: {}
       };
-
-      closeNewPMModal();
-      e.target.reset();
-
-      try {
-        const { data, error } = await sb
-          .from('pm_schedules')
-          .insert([{
-            property_id: propertyId,
-            title,
-            category,
-            frequency,
-            location,
-            instructions,
-            items: parsedItems,
-            checked_items: {},
-            completed: false
-          }])
-          .select()
-          .single();
-        if (!error && data && data.id !== undefined) {
-          localPM.id = data.id;
-        }
-      } catch (err) {
-        console.warn("PM checklist remote save warning:", err);
-      }
-
-      appData.pmSchedules.unshift(localPM);
+      appData.pmSchedules.unshift(newPM);
       saveData();
-      renderPMs();
-      renderChiefPMPage();
-      renderTechDashboard();
-      renderChiefDashboard();
+      closeNewPMModal();
+      document.getElementById("pmTitle").value = "";
+      document.getElementById("pmLocation").value = "";
+      document.getElementById("pmInstructions").value = "";
+      refreshCurrentViews();
+
+      const { error } = await sb
+        .from('pm_schedules')
+        .insert([{
+          id: newPM.id,
+          property_id: propertyId,
+          title: newPM.title,
+          category: newPM.category,
+          frequency: newPM.frequency,
+          location: newPM.location,
+          instructions: newPM.instructions,
+          items: newPM.items,
+          checked_items: newPM.checkedItems
+        }]);
+      if (error) console.warn("PM create sync error:", error.message);
+    }
+
+    async function deletePM(id) {
+      const propertyId = getActivePropertyId();
+      if (!propertyId) return;
+      if (confirm("Delete this PM checklist?")) {
+        appData.pmSchedules = appData.pmSchedules.filter(pm => String(pm.id) !== String(id));
+        saveData();
+        refreshCurrentViews();
+        const { error } = await sb
+          .from('pm_schedules')
+          .delete()
+          .eq('id', id)
+          .eq('property_id', propertyId);
+        if (error) console.warn("PM delete sync error:", error.message);
+      }
+    }
+
+    function renderPMs() {
+      const listEl = document.getElementById("pmScheduleList");
+      if (!listEl) return;
+      if (appData.pmSchedules.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-800/40 rounded-xl border border-slate-800">No PM checklists created yet.</div>`;
+        return;
+      }
+      listEl.innerHTML = appData.pmSchedules.map(pm => {
+        const items = getPMItems(pm);
+        const checkedMap = pm.checkedItems || {};
+        const doneCount = items.filter((_, idx) => Boolean(checkedMap[idx])).length;
+        const safePmId = JSON.stringify(pm.id);
+        const checklistHtml = items.map((itemText, idx) => {
+          const isChecked = Boolean(checkedMap[idx]);
+          return `
+            <label class="flex items-start space-x-2.5 cursor-pointer select-none py-1">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange='togglePMItem(${safePmId}, ${idx})' class="mt-0.5 w-4 h-4 rounded border-slate-600 bg-slate-800 text-emerald-500 focus:ring-emerald-500 cursor-pointer">
+              <span class="text-xs ${isChecked ? 'line-through text-slate-500' : 'text-slate-200'}">${escapeHtml(itemText)}</span>
+            </label>
+          `;
+        }).join('');
+        return `
+          <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4 space-y-3 shadow-md">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold uppercase tracking-wider">${escapeHtml(pm.category)}</span>
+                <h4 class="text-sm font-bold text-white mt-1.5">${escapeHtml(pm.title)}</h4>
+              </div>
+              <span class="text-[11px] font-bold text-slate-400 bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-700">${escapeHtml(pm.frequency)}</span>
+            </div>
+            ${pm.location ? `<div class="text-xs text-slate-400"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(pm.location)}</div>` : ''}
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-1">
+              <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                <span>Checklist Items</span>
+                <span class="text-emerald-400">${doneCount}/${items.length} Done</span>
+              </div>
+              ${checklistHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChiefPMPage() {
+      const listEl = document.getElementById("chiefPMTrackingList");
+      if (!listEl) return;
+      if (!appData.pmSchedules.length) {
+        listEl.innerHTML = `<div class="col-span-full p-8 text-center text-slate-500 text-xs bg-slate-900/60 rounded-xl border border-slate-800">No PM checklists created yet. Click "+ New PM Checklist" to add one.</div>`;
+        return;
+      }
+      listEl.innerHTML = appData.pmSchedules.map(pm => {
+        const items = getPMItems(pm);
+        const checkedMap = pm.checkedItems || {};
+        const doneCount = items.filter((_, idx) => Boolean(checkedMap[idx])).length;
+        const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+        const isComplete = items.length > 0 && doneCount === items.length;
+        const safePmId = JSON.stringify(pm.id);
+        return `
+          <div class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 space-y-3 shadow-md">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold uppercase tracking-wider">${escapeHtml(pm.category)}</span>
+                  ${isComplete ? `<span class="px-2 py-0.5 rounded bg-emerald-600/30 text-emerald-300 text-[10px] font-bold">COMPLETED</span>` : `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">IN PROGRESS</span>`}
+                </div>
+                <h4 class="text-sm font-bold text-white mt-1.5">${escapeHtml(pm.title)}</h4>
+              </div>
+              <span class="text-[11px] font-bold text-slate-400 bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">${escapeHtml(pm.frequency)}</span>
+            </div>
+            ${pm.location ? `<div class="text-xs text-slate-400"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(pm.location)}</div>` : ''}
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] font-semibold">
+                <span class="text-slate-400">Completion Progress</span>
+                <span class="text-emerald-400">${doneCount}/${items.length} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 transition-all" style="width: ${pct}%;"></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-end pt-2 border-t border-slate-800">
+              <button type="button" onclick='deletePM(${safePmId})' class="text-xs text-rose-400 hover:text-rose-300 font-semibold flex items-center space-x-1">
+                <i class="fa-solid fa-trash"></i>
+                <span>Delete Checklist</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
   </script>
 </body>
